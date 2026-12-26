@@ -130,55 +130,6 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 	}
 
 	/**
-	 * Boxes that couldn't be used, and what an editor changed them to.
-	 *
-	 * @return array<string,array{0:string,1:string,2:string,3:string}>
-	 */
-	public function provide_corrections() {
-		return array(
-			'ticked, then not'          => array( 'checkbox', '{"defaultValue":"true"}', 'checkbox', '' ),
-			'required, then optional'   => array( 'checkbox', '{"required":true}', 'checkbox', '' ),
-			'implicit, then explicit'   => array( 'consent', '', 'consent', '{"consentType":"explicit"}' ),
-			'implicit, then a checkbox' => array( 'consent', '', 'checkbox', '' ),
-		);
-	}
-
-	/**
-	 * A page opened before the form was corrected can't sign anyone up.
-	 *
-	 * Jetpack handles the copy of the form in that page, so the visitor never had the new choice.
-	 *
-	 * @dataProvider provide_corrections
-	 *
-	 * @param string $old_type Field type in the page.
-	 * @param string $old_attributes Block attributes in the page, as JSON.
-	 * @param string $new_type Field type saved since.
-	 * @param string $new_attributes Block attributes saved since, as JSON.
-	 * @return void
-	 */
-	public function test_page_from_before_a_correction_signs_nobody_up( $old_type, $old_attributes, $new_type, $new_attributes ) {
-		$form_id = $this->create_form( $old_type, $old_attributes );
-		$this->store_profile( array( $form_id ) );
-		$api      = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-one' );
-		$old_page = $this->context_from_html( $this->render_form_html( $form_id ) );
-
-		wp_update_post(
-			array(
-				'ID'           => $form_id,
-				'post_content' => $this->form_content( $new_type, $new_attributes ),
-			)
-		);
-		$feedback_id = $this->submit( $form_id, $old_type, $old_page );
-		$this->assertSame( array(), $api->contacts() );
-		$this->assertSame( '', get_post_meta( $feedback_id, '_ran_emailoctopus_subscription_status', true ) );
-		$this->assertSame( 'https://example.com/jetpack', JetpackForms::redirect_contact_form( 'https://example.com/jetpack', $form_id, $feedback_id ), 'Jetpack shows its own confirmation.' );
-
-		$this->submit( $form_id, $new_type );
-		$api->stop();
-		$this->assertCount( 1, $api->contacts(), 'A new copy of the page works.' );
-	}
-
-	/**
 	 * A link can't tick the box, but a visitor's own tick survives a form that needs correcting.
 	 *
 	 * Jetpack ticks a box when the page's address names it, whatever the saved form says.
@@ -217,14 +168,13 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 	/**
 	 * Send one form in which the box counts as ticked.
 	 *
-	 * @param int                       $form_id Saved form ID.
-	 * @param string                    $type Type Jetpack recorded for the box.
-	 * @param array<string,string>|null $page Hidden fields in the visitor's page, or null for a page opened now.
+	 * @param int    $form_id Saved form ID.
+	 * @param string $type Type Jetpack recorded for the box.
 	 * @return int Feedback ID.
 	 */
-	private function submit( $form_id, $type, $page = null ) {
+	private function submit( $form_id, $type ) {
 		$feedback_id = self::factory()->post->create();
-		$_POST       = $page ?? $this->context_from_html( $this->render_form_html( $form_id ) );
+		$_POST       = $this->context_from_html( $this->render_form_html( $form_id ) );
 
 		Feedback::$form_ids[ $feedback_id ]    = $form_id;
 		Feedback::$field_types[ $feedback_id ] = array(

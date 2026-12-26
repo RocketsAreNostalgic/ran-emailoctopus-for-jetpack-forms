@@ -147,7 +147,6 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * You can choose any list in your account, without making an EmailOctopus form for it first.
 * A box only counts as a yes if people are free to leave it empty. If your form's box can't be used, the settings say what to change.
 * A link to your page can't tick the box for someone. It always starts empty.
-* If you change a form while someone has the old page open, you still get their message, but they aren't added to your list. The box they ticked may have worked differently.
 * If a value doesn't fit its EmailOctopus field, such as a word in a number field, it's left out and the person is still added.
 * If someone ticks several choices in a field you've matched, all of them are sent, not only the first.
 * A ticked signup box now works on sites that aren't in English. Before, people who ticked it there may not have been added.
