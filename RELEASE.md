@@ -29,11 +29,11 @@ Then try the plugin on a test site with Jetpack, using an EmailOctopus list made
 - [ ] With the box empty, nobody is added, and Jetpack still saves the response.
 - [ ] On a site in another language, a ticked box still adds the person.
 - [ ] With a wrong API key, the message is still saved, and the success page says that the signup didn't work.
-- [ ] Two profiles with different lists, success pages and messages don't affect each other, or a form that isn't in a profile.
-- [ ] With one profile open in two browser tabs, saving the older tab is refused, and what you typed there is kept. Saving two different profiles works.
+- [ ] Two signups with different lists, success pages and messages don't affect each other, or a form that isn't in a signup.
+- [ ] With one signup open in two browser tabs, saving the older tab is refused, and what you typed there is kept. Saving two different signups works.
 - [ ] **Health** reports a missing success page or field, and doesn't add anyone.
 - [ ] The **Contact Newsletter Form** pattern can be added to a page and works as a form.
-- [ ] After you delete a profile, its forms work as ordinary Jetpack forms.
+- [ ] After you delete a signup, its forms work as ordinary Jetpack forms.
 
 ## Changelogs
 

@@ -616,7 +616,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'type="submit"', $markup );
 
 		$markup = $this->submit( 'create_profile', array( 'label' => ' ' ) );
-		$this->assertStringContainsString( 'Choose a form, or enter a profile name.', $markup );
+		$this->assertStringContainsString( 'Choose a form, or enter a signup name.', $markup );
 		$this->assertSame( array(), Settings::get_profiles() );
 	}
 

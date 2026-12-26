@@ -220,7 +220,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$markup = ob_get_clean();
 		$this->assertStringContainsString( 'value="Stale typed value"', $markup );
 		$this->assertArrayNotHasKey( 'message', $query );
-		$this->assertStringContainsString( 'This profile changed after the editor was opened.', $markup );
+		$this->assertStringContainsString( 'This signup changed after the editor was opened.', $markup );
 	}
 
 	/**
@@ -282,7 +282,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	 */
 	public function test_success_notice_is_inline() {
 		$markup = $this->render_view( array( 'notice' => 'deleted' ) );
-		$this->assertStringContainsString( '<div class="notice notice-success is-dismissible inline"><p>Profile deleted.', $markup );
+		$this->assertStringContainsString( '<div class="notice notice-success is-dismissible inline"><p>Signup deleted.', $markup );
 	}
 
 	/**
@@ -300,10 +300,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$redirect = end( $this->redirects );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$this->assertStringNotContainsString( 'Choose a form, or enter a profile name.', $this->render_redirect( $redirect ) );
+		$this->assertStringNotContainsString( 'Choose a form, or enter a signup name.', $this->render_redirect( $redirect ) );
 
 		wp_set_current_user( $this->admin_id );
-		$this->assertStringContainsString( 'Choose a form, or enter a profile name.', $this->render_redirect( $redirect ) );
+		$this->assertStringContainsString( 'Choose a form, or enter a signup name.', $this->render_redirect( $redirect ) );
 	}
 
 	/**
@@ -342,8 +342,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	public function test_empty_index_explains_how_to_start() {
 		$markup = $this->render_view( array() );
 
-		$this->assertStringContainsString( 'No integration profiles yet</h2>', $markup );
-		$this->assertStringContainsString( 'Create a profile to assign saved Jetpack forms', $markup );
+		$this->assertStringContainsString( 'No signups yet</h2>', $markup );
+		$this->assertStringContainsString( 'Add a signup to choose the forms, and the list people join.', $markup );
 		$this->assertStringContainsString( 'Add a signup</a>', $markup );
 		$this->assertStringNotContainsString( '<table', $markup );
 	}
@@ -645,8 +645,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			Admin::render_page();
 			$markup = ob_get_clean();
 
-			$this->assertStringContainsString( '<a href="' . $expected . '">Back to integrations</a>', $markup );
-			$this->assertSame( 1, substr_count( $markup, '>Back to integrations</a>' ) );
+			$this->assertStringContainsString( '<a href="' . $expected . '">Back to signups</a>', $markup );
+			$this->assertSame( 1, substr_count( $markup, '>Back to signups</a>' ) );
 		}
 	}
 
@@ -668,7 +668,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		Admin::render_page();
 		$markup = ob_get_clean();
 
-		$this->assertStringContainsString( 'Delete integration profile', $markup );
+		$this->assertStringContainsString( 'Delete signup', $markup );
 		$this->assertStringContainsString( 'Delete me', $markup );
 		$this->assertStringContainsString( 'Saved form', $markup );
 		$this->assertStringNotContainsString( '#' . $form_id, $markup );
@@ -866,7 +866,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		Admin::delete_profile();
 		$this->assertNotNull( Settings::get_profile( $id ) );
 		$this->assertStringContainsString( 'notice=error', end( $this->redirects ) );
-		$this->assertStringContainsString( 'This profile changed after the page was opened. Check it, then delete it if you still want to.', $this->render_redirect( end( $this->redirects ) ) );
+		$this->assertStringContainsString( 'This signup changed after the page was opened. Check it, then delete it if you still want to.', $this->render_redirect( end( $this->redirects ) ) );
 	}
 
 	/**

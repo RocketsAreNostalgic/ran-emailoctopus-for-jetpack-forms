@@ -34,7 +34,7 @@ final class HealthCheck {
 		$profile = IntegrationResolver::get_profile( $profile_id );
 
 		if ( null === $profile ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_health_profile_missing', __( 'The integration profile no longer exists.', 'ran-emailoctopus-jetpack-forms' ) );
+			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_health_profile_missing', __( 'The signup no longer exists.', 'ran-emailoctopus-jetpack-forms' ) );
 		}
 
 		$global_checks = self::get_global_prerequisite_checks();
@@ -75,7 +75,7 @@ final class HealthCheck {
 		$profile = IntegrationResolver::get_profile( $profile_id );
 
 		if ( null === $profile ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_health_profile_missing', __( 'The integration profile no longer exists.', 'ran-emailoctopus-jetpack-forms' ) );
+			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_health_profile_missing', __( 'The signup no longer exists.', 'ran-emailoctopus-jetpack-forms' ) );
 		}
 
 		$provider = self::check_provider( $profile );
@@ -135,7 +135,7 @@ final class HealthCheck {
 				__( 'Jetpack feedback identity', 'ran-emailoctopus-jetpack-forms' ),
 				$portable
 					? __( 'Jetpack can authoritatively identify the saved form behind a feedback submission.', 'ran-emailoctopus-jetpack-forms' )
-					: __( 'Jetpack cannot authoritatively identify saved-form feedback. Profile routing is unavailable until Jetpack is updated.', 'ran-emailoctopus-jetpack-forms' )
+					: __( 'Jetpack cannot authoritatively identify saved-form feedback. Signups are unavailable until Jetpack is updated.', 'ran-emailoctopus-jetpack-forms' )
 			),
 			self::row(
 				'' !== $api_key ? 'pass' : 'error',
@@ -167,10 +167,10 @@ final class HealthCheck {
 			0 < $selected_count
 				? sprintf(
 					/* translators: %d: number of selected forms. */
-					_n( '%d saved form is assigned to this profile.', '%d saved forms are assigned to this profile.', $selected_count, 'ran-emailoctopus-jetpack-forms' ),
+					_n( '%d saved form is assigned to this signup.', '%d saved forms are assigned to this signup.', $selected_count, 'ran-emailoctopus-jetpack-forms' ),
 					$selected_count
 				)
-				: __( 'No saved forms are assigned. The profile is incomplete.', 'ran-emailoctopus-jetpack-forms' )
+				: __( 'No saved forms are assigned. The signup is incomplete.', 'ran-emailoctopus-jetpack-forms' )
 		);
 
 		if ( 0 === $selected_count ) {
@@ -231,7 +231,7 @@ final class HealthCheck {
 			__( 'Routing coverage', 'ran-emailoctopus-jetpack-forms' ),
 			count( $routable_ids ),
 			$selected_count,
-			__( 'selected form(s) can receive profile routing', 'ran-emailoctopus-jetpack-forms' )
+			__( 'selected form(s) can use this signup', 'ran-emailoctopus-jetpack-forms' )
 		);
 		$checks[] = self::count_row(
 			__( 'Subscription coverage', 'ran-emailoctopus-jetpack-forms' ),
@@ -288,7 +288,7 @@ final class HealthCheck {
 			return self::row( 'skipped', __( 'EmailOctopus destination', 'ran-emailoctopus-jetpack-forms' ), __( 'No EmailOctopus list is selected. Routing can continue, but subscriptions are not configured.', 'ran-emailoctopus-jetpack-forms' ) );
 		}
 
-		return self::row( 'pass', __( 'EmailOctopus destination', 'ran-emailoctopus-jetpack-forms' ), sprintf( /* translators: %s: EmailOctopus list ID. */ __( 'EmailOctopus list "%s" is configured for this profile.', 'ran-emailoctopus-jetpack-forms' ), $list_id ) );
+		return self::row( 'pass', __( 'EmailOctopus destination', 'ran-emailoctopus-jetpack-forms' ), sprintf( /* translators: %s: EmailOctopus list ID. */ __( 'EmailOctopus list "%s" is configured for this signup.', 'ran-emailoctopus-jetpack-forms' ), $list_id ) );
 	}
 
 	/**
@@ -309,17 +309,17 @@ final class HealthCheck {
 		}
 
 		$messages = array(
-			'target_ownership_conflict'       => __( 'This form is assigned to more than one profile. Routing fails closed for this form only.', 'ran-emailoctopus-jetpack-forms' ),
-			'target_profile_mismatch'         => __( 'This form is owned by another profile. Routing fails closed for this form.', 'ran-emailoctopus-jetpack-forms' ),
+			'target_ownership_conflict'       => __( 'This form is assigned to more than one signup. Routing fails closed for this form only.', 'ran-emailoctopus-jetpack-forms' ),
+			'target_profile_mismatch'         => __( 'This form is owned by another signup. Routing fails closed for this form.', 'ran-emailoctopus-jetpack-forms' ),
 			'feedback_identity_unavailable'   => __( 'Jetpack cannot provide authoritative feedback identity for this saved form.', 'ran-emailoctopus-jetpack-forms' ),
-			'success_destination_unavailable' => __( 'This profile does not have a valid published success page, so the form cannot be routed.', 'ran-emailoctopus-jetpack-forms' ),
+			'success_destination_unavailable' => __( 'This signup does not have a valid published success page, so the form cannot be routed.', 'ran-emailoctopus-jetpack-forms' ),
 			'target_missing'                  => __( 'The selected saved form was deleted or is unavailable. Its stored ID is preserved until an administrator removes it.', 'ran-emailoctopus-jetpack-forms' ),
 			'target_wrong_type'               => __( 'The selected post is not a saved Jetpack form. Its stored ID is preserved for repair or removal.', 'ran-emailoctopus-jetpack-forms' ),
-			'target_not_published'            => __( 'The selected saved Jetpack form is not published. Publish it or remove it from this profile.', 'ran-emailoctopus-jetpack-forms' ),
+			'target_not_published'            => __( 'The selected saved Jetpack form is not published. Publish it or remove it from this signup.', 'ran-emailoctopus-jetpack-forms' ),
 			'target_invalid_structure'        => __( 'The selected saved form must contain exactly one Jetpack contact-form block.', 'ran-emailoctopus-jetpack-forms' ),
 		);
 
-		return self::row( 'error', $label, $messages[ $reason ] ?? __( 'The selected saved form is unavailable for profile routing.', 'ran-emailoctopus-jetpack-forms' ) );
+		return self::row( 'error', $label, $messages[ $reason ] ?? __( 'The selected saved form is unavailable for this signup.', 'ran-emailoctopus-jetpack-forms' ) );
 	}
 
 	/**
@@ -410,7 +410,7 @@ final class HealthCheck {
 			$failed_ids = Settings::normalize_form_ids( $failed_ids );
 
 			if ( empty( $failed_ids ) ) {
-				$checks[] = self::row( 'pass', $details['label'], sprintf( /* translators: %s: configured source key. */ __( 'Configured source "%s" is compatible with every routable form in this profile.', 'ran-emailoctopus-jetpack-forms' ), $source ) );
+				$checks[] = self::row( 'pass', $details['label'], sprintf( /* translators: %s: configured source key. */ __( 'Configured source "%s" is compatible with every routable form in this signup.', 'ran-emailoctopus-jetpack-forms' ), $source ) );
 				continue;
 			}
 
@@ -458,7 +458,7 @@ final class HealthCheck {
 		if ( '' === $list_id ) {
 			return array(
 				'available' => false,
-				'checks'    => array( self::row( 'skipped', __( 'EmailOctopus provider reachability', 'ran-emailoctopus-jetpack-forms' ), __( 'Provider reachability was not tested because this profile has no destination.', 'ran-emailoctopus-jetpack-forms' ) ) ),
+				'checks'    => array( self::row( 'skipped', __( 'EmailOctopus provider reachability', 'ran-emailoctopus-jetpack-forms' ), __( 'Provider reachability was not tested because this signup has no destination.', 'ran-emailoctopus-jetpack-forms' ) ) ),
 			);
 		}
 

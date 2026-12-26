@@ -66,7 +66,7 @@ msgstr ""
 #: includes/Admin.php:896
 #: includes/Admin.php:932
 #: includes/Settings.php:871
-msgid "That integration profile no longer exists."
+msgid "That signup no longer exists."
 msgstr ""
 
 #. translators: %s: current year.
@@ -110,23 +110,23 @@ msgid "The change was not saved."
 msgstr ""
 
 #: includes/Admin.php:360
-msgid "This profile changed before the health check ran. Reload and try again."
+msgid "This signup changed before the health check ran. Reload and try again."
 msgstr ""
 
 #: includes/Admin.php:398
-msgid "No integration profiles yet"
+msgid "No signups yet"
 msgstr ""
 
 #: includes/Admin.php:398
-msgid "Integration profiles"
+msgid "Signups"
 msgstr ""
 
 #: includes/Admin.php:399
-msgid "Each integration profile owns its saved Jetpack forms, EmailOctopus destination, mappings, success page and visitor messages."
+msgid "Each signup adds people from your saved Jetpack forms to an EmailOctopus list. It has its own fields, success page and messages."
 msgstr ""
 
 #: includes/Admin.php:401
-msgid "Create a profile to assign saved Jetpack forms and configure their EmailOctopus behavior."
+msgid "Add a signup to choose the forms, and the list people join."
 msgstr ""
 
 #: includes/Admin.php:403
@@ -157,7 +157,7 @@ msgid "Actions"
 msgstr ""
 
 #: includes/Admin.php:433
-msgid "Profile"
+msgid "Signup"
 msgstr ""
 
 #: includes/Admin.php:454
@@ -191,25 +191,25 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#. translators: %s: profile name.
+#. translators: %s: signup name.
 #: includes/Admin.php:476
 #, php-format
 msgid "Finish setup of %s"
 msgstr ""
 
-#. translators: %s: profile name.
+#. translators: %s: signup name.
 #: includes/Admin.php:476
 #: includes/Admin.php:1091
 #, php-format
 msgid "Edit %s"
 msgstr ""
 
-#. translators: %s: profile name.
+#. translators: %s: signup name.
 #: includes/Admin.php:480
 msgid "Delete"
 msgstr ""
 
-#. translators: %s: profile name.
+#. translators: %s: signup name.
 #: includes/Admin.php:480
 #, php-format
 msgid "Delete %s"
@@ -221,7 +221,7 @@ msgstr ""
 
 #: includes/Admin.php:537
 #: includes/Admin.php:953
-msgid "Back to integrations"
+msgid "Back to signups"
 msgstr ""
 
 #: includes/Admin.php:575
@@ -388,16 +388,17 @@ msgid "Put this in a Shortcode block on that page, so the message shows."
 msgstr ""
 
 #: includes/Admin.php:904
-msgid "Delete integration profile"
+#: includes/Admin.php:914
+msgid "Delete signup"
 msgstr ""
 
-#. translators: %s: profile label.
+#. translators: %s: signup name.
 #: includes/Admin.php:905
 #, php-format
-msgid "Delete “%s”? Its assigned forms will return to native Jetpack handling."
+msgid "Delete “%s”? Its assigned forms will return to native Jetpack handling. People already on your list stay there."
 msgstr ""
 
-#. translators: %s: profile label.
+#. translators: %s: signup name.
 #: includes/Admin.php:906
 msgid "Assigned forms:"
 msgstr ""
@@ -406,15 +407,11 @@ msgstr ""
 msgid "EmailOctopus destination:"
 msgstr ""
 
-#: includes/Admin.php:914
-msgid "Delete profile"
-msgstr ""
-
 #: includes/Admin.php:915
 msgid "Cancel"
 msgstr ""
 
-#. translators: %s: profile label.
+#. translators: %s: signup name.
 #: includes/Admin.php:941
 #, php-format
 msgid "Health — %s"
@@ -424,19 +421,19 @@ msgstr ""
 msgid "State:"
 msgstr ""
 
-#. translators: %s: profile name.
+#. translators: %s: signup name.
 #: includes/Admin.php:972
 #, php-format
 msgid "Health of %s"
 msgstr ""
 
-#. translators: %s: profile name.
+#. translators: %s: signup name.
 #: includes/Admin.php:972
 msgid "Health"
 msgstr ""
 
 #: includes/Admin.php:993
-msgid "Profile name"
+msgid "Signup name"
 msgstr ""
 
 #: includes/Admin.php:996
@@ -597,7 +594,7 @@ msgid "Leave this empty to show the same message as a new signup. A different me
 msgstr ""
 
 #: includes/Admin.php:1540
-msgid "Profile deleted."
+msgid "Signup deleted."
 msgstr ""
 
 #: includes/Admin.php:1541
@@ -605,7 +602,7 @@ msgid "Health check completed."
 msgstr ""
 
 #: includes/Admin.php:1597
-msgid "You are not allowed to manage integration profiles."
+msgid "You are not allowed to manage signups."
 msgstr ""
 
 #. translators: %s: EmailOctopus list name, or its ID when the name is not known.
@@ -706,7 +703,7 @@ msgstr ""
 
 #: includes/HealthCheck.php:37
 #: includes/HealthCheck.php:78
-msgid "The integration profile no longer exists."
+msgid "The signup no longer exists."
 msgstr ""
 
 #: includes/HealthCheck.php:135
@@ -718,7 +715,7 @@ msgid "Jetpack can authoritatively identify the saved form behind a feedback sub
 msgstr ""
 
 #: includes/HealthCheck.php:138
-msgid "Jetpack cannot authoritatively identify saved-form feedback. Profile routing is unavailable until Jetpack is updated."
+msgid "Jetpack cannot authoritatively identify saved-form feedback. Signups are unavailable until Jetpack is updated."
 msgstr ""
 
 #: includes/HealthCheck.php:142
@@ -740,13 +737,13 @@ msgstr ""
 #. translators: %d: number of selected forms.
 #: includes/HealthCheck.php:170
 #, php-format
-msgid "%d saved form is assigned to this profile."
-msgid_plural "%d saved forms are assigned to this profile."
+msgid "%d saved form is assigned to this signup."
+msgid_plural "%d saved forms are assigned to this signup."
 msgstr[0] ""
 msgstr[1] ""
 
 #: includes/HealthCheck.php:173
-msgid "No saved forms are assigned. The profile is incomplete."
+msgid "No saved forms are assigned. The signup is incomplete."
 msgstr ""
 
 #: includes/HealthCheck.php:231
@@ -754,7 +751,7 @@ msgid "Routing coverage"
 msgstr ""
 
 #: includes/HealthCheck.php:234
-msgid "selected form(s) can receive profile routing"
+msgid "selected form(s) can use this signup"
 msgstr ""
 
 #: includes/HealthCheck.php:237
@@ -801,7 +798,7 @@ msgstr ""
 #. translators: %s: EmailOctopus list ID.
 #: includes/HealthCheck.php:291
 #, php-format
-msgid "EmailOctopus list \"%s\" is configured for this profile."
+msgid "EmailOctopus list \"%s\" is configured for this signup."
 msgstr ""
 
 #. translators: %d: saved Jetpack form ID.
@@ -822,11 +819,11 @@ msgid "Published saved form \"%s\" is structurally valid and routable."
 msgstr ""
 
 #: includes/HealthCheck.php:312
-msgid "This form is assigned to more than one profile. Routing fails closed for this form only."
+msgid "This form is assigned to more than one signup. Routing fails closed for this form only."
 msgstr ""
 
 #: includes/HealthCheck.php:313
-msgid "This form is owned by another profile. Routing fails closed for this form."
+msgid "This form is owned by another signup. Routing fails closed for this form."
 msgstr ""
 
 #: includes/HealthCheck.php:314
@@ -834,7 +831,7 @@ msgid "Jetpack cannot provide authoritative feedback identity for this saved for
 msgstr ""
 
 #: includes/HealthCheck.php:315
-msgid "This profile does not have a valid published success page, so the form cannot be routed."
+msgid "This signup does not have a valid published success page, so the form cannot be routed."
 msgstr ""
 
 #: includes/HealthCheck.php:316
@@ -846,7 +843,7 @@ msgid "The selected post is not a saved Jetpack form. Its stored ID is preserved
 msgstr ""
 
 #: includes/HealthCheck.php:318
-msgid "The selected saved Jetpack form is not published. Publish it or remove it from this profile."
+msgid "The selected saved Jetpack form is not published. Publish it or remove it from this signup."
 msgstr ""
 
 #: includes/HealthCheck.php:319
@@ -854,7 +851,7 @@ msgid "The selected saved form must contain exactly one Jetpack contact-form blo
 msgstr ""
 
 #: includes/HealthCheck.php:322
-msgid "The selected saved form is unavailable for profile routing."
+msgid "The selected saved form is unavailable for this signup."
 msgstr ""
 
 #: includes/HealthCheck.php:334
@@ -921,7 +918,7 @@ msgstr ""
 #. translators: %s: configured source key.
 #: includes/HealthCheck.php:413
 #, php-format
-msgid "Configured source \"%s\" is compatible with every routable form in this profile."
+msgid "Configured source \"%s\" is compatible with every routable form in this signup."
 msgstr ""
 
 #. translators: %s: comma-separated form IDs.
@@ -960,7 +957,7 @@ msgid "Provider reachability was not tested because the API key is missing."
 msgstr ""
 
 #: includes/HealthCheck.php:461
-msgid "Provider reachability was not tested because this profile has no destination."
+msgid "Provider reachability was not tested because this signup has no destination."
 msgstr ""
 
 #: includes/HealthCheck.php:472
@@ -1093,7 +1090,7 @@ msgid "You can unsubscribe at any time, using the link in any newsletter. See Em
 msgstr ""
 
 #: includes/Settings.php:279
-msgid "This profile changed after the page was opened. Check it, then delete it if you still want to."
+msgid "This signup changed after the page was opened. Check it, then delete it if you still want to."
 msgstr ""
 
 #. translators: %d: ID of a saved form that was deleted.
@@ -1103,11 +1100,11 @@ msgid "Deleted form (#%d)"
 msgstr ""
 
 #: includes/Settings.php:443
-msgid "This profile changed after the editor was opened. Check your changes, then save again."
+msgid "This signup changed after the editor was opened. Check your changes, then save again."
 msgstr ""
 
 #: includes/Settings.php:506
-msgid "The profile settings change produced an invalid store and was not saved."
+msgid "The signup settings change produced an invalid store and was not saved."
 msgstr ""
 
 #: includes/Settings.php:511
@@ -1115,25 +1112,25 @@ msgid "The settings write lock expired before the change could be saved. Please 
 msgstr ""
 
 #: includes/Settings.php:514
-msgid "The integration profile could not be saved. No changes were applied."
+msgid "The signup could not be saved. No changes were applied."
 msgstr ""
 
 #: includes/Settings.php:557
-msgid "A unique profile identifier could not be generated."
+msgid "A unique signup identifier could not be generated."
 msgstr ""
 
 #: includes/Settings.php:575
-msgid "The submitted profile revision is invalid."
+msgid "The submitted signup revision is invalid."
 msgstr ""
 
 #: includes/Settings.php:596
-msgid "Choose a form, or enter a profile name."
+msgid "Choose a form, or enter a signup name."
 msgstr ""
 
-#. translators: 1: saved Jetpack form ID, 2: profile label.
+#. translators: 1: saved Jetpack form ID, 2: signup name.
 #: includes/Settings.php:736
 #, php-format
-msgid "Saved form #%1$d is already assigned to “%2$s”. Remove it there before assigning it to this profile."
+msgid "Saved form #%1$d is already assigned to “%2$s”. Remove it there before assigning it to this signup."
 msgstr ""
 
 #: includes/Settings.php:849
@@ -1149,7 +1146,7 @@ msgid "Your message has been sent, but we could not add you to the newsletter. P
 msgstr ""
 
 #: includes/Settings.php:862
-msgid "The stored integration settings do not use the current profile schema. Create a profile to replace them."
+msgid "The stored settings do not use the current signup schema. Add a signup to replace them."
 msgstr ""
 
 #. translators: %s: form name.

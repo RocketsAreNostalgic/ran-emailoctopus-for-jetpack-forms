@@ -26,11 +26,11 @@ A teacher fills it in and ticks the box. You get their inquiry, and they join yo
 
 = Different forms, different lists =
 
-You choose which forms take signups. Your school visits form can add people to a list for teachers, while your newsletter page adds them to your main list. Any form you don't choose carries on as before.
+You choose which forms can add people to a list. Your school visits form can add people to a list for teachers, while your newsletter page adds them to your main list. Any form you don't choose carries on as before.
 
 For each one, you can:
 
-* send signups to any of your EmailOctopus lists.
+* add people to any of your EmailOctopus lists.
 * match the form's fields to the ones in your list, and split a full name into first and last.
 * choose the page people see after they press Send.
 * write your own messages for people who have joined or need to confirm by email.
@@ -67,7 +67,7 @@ Your form also has to be listed in **Jetpack → Forms**. Jetpack now puts new f
 6. Open **Settings → RAN EmailOctopus for Jetpack Forms**, go to the plugin's own **Settings** tab and choose **Add a signup**. Tick your form, choose the list people join, and save.
 7. Check which fields go to EmailOctopus and which box people tick to join, then save. The plugin fills in the matches it's sure of, but doesn't use them until you save.
 8. Choose your thank-you page, then choose **Save and turn on**. Nobody is added to your list before this.
-9. Choose **Back to integrations** and press **Health** to check the settings, then fill in the form yourself with the box ticked.
+9. Choose **Back to signups** and press **Health** to check the settings, then fill in the form yourself with the box ticked.
 
 == Frequently Asked Questions ==
 
@@ -99,7 +99,7 @@ It has to be listed in **Jetpack → Forms**, and published. If you built it int
 
 = Why aren't people being added? =
 
-Press **Health** next to the profile. It checks your form, your thank-you page, your field choices and your connection to EmailOctopus, and doesn't add anyone to your list. A common cause is a missing thank-you page.
+Press **Health** next to the signup. It checks your form, your thank-you page, your field choices and your connection to EmailOctopus, and doesn't add anyone to your list. A common cause is a missing thank-you page.
 
 = Does it add everyone who has already filled in my form? =
 
@@ -119,10 +119,10 @@ Your forms go back to being ordinary Jetpack forms. The plugin removes its setti
 
 == External services ==
 
-This plugin sends newsletter signups to EmailOctopus.
+This plugin sends the details of people who join your newsletter to EmailOctopus.
 
 * **When someone ticks the box and sends the form,** your site asks EmailOctopus for your list's settings, then sends their email address, any other fields you've matched, and your API key. If they don't tick it, nothing is sent.
-* **When you add a profile, open its settings or run a health check,** your site sends EmailOctopus your API key and asks for the names and fields of your lists. It doesn't send anything about your visitors.
+* **When you add a signup, open its settings or run a health check,** your site sends EmailOctopus your API key and asks for the names and fields of your lists. It doesn't send anything about your visitors.
 
 You may need to mention this in your privacy policy. **Settings → Privacy → Policy Guide** in WordPress has wording you can use. See EmailOctopus's [terms](https://emailoctopus.com/legal/terms) and [privacy policy](https://emailoctopus.com/legal/privacy).
 
@@ -137,7 +137,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 == Screenshots ==
 
 1. A newsletter signup form, with a box to tick.
-2. Two forms, each sending signups to its own EmailOctopus list.
+2. Two signups, each adding people to its own EmailOctopus list.
 3. The settings for one of them, matching the form's fields to the list's.
 
 == Changelog ==
@@ -146,6 +146,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * The plugin now uses version 2 of EmailOctopus's API. If EmailOctopus labels your API key "legacy", create a new one there and save it in the EmailOctopus plugin. Until you do, nobody new is added to your list.
 * You can choose any list in your account, without making an EmailOctopus form for it first.
 * A box only counts as a yes if people are free to leave it empty. If your form's box can't be used, the settings say what to change.
+* If you change a form while someone has the old page open, you still get their message, but they aren't added to your list. The box they ticked may have worked differently.
 * If a value doesn't fit its EmailOctopus field, such as a word in a number field, it's left out and the person is still added.
 * If someone ticks several choices in a field you've matched, all of them are sent, not only the first.
 * A ticked signup box now works on sites that aren't in English. Before, people who ticked it there may not have been added.
@@ -153,9 +154,10 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * Setting up a signup is now three short steps on one page. The plugin matches the fields it's sure of for you to check, and nobody is added to your list until you save the last step.
 * When you add a signup, a form that's already set up links to its settings.
 * If you change a form or list so that your choices no longer fit, the settings say what to fix. Your saved choices stay until you change them.
-* The list of profiles shows the names of your forms and lists, and an EmailOctopus list without a name appears as "Untitled".
+* What the settings called an "integration profile" is now a "signup".
+* The list of signups shows the names of your forms and lists, and an EmailOctopus list without a name appears as "Untitled".
 * Deleting the plugin now removes its settings, and its notes about who signed up, on every site if you use a network.
-* People already on your list see the same message as a new signup, so the message doesn't give away who's on it.
+* People already on your list see the same message as someone new, so the message doesn't give away who's on it.
 * There's suggested wording for your privacy policy under Settings → Privacy → Policy Guide, and the ready-made form has a privacy note under its box.
 * The plugin has a new logo, and its settings page has a new header and colors.
 * Tested with WordPress 7.2.
