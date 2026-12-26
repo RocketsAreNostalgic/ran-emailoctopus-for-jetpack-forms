@@ -109,6 +109,40 @@ final class EmailOctopusApi {
 	}
 
 	/**
+	 * Get someone who is already on a list, or was before they unsubscribed.
+	 *
+	 * @param string $list_id EmailOctopus list ID.
+	 * @param string $email_address Their email address.
+	 * @return array<mixed>|\WP_Error Contact, or why it couldn't be read.
+	 */
+	public static function get_contact( string $list_id, string $email_address ): array|\WP_Error {
+		return self::request( 'GET', self::get_contact_path( $list_id, $email_address ) );
+	}
+
+	/**
+	 * Change whether someone receives a list's emails.
+	 *
+	 * @param string                 $list_id EmailOctopus list ID.
+	 * @param string                 $email_address Their email address.
+	 * @param 'pending'|'subscribed' $status New status.
+	 * @return array<mixed>|\WP_Error Contact as EmailOctopus saved it, or why it didn't change.
+	 */
+	public static function update_contact_status( string $list_id, string $email_address, string $status ): array|\WP_Error {
+		return self::request( 'PUT', self::get_contact_path( $list_id, $email_address ), array( 'status' => $status ) );
+	}
+
+	/**
+	 * Get the API path of one contact, which EmailOctopus finds by the MD5 hash of the lowercase address.
+	 *
+	 * @param string $list_id EmailOctopus list ID.
+	 * @param string $email_address Their email address.
+	 * @return string API path.
+	 */
+	private static function get_contact_path( string $list_id, string $email_address ): string {
+		return '/lists/' . rawurlencode( $list_id ) . '/contacts/' . md5( strtolower( $email_address ) );
+	}
+
+	/**
 	 * Read from EmailOctopus, reusing a successful answer for one minute.
 	 *
 	 * @param string $path API path, starting with a slash.

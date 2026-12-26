@@ -36,6 +36,7 @@ final class EmailOctopusSubscriber {
 	 *
 	 * Callers must confirm consent first, because this method doesn't check it. An address
 	 * that is already on the list isn't an error. Its result also says what a new signup would have got.
+	 * Someone who had unsubscribed is added back, and waits to confirm if the list asks for that.
 	 *
 	 * @param string                  $email_address Email address the visitor submitted.
 	 * @param array<int|string,mixed> $all_values Submitted Jetpack values, used to fill in mapped fields.
@@ -89,8 +90,21 @@ final class EmailOctopusSubscriber {
 			$saved = EmailOctopusApi::create_contact( $list_id, $contact );
 		}
 
+		// EmailOctopus answers the same way for people who unsubscribed. They've just asked to join again, so add them back.
+		if ( is_wp_error( $saved ) && 409 === ( $saved->get_error_data()['status'] ?? 0 ) ) {
+			$saved = EmailOctopusApi::get_contact( $list_id, $email_address );
+
+			if ( ! is_wp_error( $saved ) ) {
+				if ( 'unsubscribed' !== ( $saved['status'] ?? '' ) ) {
+					return array( 'outcome' => 'existing_' . $contact['status'] );
+				}
+
+				$saved = EmailOctopusApi::update_contact_status( $list_id, $email_address, $contact['status'] );
+			}
+		}
+
 		if ( is_wp_error( $saved ) ) {
-			return 409 === ( $saved->get_error_data()['status'] ?? 0 ) ? array( 'outcome' => 'existing_' . $contact['status'] ) : $saved;
+			return $saved;
 		}
 
 		$status = $saved['status'] ?? '';

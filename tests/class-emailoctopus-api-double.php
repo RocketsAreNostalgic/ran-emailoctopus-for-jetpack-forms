@@ -31,9 +31,9 @@ final class RAN_EmailOctopus_Jetpack_Forms_Api_Double {
 	public array $lists = array();
 
 	/**
-	 * Addresses already on any list.
+	 * Status of the people already on any list, keyed by lowercase address.
 	 *
-	 * @var list<string>
+	 * @var array<string,string>
 	 */
 	public array $existing = array();
 
@@ -131,7 +131,7 @@ final class RAN_EmailOctopus_Jetpack_Forms_Api_Double {
 			);
 		}
 
-		if ( 1 !== preg_match( '~^/lists/([^/]+)(/contacts)?$~', $path, $matches ) || ! isset( $this->lists[ $matches[1] ] ) ) {
+		if ( 1 !== preg_match( '~^/lists/([^/]+)(/contacts(?:/([0-9a-f]{32}))?)?$~', $path, $matches ) || ! isset( $this->lists[ $matches[1] ] ) ) {
 			return self::problem( 404, 'Resource not found.' );
 		}
 
@@ -139,6 +139,10 @@ final class RAN_EmailOctopus_Jetpack_Forms_Api_Double {
 
 		if ( 'GET' === $args['method'] && ! isset( $matches[2] ) ) {
 			return self::response( 200, $list );
+		}
+
+		if ( isset( $matches[3] ) ) {
+			return $this->respond_about_contact( $args['method'], $matches[3], $body );
 		}
 
 		if ( 'POST' !== $args['method'] || ! isset( $matches[2] ) || 'application/json' !== ( $args['headers']['Content-Type'] ?? '' ) ) {
@@ -151,11 +155,42 @@ final class RAN_EmailOctopus_Jetpack_Forms_Api_Double {
 			return self::problem( 422, 'Unprocessable content.', $pointer );
 		}
 
-		if ( in_array( $body['email_address'], $this->existing, true ) ) {
+		if ( isset( $this->existing[ strtolower( $body['email_address'] ) ] ) ) {
 			return self::problem( 409, 'Resource already exists.' );
 		}
 
 		return self::response( 201, $body );
+	}
+
+	/**
+	 * Read or update one contact, found by the MD5 hash of the lowercase address.
+	 *
+	 * @param string $method HTTP method.
+	 * @param string $id Hash from the path.
+	 * @param mixed  $body Data sent.
+	 * @return array<string,mixed> HTTP response.
+	 */
+	private function respond_about_contact( string $method, string $id, $body ): array {
+		foreach ( $this->existing as $address => $status ) {
+			if ( md5( $address ) !== $id ) {
+				continue;
+			}
+
+			if ( 'PUT' === $method ) {
+				$status                     = $body['status'];
+				$this->existing[ $address ] = $status;
+			}
+
+			return self::response(
+				200,
+				array(
+					'email_address' => $address,
+					'status'        => $status,
+				)
+			);
+		}
+
+		return self::problem( 404, 'Contact not found.' );
 	}
 
 	/**

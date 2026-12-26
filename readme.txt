@@ -121,7 +121,7 @@ Your forms go back to being ordinary Jetpack forms. The plugin removes its setti
 
 This plugin sends the details of people who join your newsletter to EmailOctopus.
 
-* **When someone ticks the box and sends the form,** your site asks EmailOctopus for your list's settings, then sends their email address, any other fields you've matched, and your API key. If they don't tick it, nothing is sent.
+* **When someone ticks the box and sends the form,** your site asks EmailOctopus for your list's settings, then sends their email address, any other fields you've matched, and your API key. If EmailOctopus already has their address, your site also checks whether they'd unsubscribed, and adds them back if so. If they don't tick it, nothing is sent.
 * **When you add a signup, open its settings or run a health check,** your site sends EmailOctopus your API key and asks for the names and fields of your lists. It doesn't send anything about your visitors.
 
 You may need to mention this in your privacy policy. **Settings → Privacy → Policy Guide** in WordPress has wording you can use. See EmailOctopus's [terms](https://emailoctopus.com/legal/terms) and [privacy policy](https://emailoctopus.com/legal/privacy).
@@ -157,6 +157,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * What the settings called an "integration profile" is now a "signup".
 * The list of signups shows the names of your forms and lists, and an EmailOctopus list without a name appears as "Untitled".
 * Deleting the plugin now removes its settings, and its notes about who signed up, on every site if you use a network.
+* Someone who unsubscribed can now join again by ticking the box. Before, they were told they'd subscribed but weren't put back on the list.
 * People already on your list see the same message as someone new, so the message doesn't give away who's on it.
 * There's suggested wording for your privacy policy under Settings → Privacy → Policy Guide, and the ready-made form has a privacy note under its box.
 * The plugin has a new logo, and its settings page has a new header and colors.

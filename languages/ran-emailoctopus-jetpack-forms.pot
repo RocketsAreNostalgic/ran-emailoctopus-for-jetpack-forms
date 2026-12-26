@@ -629,28 +629,28 @@ msgstr ""
 msgid "EmailOctopus list ID is missing."
 msgstr ""
 
-#: includes/EmailOctopusApi.php:149
+#: includes/EmailOctopusApi.php:183
 msgid "EmailOctopus API key is missing."
 msgstr ""
 
-#: includes/EmailOctopusApi.php:181
+#: includes/EmailOctopusApi.php:215
 msgid "EmailOctopus API returned invalid JSON."
 msgstr ""
 
-#: includes/EmailOctopusApi.php:198
+#: includes/EmailOctopusApi.php:232
 msgid "EmailOctopus did not accept the API key. If EmailOctopus labels your key \"legacy\", create a new one there, then save it in the EmailOctopus plugin."
 msgstr ""
 
-#: includes/EmailOctopusApi.php:202
+#: includes/EmailOctopusApi.php:236
 msgid "EmailOctopus could not find this list. It may have been deleted, or belong to another account."
 msgstr ""
 
-#: includes/EmailOctopusApi.php:206
+#: includes/EmailOctopusApi.php:240
 msgid "EmailOctopus is receiving too many requests from this account. Try again in a minute."
 msgstr ""
 
 #. translators: %d: HTTP status code, such as 500.
-#: includes/EmailOctopusApi.php:220
+#: includes/EmailOctopusApi.php:254
 #, php-format
 msgid "EmailOctopus API returned an unexpected status (%d)."
 msgstr ""
@@ -689,15 +689,15 @@ msgstr ""
 msgid "“%s” can't be used because it's already ticked. Turn off “Checked by default” in the form, or add another checkbox."
 msgstr ""
 
-#: includes/EmailOctopusSubscriber.php:49
+#: includes/EmailOctopusSubscriber.php:50
 msgid "A valid email address is required."
 msgstr ""
 
-#: includes/EmailOctopusSubscriber.php:62
+#: includes/EmailOctopusSubscriber.php:63
 msgid "EmailOctopus did not say whether this list asks people to confirm by email."
 msgstr ""
 
-#: includes/EmailOctopusSubscriber.php:102
+#: includes/EmailOctopusSubscriber.php:116
 msgid "EmailOctopus returned an unknown contact status."
 msgstr ""
 

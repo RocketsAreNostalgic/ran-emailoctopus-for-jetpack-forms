@@ -88,7 +88,7 @@ A field's key is its label in lowercase, with anything other than a to z and 0 t
 
 ## What's sent to EmailOctopus
 
-- **When someone ticks the box and sends the form,** your site asks EmailOctopus for your list's settings, then sends their email address, any other fields you've matched, and your API key. If they don't tick it, nothing is sent.
+- **When someone ticks the box and sends the form,** your site asks EmailOctopus for your list's settings, then sends their email address, any other fields you've matched, and your API key. If EmailOctopus already has their address, your site also checks whether they'd unsubscribed, and adds them back if so. If they don't tick it, nothing is sent.
 - **When you add a signup, open its settings or run a health check,** your site sends your API key and asks for the names and fields of your lists. It doesn't send anything about your visitors.
 
 You're responsible for your own EmailOctopus and Jetpack accounts, and for telling your visitors about these services. **Settings → Privacy → Policy Guide** has suggested wording for your privacy policy. See EmailOctopus's [terms](https://emailoctopus.com/legal/terms) and [privacy policy](https://emailoctopus.com/legal/privacy), and the [Jetpack Privacy Center](https://jetpack.com/support/privacy/).
