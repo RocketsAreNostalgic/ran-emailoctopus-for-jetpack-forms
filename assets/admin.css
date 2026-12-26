@@ -205,6 +205,11 @@
 	outline: 2px solid var(--wp-admin-theme-color, #2271b1);
 }
 
+/* The name of a form or page can be one long word. */
+.ran-emailoctopus-jetpack-forms-admin .notice {
+	overflow-wrap: anywhere;
+}
+
 .ran-emailoctopus-jetpack-forms-admin .ran-step .notice {
 	margin: 0 0 16px;
 }

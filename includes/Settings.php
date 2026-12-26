@@ -276,7 +276,7 @@ final class Settings {
 				}
 
 				if ( $expected_revision !== (int) $profile['revision'] ) {
-					return self::stale_profile_error();
+					return self::stale_profile_error( __( 'This signup changed after the page was opened. Check it, then delete it if you still want to.', 'ran-emailoctopus-jetpack-forms' ) );
 				}
 
 				unset( $store['profiles'][ $profile_id ] );
@@ -380,6 +380,38 @@ final class Settings {
 	}
 
 	/**
+	 * Keep the forms that are published and hold exactly one form.
+	 *
+	 * @param array<int,int> $form_ids Saved form IDs.
+	 * @return list<int> Forms whose fields can be read, in ascending order.
+	 */
+	public static function get_usable_form_ids( $form_ids ): array {
+		return array_values(
+			array_filter(
+				self::normalize_form_ids( $form_ids ),
+				static fn( $form_id ) => self::is_valid_published_saved_form( $form_id ) && self::has_valid_saved_form_structure( $form_id )
+			)
+		);
+	}
+
+	/**
+	 * Get a saved form's name.
+	 *
+	 * @param int $form_id Saved form ID.
+	 * @return string Name, or its ID if the form is gone.
+	 */
+	public static function get_form_name( int $form_id ): string {
+		$form = get_post( $form_id );
+
+		if ( ! $form instanceof \WP_Post || 'jetpack_form' !== $form->post_type ) {
+			/* translators: %d: ID of a saved form that was deleted. */
+			return sprintf( __( 'Deleted form (#%d)', 'ran-emailoctopus-jetpack-forms' ), $form_id );
+		}
+
+		return '' !== trim( $form->post_title ) ? $form->post_title : __( 'Untitled saved form', 'ran-emailoctopus-jetpack-forms' );
+	}
+
+	/**
 	 * Replace part of a profile and leave the rest as it was.
 	 *
 	 * @param string              $profile_id Immutable profile UUID.
@@ -408,7 +440,7 @@ final class Settings {
 				}
 
 				if ( $expected_revision !== (int) $profile['revision'] ) {
-					return self::stale_profile_error();
+					return self::stale_profile_error( __( 'This signup changed after the editor was opened. Check your changes, then save again.', 'ran-emailoctopus-jetpack-forms' ) );
 				}
 
 				if ( array_key_exists( 'form_ids', $section ) ) {
@@ -471,7 +503,7 @@ final class Settings {
 			}
 
 			if ( ! is_array( $mutation ) || ! isset( $mutation['store'] ) || ! array_key_exists( 'result', $mutation ) || ! self::is_canonical_store( $mutation['store'] ) ) {
-				return new \WP_Error( 'ran_emailoctopus_jetpack_forms_mutation_invalid', __( 'The profile settings change produced an invalid store and was not saved.', 'ran-emailoctopus-jetpack-forms' ) );
+				return new \WP_Error( 'ran_emailoctopus_jetpack_forms_mutation_invalid', __( 'The signup settings change produced an invalid store and was not saved.', 'ran-emailoctopus-jetpack-forms' ) );
 			}
 
 			// This check must remain immediately adjacent to update_option().
@@ -479,7 +511,7 @@ final class Settings {
 				return new \WP_Error( 'ran_emailoctopus_jetpack_forms_lock_lost', __( 'The settings write lock expired before the change could be saved. Please retry.', 'ran-emailoctopus-jetpack-forms' ) );
 			}
 			if ( ! update_option( self::OPTION_NAME, $mutation['store'], false ) ) {
-				return new \WP_Error( 'ran_emailoctopus_jetpack_forms_store_save_failed', __( 'The integration profile could not be saved. No changes were applied.', 'ran-emailoctopus-jetpack-forms' ) );
+				return new \WP_Error( 'ran_emailoctopus_jetpack_forms_store_save_failed', __( 'The signup could not be saved. No changes were applied.', 'ran-emailoctopus-jetpack-forms' ) );
 			}
 
 			return $mutation['result'];
@@ -522,7 +554,7 @@ final class Settings {
 			}
 		}
 
-		return new \WP_Error( 'ran_emailoctopus_jetpack_forms_profile_id_invalid', __( 'A unique profile identifier could not be generated.', 'ran-emailoctopus-jetpack-forms' ) );
+		return new \WP_Error( 'ran_emailoctopus_jetpack_forms_profile_id_invalid', __( 'A unique signup identifier could not be generated.', 'ran-emailoctopus-jetpack-forms' ) );
 	}
 
 	/**
@@ -540,7 +572,7 @@ final class Settings {
 			return (int) $revision;
 		}
 
-		return new \WP_Error( 'ran_emailoctopus_jetpack_forms_profile_revision_invalid', __( 'The submitted profile revision is invalid.', 'ran-emailoctopus-jetpack-forms' ) );
+		return new \WP_Error( 'ran_emailoctopus_jetpack_forms_profile_revision_invalid', __( 'The submitted signup revision is invalid.', 'ran-emailoctopus-jetpack-forms' ) );
 	}
 
 	/**
@@ -557,11 +589,11 @@ final class Settings {
 
 		if ( '' === $label && array() !== $form_ids ) {
 			// The first one as listed on the page, not the one with the lowest ID.
-			$label = sanitize_text_field( SetupSteps::get_form_name( absint( reset( $chosen ) ) ) );
+			$label = sanitize_text_field( self::get_form_name( absint( reset( $chosen ) ) ) );
 		}
 
 		if ( '' === $label ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_profile_label_required', __( 'Choose a form, or enter a profile name.', 'ran-emailoctopus-jetpack-forms' ) );
+			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_profile_label_required', __( 'Choose a form, or enter a signup name.', 'ran-emailoctopus-jetpack-forms' ) );
 		}
 
 		return array(
@@ -700,8 +732,8 @@ final class Settings {
 					return new \WP_Error(
 						'ran_emailoctopus_jetpack_forms_form_already_assigned',
 						sprintf(
-							/* translators: 1: saved Jetpack form ID, 2: profile label. */
-							__( 'Saved form #%1$d is already assigned to “%2$s”. Remove it there before assigning it to this profile.', 'ran-emailoctopus-jetpack-forms' ),
+							/* translators: 1: saved Jetpack form ID, 2: signup name. */
+							__( 'Saved form #%1$d is already assigned to “%2$s”. Remove it there before assigning it to this signup.', 'ran-emailoctopus-jetpack-forms' ),
 							$form_id,
 							sanitize_text_field( (string) ( $other_profile['label'] ?? $other_profile_id ) )
 						)
@@ -827,7 +859,7 @@ final class Settings {
 	 * @return \WP_Error Error.
 	 */
 	private static function invalid_store_error(): \WP_Error {
-		return new \WP_Error( 'ran_emailoctopus_jetpack_forms_store_invalid', __( 'The stored integration settings do not use the current profile schema. Create a profile to replace them.', 'ran-emailoctopus-jetpack-forms' ) );
+		return new \WP_Error( 'ran_emailoctopus_jetpack_forms_store_invalid', __( 'The stored settings do not use the current signup schema. Add a signup to replace them.', 'ran-emailoctopus-jetpack-forms' ) );
 	}
 
 	/**
@@ -836,15 +868,16 @@ final class Settings {
 	 * @return \WP_Error Error.
 	 */
 	private static function profile_not_found_error(): \WP_Error {
-		return new \WP_Error( 'ran_emailoctopus_jetpack_forms_profile_not_found', __( 'That integration profile no longer exists.', 'ran-emailoctopus-jetpack-forms' ) );
+		return new \WP_Error( 'ran_emailoctopus_jetpack_forms_profile_not_found', __( 'That signup no longer exists.', 'ran-emailoctopus-jetpack-forms' ) );
 	}
 
 	/**
-	 * Build the error for a profile that someone changed after the editor was opened.
+	 * Build the error for a profile that someone changed after the page was opened.
 	 *
+	 * @param string $message Translated text, saying what to do now.
 	 * @return \WP_Error Error.
 	 */
-	private static function stale_profile_error(): \WP_Error {
-		return new \WP_Error( 'ran_emailoctopus_jetpack_forms_profile_conflict', __( 'This profile changed after the editor was opened. Reload it and apply your changes again.', 'ran-emailoctopus-jetpack-forms' ) );
+	private static function stale_profile_error( string $message ): \WP_Error {
+		return new \WP_Error( 'ran_emailoctopus_jetpack_forms_profile_conflict', $message );
 	}
 }

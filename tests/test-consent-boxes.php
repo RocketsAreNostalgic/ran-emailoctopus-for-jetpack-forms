@@ -16,6 +16,8 @@ use RAN\EmailOctopusJetpackForms\Settings;
  * Prove that only a box people are free to leave empty can sign anyone up.
  */
 class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase {
+	use RAN_EmailOctopus_Jetpack_Forms_Rendered_Form;
+
 	/**
 	 * Immutable test profile UUID.
 	 */
@@ -57,6 +59,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 			'checkbox, ticked'             => array( 'checkbox', '{"defaultValue":"true"}', 'preticked' ),
 			'checkbox, any default'        => array( 'checkbox', '{"defaultValue":"false"}', 'preticked' ),
 			'checkbox, older default'      => array( 'checkbox', '{"default":"1"}', 'preticked' ),
+			'checkbox, ticked, then not'   => array( 'checkbox', '{"defaultValue":"true","defaultvalue":""}', 'preticked' ),
+			'checkbox, two older defaults' => array( 'checkbox', '{"defaultvalue":"","default":"1"}', 'preticked' ),
+			'checkbox, required, then not' => array( 'checkbox', '{"Required":true,"required":false}', 'required' ),
+			'consent, two types'           => array( 'consent', '{"consentType":"implicit","consenttype":"explicit"}', 'implicit' ),
 			'checkbox, required, ticked'   => array( 'checkbox', '{"required":true,"defaultValue":"true"}', 'required' ),
 		);
 	}
@@ -124,6 +130,42 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 	}
 
 	/**
+	 * A link can't tick the box, but a visitor's own tick survives a form that needs correcting.
+	 *
+	 * Jetpack ticks a box when the page's address names it, whatever the saved form says.
+	 *
+	 * @return void
+	 */
+	public function test_box_is_ticked_only_by_the_visitor() {
+		$form_id = $this->create_form( 'checkbox', '' );
+		$this->store_profile( array( $form_id ) );
+		$ticked = "<input id='g1-news' type='checkbox' name='g1-news' value='Yes' checked='checked' />";
+		$block  = array(
+			'blockName' => 'jetpack/contact-form',
+			'attrs'     => array( 'ref' => $form_id ),
+		);
+		$page   = $this->context_from_html( $this->render_form_html( $form_id ) );
+
+		$this->assertSame( $ticked, apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ), 'A form the plugin does not handle.' );
+
+		JetpackForms::before_render_block( null, $block );
+		$this->assertStringNotContainsString( 'checked', apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ) );
+		$this->assertStringNotContainsString( 'checked', apply_filters( 'grunion_contact_form_field_html', $ticked, '<strong>N&#101;ws</strong>', null ), 'The label has HTML in it.' );
+		$this->assertSame( $ticked, apply_filters( 'grunion_contact_form_field_html', $ticked, 'Brochure', null ), 'Another box on the form.' );
+		$this->assertFalse( EmailOctopusFieldMapper::is_source_label( '!', '' ), 'No box is chosen yet.' );
+
+		$_POST = $page;
+		$this->assertStringNotContainsString( 'checked', apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ), 'Sent without a tick.' );
+
+		$_POST = array( 'g1-news' => 'Yes' );
+		$this->assertStringNotContainsString( 'checked', apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ), 'Posted from another site.' );
+
+		$_POST = $page + array( 'g1-news' => 'Yes' );
+		$this->assertSame( $ticked, apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ), 'The visitor ticked it.' );
+		JetpackForms::after_render_block( '', $block );
+	}
+
+	/**
 	 * Send one form in which the box counts as ticked.
 	 *
 	 * @param int    $form_id Saved form ID.
@@ -132,11 +174,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 	 */
 	private function submit( $form_id, $type ) {
 		$feedback_id = self::factory()->post->create();
-		$_POST       = array(
-			JetpackForms::PROFILE_FIELD  => self::PROFILE_ID,
-			JetpackForms::FORM_REF_FIELD => $form_id,
-			JetpackForms::TARGET_FIELD   => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_target_' . self::PROFILE_ID . '_' . $form_id ),
-		);
+		$_POST       = $this->context_from_html( $this->render_form_html( $form_id ) );
 
 		Feedback::$form_ids[ $feedback_id ]    = $form_id;
 		Feedback::$field_types[ $feedback_id ] = array(
@@ -167,17 +205,28 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 	 * @return int Form ID.
 	 */
 	private function create_form( $type, $attributes ) {
-		$box = 'jetpack/field-' . $type;
-
 		return self::factory()->post->create(
 			array(
 				'post_type'    => 'jetpack_form',
 				'post_status'  => 'publish',
-				'post_content' => wp_slash(
-					'<!-- wp:jetpack/contact-form --><div><!-- wp:jetpack/field-email {"required":true} --><div><!-- wp:jetpack/label {"label":"Email"} /--></div><!-- /wp:jetpack/field-email -->'
-					. '<!-- wp:' . $box . ' ' . $attributes . ' --><div><!-- wp:jetpack/option {"label":"News","isStandalone":true} /--></div><!-- /wp:' . $box . ' --></div><!-- /wp:jetpack/contact-form -->'
-				),
+				'post_content' => $this->form_content( $type, $attributes ),
 			)
+		);
+	}
+
+	/**
+	 * Build a form with an email field and one box, ready for WordPress to save.
+	 *
+	 * @param string $type Box's field type.
+	 * @param string $attributes Block attributes as JSON, or an empty string.
+	 * @return string Slashed block markup.
+	 */
+	private function form_content( $type, $attributes ) {
+		$box = 'jetpack/field-' . $type;
+
+		return wp_slash(
+			'<!-- wp:jetpack/contact-form --><div><!-- wp:jetpack/field-email {"required":true} --><div><!-- wp:jetpack/label {"label":"Email"} /--></div><!-- /wp:jetpack/field-email -->'
+			. '<!-- wp:' . $box . ' ' . $attributes . ' --><div><!-- wp:jetpack/option {"label":"News","isStandalone":true} /--></div><!-- /wp:' . $box . ' --></div><!-- /wp:jetpack/contact-form -->'
 		);
 	}
 

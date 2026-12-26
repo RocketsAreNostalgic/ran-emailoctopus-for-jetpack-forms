@@ -19,6 +19,8 @@ use RAN\EmailOctopusJetpackForms\SubmissionMessages;
  * Prove that suggestions are never used until saved, and that a save never claims too much.
  */
 class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
+	use RAN_EmailOctopus_Jetpack_Forms_Rendered_Form;
+
 	/**
 	 * Stand-in for EmailOctopus, with a list called News.
 	 *
@@ -99,13 +101,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 			'one of each'                    => array( array( $name . $email . $box ), $tags, 'email', 'send_me_news', $split ),
 			'two emails'                     => array( array( $email . $this->field( 'email', 'Work email' ) . $box ), array(), '', 'send_me_news', array() ),
 			'two boxes'                      => array( array( $email . $box . $this->field( 'checkbox', 'I agree' ) ), array(), 'email', '', array() ),
-			'two boxes, one refused'         => array( array( $email . $box . $this->field( 'checkbox', 'I agree', '{"required":true}' ) ), array(), 'email', 'send_me_news', array() ),
 			'implicit consent, type missing' => array( array( $email . $this->field( 'consent', 'Consent' ) ), array(), 'email', '', array() ),
-			'implicit consent'               => array( array( $email . $this->field( 'consent', 'Consent', '{"consentType":"implicit"}' ) ), array(), 'email', '', array() ),
 			'explicit consent'               => array( array( $email . $this->field( 'consent', 'Consent', '{"consentType":"explicit"}' ) ), array(), 'email', 'consent', array() ),
-			'required box'                   => array( array( $email . $this->field( 'checkbox', 'Join', '{"required":true}' ) ), array(), 'email', '', array() ),
-			'ticked box'                     => array( array( $email . $this->field( 'checkbox', 'Join', '{"defaultValue":"true"}' ) ), array(), 'email', '', array() ),
-			'box implicit on one form'       => array( array( $email . $this->field( 'consent', 'Consent', '{"consentType":"explicit"}' ), $email . $this->field( 'consent', 'Consent' ) ), array(), 'email', '', array() ),
 			'nothing shared'                 => array( array( $email . $box, $this->field( 'email', 'Mail' ) . $this->field( 'checkbox', 'Join' ) ), array(), '', '', array() ),
 			'no fields'                      => array( array( $this->field( 'text', 'Subject' ) ), array(), '', '', array() ),
 			'separate name fields'           => array(
@@ -204,7 +201,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$this->assertSame( array( '', '', array() ), array( $stored['email_source'], $stored['consent_source'], $stored['field_map'] ), 'A suggestion is only shown.' );
 		$this->assert_signups( $form_id, 0 );
 
-		$markup = $this->submit( 'save_fields_step', $this->field_choices(), $profile_id );
+		$markup = $this->submit( 'fields', $this->field_choices(), $profile_id );
 		$this->assertStringContainsString( 'Step 2 is saved. Still to do: After they sign up.', $markup );
 		$this->assertStringContainsString( 'Email address, First name, and Last name. They tick “Send me news”.', $markup );
 		$this->assertStringContainsString( 'Nobody is added to your list', $markup );
@@ -212,7 +209,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$this->assertSame( array( 'finished', 'finished', 'next' ), $this->states( $markup ) );
 		$this->assert_signups( $form_id, 0 );
 
-		$markup = $this->submit( 'save_outcome_step', $this->outcome_choices(), $profile_id );
+		$markup = $this->submit( 'outcome', $this->outcome_choices(), $profile_id );
 		$this->assertStringContainsString( 'id="ran-next" tabindex="-1"><p>Step 3 is saved. This signup is on.</p>', $markup );
 		$this->assertStringContainsString( 'The page Thank you, with the standard messages.', $markup );
 		$this->assertStringNotContainsString( 'Nobody is added to your list', $markup );
@@ -230,7 +227,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 	 */
 	public function test_suggestions_stop_once_a_choice_is_saved() {
 		$profile_id = $this->create_profile( array( $this->create_form( $this->full_form() ) ) );
-		$this->submit( 'save_fields_step', array( 'email_source' => 'email' ), $profile_id );
+		$this->submit( 'fields', array( 'email_source' => 'email' ), $profile_id );
 		$markup = $this->render_profile( $profile_id );
 
 		$this->assertStringNotContainsString( 'We matched these', $markup );
@@ -274,7 +271,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$other_id   = $this->create_form( $this->field( 'email', 'Email' ) . $this->field( 'checkbox', 'Send me news' ), 'School visit' );
 		$before     = Settings::get_profile( $profile_id );
 		$markup     = $this->submit(
-			'save_forms_step',
+			'forms',
 			array(
 				'label'             => 'Bookings',
 				'form_ids'          => array( $other_id ),
@@ -324,7 +321,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$profile_id = $this->create_finished_profile( $form_id );
 		$this->api->with_list( 'list-two', 'Schools' );
 		$markup = $this->submit(
-			'save_forms_step',
+			'forms',
 			array(
 				'form_ids'          => array( $form_id ),
 				'destination_value' => 'list:list-two',
@@ -336,7 +333,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Your list has no “FirstName” field, so “Your name” isn&#039;t sent.', $markup );
 		$this->assertCount( 2, Settings::get_profile( $profile_id )['field_map'] );
 
-		$markup = $this->submit( 'save_fields_step', array( 'email_source' => 'email' ), $profile_id );
+		$markup = $this->submit( 'fields', array( 'email_source' => 'email' ), $profile_id );
 		$this->assertSame( array( 'finished', 'next', 'finished' ), $this->states( $markup ) );
 		$this->assertStringNotContainsString( 'until the last one is saved', $markup, 'The last step is saved already.' );
 	}
@@ -351,7 +348,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$profile_id = $this->create_finished_profile( $form_id );
 		$this->api->stop();
 		delete_option( 'emailoctopus_api_key' );
-		$markup = $this->submit( 'save_outcome_step', $this->outcome_choices(), $profile_id );
+		$markup = $this->submit( 'outcome', $this->outcome_choices(), $profile_id );
 
 		$this->assertStringContainsString( 'Step 3 is saved, but people can&#039;t join yet.', $markup );
 		$this->assertStringContainsString( 'Your saved matches haven&#039;t changed.', $markup );
@@ -369,11 +366,157 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 
 		$input['messages']['subscribed'] = 'Welcome!';
 
-		$markup = $this->submit( 'save_outcome_step', $input, $profile_id, 1 );
-		$this->assertStringContainsString( 'This profile changed after the editor was opened.', $markup );
+		$markup = $this->submit( 'outcome', $input, $profile_id, 1 );
+		$this->assertStringContainsString( 'Check your changes, then save again.', $markup );
 		$this->assertMatchesRegularExpression( '#data-ran-collapsible-card open>\s*<summary>\s*<h3 id="ran-step-outcome">#', $markup );
 		$this->assertStringContainsString( '>Welcome!</textarea>', $markup );
 		$this->assertSame( 3, substr_count( $markup, '<details' ), 'Only the steps fold.' );
+	}
+
+	/**
+	 * Everything that changes the settings, and whether its nonce or its user is wrong.
+	 *
+	 * @return array<string,array{0:string,1:bool}>
+	 */
+	public function provide_unauthorized_changes() {
+		$cases = array();
+
+		foreach ( array( 'create_profile', 'forms', 'fields', 'outcome', 'delete_profile' ) as $action ) {
+			$cases[ $action . ', not an administrator' ] = array( $action, true );
+			$cases[ $action . ', wrong nonce' ]          = array( $action, false );
+		}
+
+		return $cases;
+	}
+
+	/**
+	 * Only an administrator who sent the form from this page can change the settings.
+	 *
+	 * @dataProvider provide_unauthorized_changes
+	 *
+	 * @param string $action Admin method to call, or the step to save.
+	 * @param bool   $is_signed Whether the nonce is right, so that only the user is wrong.
+	 * @return void
+	 */
+	public function test_unauthorized_changes_are_refused( $action, $is_signed ) {
+		$form_id    = $this->create_form( $this->full_form() );
+		$profile_id = $this->create_profile( array( $form_id ) );
+		$before     = Settings::get_profiles();
+		$input      = array_merge( array( 'label' => 'Changed' ), $this->field_choices(), $this->outcome_choices() );
+		$refused    = false;
+
+		if ( $is_signed ) {
+			wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		}
+
+		try {
+			$this->submit( $action, $input, 'create_profile' === $action ? '' : $profile_id, 0, $is_signed );
+		} catch ( WPDieException $exception ) {
+			$refused = true;
+		}
+
+		$this->assertTrue( $refused );
+		$this->assertSame( $before, Settings::get_profiles() );
+	}
+
+	/**
+	 * Finished steps aren't enough to say that a signup is on. The health check has to agree.
+	 *
+	 * @return void
+	 */
+	public function test_signup_is_not_called_on_if_the_health_check_disagrees() {
+		$form_id    = $this->create_form( $this->full_form() );
+		$profile_id = $this->create_finished_profile( $form_id );
+		$other_id   = $this->create_profile( array() );
+		$store      = get_option( Settings::OPTION_NAME );
+
+		// Two profiles can only have the same form if the saved settings are damaged.
+		$store['profiles'][ $other_id ]['form_ids'] = array( $form_id );
+		update_option( Settings::OPTION_NAME, $store );
+		$markup = $this->submit( 'outcome', $this->outcome_choices(), $profile_id );
+
+		$this->assertSame( array( 'finished', 'finished', 'finished' ), $this->states( $markup ) );
+		$this->assertStringContainsString( 'Step 3 is saved, but people can&#039;t join yet. This form is assigned to more than one', $markup );
+		$this->assertStringNotContainsString( 'This signup is on.', $markup );
+	}
+
+	/**
+	 * A page to land on that's no longer published needs attention, here and in the list.
+	 *
+	 * @return void
+	 */
+	public function test_unpublished_success_page_needs_attention() {
+		$profile_id = $this->create_finished_profile( $this->create_form( $this->full_form() ) );
+		$this->assertStringNotContainsString( 'Needs attention', $this->render( array() ) );
+
+		wp_update_post(
+			array(
+				'ID'          => Settings::get_profile( $profile_id )['success_page_id'],
+				'post_status' => 'draft',
+			)
+		);
+		$markup = $this->render_profile( $profile_id );
+
+		$this->assertSame( array( 'finished', 'finished', 'attention' ), $this->states( $markup ) );
+		$this->assertStringContainsString( 'The page people land on isn&#039;t published any more.', $markup );
+		$this->assertSame( 1, substr_count( $this->render( array() ), 'Needs attention' ) );
+	}
+
+	/**
+	 * Changes that stop a form from being used, and what step 1 says about each.
+	 *
+	 * @return array<string,array{0:array{post_status?:string,post_content?:string},1:string}>
+	 */
+	public function provide_unusable_forms() {
+		$form = '<!-- wp:jetpack/contact-form --><div></div><!-- /wp:jetpack/contact-form -->';
+
+		return array(
+			'not published' => array( array( 'post_status' => 'draft' ), '“Bookings” isn&#039;t published any more.' ),
+			'two forms'     => array( array( 'post_content' => $form . $form ), '“Bookings” can&#039;t be used, because it isn&#039;t a single form.' ),
+		);
+	}
+
+	/**
+	 * Without a form that can be used, neither step 1 nor the choices that depend on it are finished.
+	 *
+	 * @dataProvider provide_unusable_forms
+	 *
+	 * @param array{post_status?:string,post_content?:string} $change Change to the form.
+	 * @param string                                          $message Expected explanation.
+	 * @return void
+	 */
+	public function test_unusable_form_needs_attention( $change, $message ) {
+		$form_id    = $this->create_form( $this->full_form(), 'Bookings' );
+		$profile_id = $this->create_finished_profile( $form_id );
+		wp_update_post( array( 'ID' => $form_id ) + $change );
+		$markup = $this->render_profile( $profile_id );
+
+		$this->assertSame( array( 'attention', 'attention', 'finished' ), $this->states( $markup ) );
+		$this->assertStringContainsString( $message, $markup );
+		$this->assertStringContainsString( 'Finish step 1 first.', $markup );
+		$this->assertSame( 'send_me_news', Settings::get_profile( $profile_id )['consent_source'] );
+	}
+
+	/**
+	 * Names and messages are shown as text, even if they look like HTML.
+	 *
+	 * @return void
+	 */
+	public function test_names_and_messages_are_escaped() {
+		$form_id    = $this->create_form( $this->full_form(), 'Tea <b>& cake</b>' );
+		$profile_id = $this->create_finished_profile( $form_id );
+		$input      = $this->outcome_choices();
+
+		$input['messages']['subscribed'] = '</textarea><b>Hello</b>';
+
+		$editor = $this->submit( 'outcome', $input, $profile_id, 1 );
+		$this->assertStringContainsString( '<span>Tea &lt;b&gt;&amp; cake&lt;/b&gt;</span>', $editor );
+		$this->assertStringContainsString( '>&lt;/textarea&gt;&lt;b&gt;Hello&lt;/b&gt;</textarea>', $editor );
+
+		foreach ( array( $editor, $this->render( array() ) ) as $markup ) {
+			$this->assertStringContainsString( 'Tea &lt;b&gt;', $markup );
+			$this->assertStringNotContainsString( '<b>', $markup );
+		}
 	}
 
 	/**
@@ -386,15 +529,15 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$input      = $this->outcome_choices();
 
 		$this->assertSame( '', $input['messages']['existing'], 'It starts empty, and that still counts as standard.' );
-		$markup = $this->submit( 'save_outcome_step', $input, $profile_id );
+		$markup = $this->submit( 'outcome', $input, $profile_id );
 		$this->assertStringContainsString( 'with the standard messages.', $markup );
 
 		// The message for people already on the list says why it's best left empty.
 		$this->assertMatchesRegularExpression( '#<textarea[^>]* id="ran-message-existing"[^>]* aria-describedby="ran-message-existing-description"></textarea>#', $markup );
-		$this->assertStringContainsString( 'id="ran-message-existing-description">Leave this empty', $markup );
+		$this->assertStringContainsString( 'id="ran-message-existing-description">Leave this empty to show the same message as someone new sees. A different message can reveal who’s on your mailing list,', $markup );
 
 		$input['messages']['existing'] = 'You are already on the list.';
-		$this->assertStringContainsString( 'with your own messages.', $this->submit( 'save_outcome_step', $input, $profile_id ) );
+		$this->assertStringContainsString( 'with your own messages.', $this->submit( 'outcome', $input, $profile_id ) );
 	}
 
 	/**
@@ -473,7 +616,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'type="submit"', $markup );
 
 		$markup = $this->submit( 'create_profile', array( 'label' => ' ' ) );
-		$this->assertStringContainsString( 'Choose a form, or enter a profile name.', $markup );
+		$this->assertStringContainsString( 'Choose a form, or enter a signup name.', $markup );
 		$this->assertSame( array(), Settings::get_profiles() );
 	}
 
@@ -500,28 +643,31 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 	/**
 	 * Send one of the page's forms, and get the page it leads to.
 	 *
-	 * @param string              $action Admin method to call.
+	 * @param string              $action Admin method to call, or the step to save.
 	 * @param array<string,mixed> $input Values for `profile`.
 	 * @param string              $profile_id Profile UUID, or an empty string for a new profile.
 	 * @param int                 $revision Revision to send, or 0 for the current one.
+	 * @param bool                $is_signed Whether to send the right nonce.
 	 * @return string Page markup.
 	 */
-	private function submit( $action, $input, $profile_id = '', $revision = 0 ) {
-		$nonce = 'ran_emailoctopus_jetpack_forms_' . $action;
+	private function submit( $action, $input, $profile_id = '', $revision = 0, $is_signed = true ) {
+		$is_step = in_array( $action, SetupSteps::STEPS, true );
+		$nonce   = 'ran_emailoctopus_jetpack_forms_' . ( $is_step ? 'save_' : '' ) . $action;
 
 		if ( '' !== $profile_id ) {
-			$nonce    = str_replace( '_step', '', $nonce ) . '_' . $profile_id;
+			$nonce   .= '_' . $profile_id;
 			$revision = 0 !== $revision ? $revision : Settings::get_profile( $profile_id )['revision'];
 		}
 
 		$_POST    = array(
-			'_wpnonce'         => wp_create_nonce( $nonce ),
+			'_wpnonce'         => $is_signed ? wp_create_nonce( $nonce ) : 'wrong',
+			'step'             => $is_step ? $action : '',
 			'profile_id'       => $profile_id,
 			'profile_revision' => $revision,
 			'profile'          => $input,
 		);
 		$_REQUEST = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Test request mirrors the nonce-protected POST.
-		call_user_func( array( Admin::class, $action ) );
+		call_user_func( array( Admin::class, $is_step ? 'save_step' : $action ) );
 
 		return $this->render_redirect();
 	}
@@ -601,12 +747,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 	 */
 	private function assert_signups( $form_id, $expected ) {
 		$feedback_id = self::factory()->post->create();
-		$profile_id  = IntegrationResolver::get_profile_for_form_id( $form_id )?->get_id();
-		$_POST       = array(
-			JetpackForms::PROFILE_FIELD  => $profile_id,
-			JetpackForms::FORM_REF_FIELD => $form_id,
-			JetpackForms::TARGET_FIELD   => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_target_' . $profile_id . '_' . $form_id ),
-		);
+		$_POST       = $this->context_from_html( $this->render_form_html( $form_id ) );
 
 		$this->api->requests                   = array();
 		Feedback::$form_ids[ $feedback_id ]    = $form_id;
