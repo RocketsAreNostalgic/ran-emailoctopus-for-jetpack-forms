@@ -50,6 +50,23 @@ class RAN_EmailOctopus_Jetpack_Forms_Privacy_Text_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A privacy policy that isn't published yet isn't linked.
+	 *
+	 * @return void
+	 */
+	public function test_form_note_ignores_a_draft_privacy_policy() {
+		$page_id = self::factory()->post->create(
+			array(
+				'post_type'   => 'page',
+				'post_status' => 'draft',
+			)
+		);
+		update_option( 'wp_page_for_privacy_policy', $page_id );
+
+		$this->assertStringNotContainsString( '<a ', $this->form_note() );
+	}
+
+	/**
 	 * A published privacy policy is linked, and the checkbox keeps a plain label.
 	 *
 	 * @return void

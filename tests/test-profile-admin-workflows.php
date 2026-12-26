@@ -770,6 +770,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$this->assertStringContainsString( 'value="consent"', $markup );
 		$this->assertStringContainsString( 'value="name"', $markup );
 		$this->assertStringNotContainsString( 'value="extra"', $markup );
+
+		// The message for people already on the list says why it's best left empty.
+		$this->assertStringContainsString( 'aria-describedby="ran-message-existing-description"', $markup );
+		$this->assertStringContainsString( 'id="ran-message-existing-description">Leave this empty', $markup );
 	}
 
 	/**

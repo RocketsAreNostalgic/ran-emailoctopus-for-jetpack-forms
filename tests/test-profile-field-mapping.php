@@ -480,6 +480,26 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	}
 
 	/**
+	 * A refused field doesn't give away that someone is already on the list.
+	 *
+	 * @return void
+	 */
+	public function test_refused_field_for_someone_already_on_the_list_is_existing() {
+		$this->store_profile( 'my-list', array( 'Pets' ) );
+		$api           = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list', 'List', true, $this->typed_fields() );
+		$api->existing = array( 'ada@example.com' );
+		$refuse        = static fn( $response, $args ) => str_contains( (string) ( $args['body'] ?? '' ), '"fields"' ) ? RAN_EmailOctopus_Jetpack_Forms_Api_Double::problem( 422, 'Unprocessable content.', '/fields/Pets' ) : $response;
+		add_filter( 'pre_http_request', $refuse, 20, 2 );
+
+		$result = $this->subscribe( array( '1_Pets' => '2' ) );
+
+		remove_filter( 'pre_http_request', $refuse, 20 );
+		$api->stop();
+		$this->assertCount( 2, $api->contacts() );
+		$this->assertSame( array( 'outcome' => 'existing_pending' ), $result );
+	}
+
+	/**
 	 * A refusal without fields isn't retried, and names what EmailOctopus objected to.
 	 *
 	 * @return void

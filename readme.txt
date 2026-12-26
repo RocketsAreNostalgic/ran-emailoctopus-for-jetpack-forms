@@ -84,6 +84,8 @@ Yes. Turn on double opt-in for the list in EmailOctopus. EmailOctopus then sends
 
 They aren't added again, and their details in EmailOctopus don't change. Your thank-you page shows them the same message as a new signup. If theirs were different, anyone could type in someone else's address and find out if that person is on your list. This is known as enumeration.
 
+A profile made before version 2.4.0 keeps its old message for these people until you clear it in the settings.
+
 You can write a different message for people who are already on the list, but it gives that away.
 
 Someone who has unsubscribed may still count as being on the list, so ticking the box may not bring them back.
@@ -143,7 +145,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * If the label of a field you chose contains &, < or >, check that the field is still chosen in the settings after you update. If it isn't, that form won't add anyone to your list until you choose it again.
 * The list of profiles shows the names of your forms and lists, and an EmailOctopus list without a name appears as "Untitled".
 * Deleting the plugin now removes its settings, and its notes about who signed up, on every site if you use a network.
-* In new profiles, people already on your list see the same message as a new signup, so nobody can use your form to find out who's on it. To do the same in a profile you already have, clear its message for existing subscribers.
+* In new profiles, people already on your list see the same message as a new signup, so the message doesn't give away who's on it. To do the same in a profile you already have, clear its message for existing subscribers. Then check that the message about confirming by email also makes sense to someone who already has.
 * There's suggested wording for your privacy policy under Settings → Privacy → Policy Guide, and the ready-made form has a privacy note under its box.
 * The plugin has a new logo, and its settings page has a new header and colors.
 * Tested with WordPress 7.2.
