@@ -102,7 +102,7 @@ final class EmailOctopusApi {
 	 * @param string              $list_id EmailOctopus list ID.
 	 * @param array<string,mixed> $contact Contact in the format EmailOctopus expects.
 	 * @return array<mixed>|\WP_Error Contact as EmailOctopus saved it, or why it wasn't added. The
-	 *                                error's data holds the HTTP `status`, which is 409 for someone already on the list.
+	 *                                error's data holds the HTTP `status`, which is 409 for someone already on the list or unsubscribed from it.
 	 */
 	public static function create_contact( string $list_id, array $contact ): array|\WP_Error {
 		return self::request( 'POST', '/lists/' . rawurlencode( $list_id ) . '/contacts', $contact );

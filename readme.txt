@@ -91,7 +91,7 @@ They aren't added again, and their details in EmailOctopus don't change. Your th
 
 You can write a different message for them, but it can reveal who's on your mailing list, because a malicious actor only has to sign up with someone else's address to find out. This is called enumeration.
 
-Someone who has unsubscribed may still count as being on the list, so ticking the box may not bring them back.
+Someone who unsubscribed is added back if they tick the box again. If your list uses double opt-in, they have to confirm first.
 
 = Why isn't my form in the settings? =
 

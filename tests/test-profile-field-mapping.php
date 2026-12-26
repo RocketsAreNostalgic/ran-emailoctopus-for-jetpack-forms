@@ -322,7 +322,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 					'method' => 'POST',
 					'path'   => '/lists/my-list/contacts',
 					'body'   => array(
-						'email_address' => 'ada@example.com',
+						'email_address' => 'Ada@example.com',
 						'status'        => $status,
 					),
 				),
@@ -421,16 +421,20 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	}
 
 	/**
-	 * If EmailOctopus can't add someone back, the result says so.
+	 * If EmailOctopus can't find out about someone, or add them back, the result says so.
 	 *
+	 * @testWith ["GET"]
+	 *           ["PUT"]
+	 *
+	 * @param string $refused Request that fails.
 	 * @return void
 	 */
-	public function test_failing_to_add_someone_back_is_a_failure() {
+	public function test_failing_to_add_someone_back_is_a_failure( $refused ) {
 		$this->store_profile( 'my-list' );
 		$api           = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
 		$api->existing = array( 'ada@example.com' => 'unsubscribed' );
-		$refuse        = static fn( $response, $args ) => 'PUT' === $args['method'] ? RAN_EmailOctopus_Jetpack_Forms_Api_Double::problem( 500, 'Server error.' ) : $response;
-		add_filter( 'pre_http_request', $refuse, 20, 2 );
+		$refuse        = static fn( $response, $args, $url ) => $refused === $args['method'] && str_contains( $url, '/contacts/' ) ? RAN_EmailOctopus_Jetpack_Forms_Api_Double::problem( 500, 'Server error.' ) : $response;
+		add_filter( 'pre_http_request', $refuse, 20, 3 );
 
 		$result = $this->subscribe();
 
@@ -529,7 +533,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 		$this->assertCount( 2, $api->contacts() );
 		$this->assertSame(
 			array(
-				'email_address' => 'ada@example.com',
+				'email_address' => 'Ada@example.com',
 				'status'        => 'pending',
 			),
 			$api->contacts()[1]['body']
@@ -688,7 +692,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 * @return array{outcome:string}|WP_Error Result.
 	 */
 	private function subscribe( $all_values = array() ) {
-		return ( new EmailOctopusSubscriber( IntegrationResolver::get_profile( self::PROFILE_ID ) ) )->subscribe( 'ada@example.com', $all_values );
+		return ( new EmailOctopusSubscriber( IntegrationResolver::get_profile( self::PROFILE_ID ) ) )->subscribe( 'Ada@example.com', $all_values );
 	}
 
 	/**
