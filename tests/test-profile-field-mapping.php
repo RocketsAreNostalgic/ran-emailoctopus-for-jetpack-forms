@@ -141,7 +141,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 				'post_content' => wp_slash( '<!-- wp:jetpack/contact-form --><div class="wp-block-jetpack-contact-form"><!-- wp:jetpack/field-checkbox --><div><!-- wp:jetpack/option ' . serialize_block_attributes( array( 'label' => $label ) ) . ' /--></div><!-- /wp:jetpack/field-checkbox --></div><!-- /wp:jetpack/contact-form -->' ),
 			)
 		);
-		$fields  = EmailOctopusFieldMapper::get_newsletter_source_fields_for_saved_form( $form_id );
+		$fields  = EmailOctopusFieldMapper::get_newsletter_source_fields( array( $form_id ) );
 
 		$this->assertCount( 1, $fields );
 		$this->assertTrue( EmailOctopusFieldMapper::has_submitted_consent( array( $submitted_key => 'Yes' ), array( $submitted_key => 'checkbox' ), $fields[0]['key'] ) );

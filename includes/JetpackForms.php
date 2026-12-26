@@ -297,8 +297,8 @@ final class JetpackForms {
 	/**
 	 * Read the hidden fields from the request, and check that they're genuine and still valid.
 	 *
-	 * The form must still belong to the same profile and be ready, even if the settings changed
-	 * after the visitor opened the page.
+	 * The form must still belong to the same profile, be ready, and be as it was when the visitor
+	 * opened the page.
 	 *
 	 * @return array{profile_id:string,form_ref:int,profile:IntegrationProfile}|null Verified context, or null if this plugin shouldn't act.
 	 */
@@ -440,12 +440,15 @@ final class JetpackForms {
 	/**
 	 * Get the nonce action for one profile and form, so a nonce from another form isn't accepted.
 	 *
+	 * It includes the form's saved content. Jetpack handles the copy of the form in the visitor's
+	 * page, so a page from before the form was changed says nothing about the box they saw.
+	 *
 	 * @param string $profile_id Profile UUID.
 	 * @param int    $form_ref Saved Jetpack form ID.
 	 * @return string Nonce action.
 	 */
 	private static function get_portable_nonce_action( string $profile_id, int $form_ref ): string {
-		return 'ran_emailoctopus_jetpack_forms_target_' . sanitize_key( $profile_id ) . '_' . absint( $form_ref );
+		return 'ran_emailoctopus_jetpack_forms_target_' . sanitize_key( $profile_id ) . '_' . absint( $form_ref ) . '_' . md5( (string) get_post_field( 'post_content', $form_ref, 'raw' ) );
 	}
 
 	/**

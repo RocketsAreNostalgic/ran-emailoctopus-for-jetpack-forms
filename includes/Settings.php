@@ -276,7 +276,7 @@ final class Settings {
 				}
 
 				if ( $expected_revision !== (int) $profile['revision'] ) {
-					return self::stale_profile_error();
+					return self::stale_profile_error( __( 'This profile changed after the page was opened. Check it, then delete it if you still want to.', 'ran-emailoctopus-jetpack-forms' ) );
 				}
 
 				unset( $store['profiles'][ $profile_id ] );
@@ -380,6 +380,38 @@ final class Settings {
 	}
 
 	/**
+	 * Keep the forms that are published and hold exactly one form.
+	 *
+	 * @param array<int,int> $form_ids Saved form IDs.
+	 * @return list<int> Forms whose fields can be read, in ascending order.
+	 */
+	public static function get_usable_form_ids( $form_ids ): array {
+		return array_values(
+			array_filter(
+				self::normalize_form_ids( $form_ids ),
+				static fn( $form_id ) => self::is_valid_published_saved_form( $form_id ) && self::has_valid_saved_form_structure( $form_id )
+			)
+		);
+	}
+
+	/**
+	 * Get a saved form's name.
+	 *
+	 * @param int $form_id Saved form ID.
+	 * @return string Name, or its ID if the form is gone.
+	 */
+	public static function get_form_name( int $form_id ): string {
+		$form = get_post( $form_id );
+
+		if ( ! $form instanceof \WP_Post || 'jetpack_form' !== $form->post_type ) {
+			/* translators: %d: ID of a saved form that was deleted. */
+			return sprintf( __( 'Deleted form (#%d)', 'ran-emailoctopus-jetpack-forms' ), $form_id );
+		}
+
+		return '' !== trim( $form->post_title ) ? $form->post_title : __( 'Untitled saved form', 'ran-emailoctopus-jetpack-forms' );
+	}
+
+	/**
 	 * Replace part of a profile and leave the rest as it was.
 	 *
 	 * @param string              $profile_id Immutable profile UUID.
@@ -408,7 +440,7 @@ final class Settings {
 				}
 
 				if ( $expected_revision !== (int) $profile['revision'] ) {
-					return self::stale_profile_error();
+					return self::stale_profile_error( __( 'This profile changed after the editor was opened. Check your changes, then save again.', 'ran-emailoctopus-jetpack-forms' ) );
 				}
 
 				if ( array_key_exists( 'form_ids', $section ) ) {
@@ -557,7 +589,7 @@ final class Settings {
 
 		if ( '' === $label && array() !== $form_ids ) {
 			// The first one as listed on the page, not the one with the lowest ID.
-			$label = sanitize_text_field( SetupSteps::get_form_name( absint( reset( $chosen ) ) ) );
+			$label = sanitize_text_field( self::get_form_name( absint( reset( $chosen ) ) ) );
 		}
 
 		if ( '' === $label ) {
@@ -840,11 +872,12 @@ final class Settings {
 	}
 
 	/**
-	 * Build the error for a profile that someone changed after the editor was opened.
+	 * Build the error for a profile that someone changed after the page was opened.
 	 *
+	 * @param string $message Translated text, saying what to do now.
 	 * @return \WP_Error Error.
 	 */
-	private static function stale_profile_error(): \WP_Error {
-		return new \WP_Error( 'ran_emailoctopus_jetpack_forms_profile_conflict', __( 'This profile changed after the editor was opened. Reload it and apply your changes again.', 'ran-emailoctopus-jetpack-forms' ) );
+	private static function stale_profile_error( string $message ): \WP_Error {
+		return new \WP_Error( 'ran_emailoctopus_jetpack_forms_profile_conflict', $message );
 	}
 }

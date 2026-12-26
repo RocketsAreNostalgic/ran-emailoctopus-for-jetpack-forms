@@ -44,13 +44,15 @@ final class EmailOctopusFieldMapper {
 	}
 
 	/**
-	 * Get the fields that every selected form has in common, for the mapping menus.
+	 * Get the fields that have the same key and type on every valid form, for the mapping menus.
+	 *
+	 * A key that two fields on one form share is left out, because it can't say which is meant.
 	 *
 	 * @param array<int,int> $form_ids Saved form IDs.
 	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Fields.
 	 */
 	public static function get_source_fields( $form_ids ): array {
-		return self::get_source_fields_for_saved_forms( $form_ids );
+		return self::get_compatible_source_fields( $form_ids, null, false );
 	}
 
 	/**
@@ -74,18 +76,6 @@ final class EmailOctopusFieldMapper {
 	}
 
 	/**
-	 * Get the fields that have the same key and type on every valid form.
-	 *
-	 * A key that two fields on one form share is left out, because it can't say which is meant.
-	 *
-	 * @param array<int,int> $form_ids Saved form IDs.
-	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Fields.
-	 */
-	public static function get_source_fields_for_saved_forms( $form_ids ): array {
-		return self::get_compatible_source_fields( $form_ids, null, false );
-	}
-
-	/**
 	 * Get the fields on one saved Jetpack form.
 	 *
 	 * `ambiguous` is `1` if two fields on the form have the same key, otherwise `0`. `refusal`
@@ -94,19 +84,14 @@ final class EmailOctopusFieldMapper {
 	 * @param int $form_id Saved Jetpack form ID.
 	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Fields, or none if the form isn't published or valid.
 	 */
-	public static function get_source_fields_for_saved_form( $form_id ): array {
-		$form = get_post( absint( $form_id ) );
-
-		if ( ! $form instanceof \WP_Post || 'jetpack_form' !== $form->post_type || 'publish' !== $form->post_status || ! Settings::has_valid_saved_form_structure( $form_id ) ) {
-			return array();
-		}
-
-		return self::get_source_fields_from_content( (string) $form->post_content );
+	private static function get_source_fields_for_saved_form( int $form_id ): array {
+		return array() !== Settings::get_usable_form_ids( array( $form_id ) ) ? self::get_source_fields_from_content( (string) get_post_field( 'post_content', $form_id, 'raw' ) ) : array();
 	}
 
 	/**
-	 * Get the fields that can record a visitor's consent.
+	 * Get the consent fields that every valid form has in common.
 	 *
+	 * A checkbox on one form matches a consent field on another if they have the same key.
 	 * Boxes that can't record a free choice are left out, as get_consent_refusal() explains.
 	 * Radio and select fields need an affirmative option to be configured separately, so
 	 * they are not supported.
@@ -115,44 +100,7 @@ final class EmailOctopusFieldMapper {
 	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Checkbox and consent fields.
 	 */
 	public static function get_newsletter_source_fields( $form_ids ): array {
-		return self::get_newsletter_source_fields_for_saved_forms( $form_ids );
-	}
-
-	/**
-	 * Get the consent fields that every valid form has in common.
-	 *
-	 * A checkbox on one form matches a consent field on another if they have the same key.
-	 *
-	 * @param array<int,int> $form_ids Saved form IDs.
-	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Checkbox and consent fields.
-	 */
-	public static function get_newsletter_source_fields_for_saved_forms( $form_ids ): array {
 		return self::get_compatible_source_fields( $form_ids, array( __CLASS__, 'is_supported_newsletter_source_field' ), true );
-	}
-
-	/**
-	 * Get the fields on one saved form that can record a visitor's consent.
-	 *
-	 * @param int $form_id Saved Jetpack form ID.
-	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Checkbox and consent fields.
-	 */
-	public static function get_newsletter_source_fields_for_saved_form( $form_id ): array {
-		return array_values(
-			array_filter(
-				self::get_source_fields_for_saved_form( $form_id ),
-				array( __CLASS__, 'is_supported_newsletter_source_field' )
-			)
-		);
-	}
-
-	/**
-	 * Get the fields that can supply the address to sign up.
-	 *
-	 * @param array<int,int> $form_ids Saved form IDs.
-	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Email fields.
-	 */
-	public static function get_email_source_fields( $form_ids ): array {
-		return self::get_email_source_fields_for_saved_forms( $form_ids );
 	}
 
 	/**
@@ -161,23 +109,8 @@ final class EmailOctopusFieldMapper {
 	 * @param array<int,int> $form_ids Saved form IDs.
 	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Email fields.
 	 */
-	public static function get_email_source_fields_for_saved_forms( $form_ids ): array {
+	public static function get_email_source_fields( $form_ids ): array {
 		return self::get_compatible_source_fields( $form_ids, array( __CLASS__, 'is_supported_email_source_field' ), false );
-	}
-
-	/**
-	 * Get the email fields on one saved form.
-	 *
-	 * @param int $form_id Saved Jetpack form ID.
-	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Email fields.
-	 */
-	public static function get_email_source_fields_for_saved_form( $form_id ): array {
-		return array_values(
-			array_filter(
-				self::get_source_fields_for_saved_form( $form_id ),
-				array( __CLASS__, 'is_supported_email_source_field' )
-			)
-		);
 	}
 
 	/**
@@ -206,19 +139,20 @@ final class EmailOctopusFieldMapper {
 			return '';
 		}
 
-		// Jetpack ignores the case of these names.
-		$attributes = array_change_key_case( $attributes );
+		// Jetpack ignores the case of these names, so a block can hold one of them twice. Every copy counts.
+		$get      = static fn( string ...$names ) => array_filter( $attributes, static fn( $name ) => in_array( strtolower( (string) $name ), $names, true ), ARRAY_FILTER_USE_KEY );
+		$consents = $get( 'consenttype' );
 
-		if ( 'consent' === $type && 'explicit' !== ( $attributes['consenttype'] ?? '' ) ) {
+		if ( 'consent' === $type && ( array() === $consents || array() !== array_filter( $consents, static fn( $value ) => 'explicit' !== $value ) ) ) {
 			return 'implicit';
 		}
 
-		if ( ! empty( $attributes['required'] ) ) {
+		if ( array() !== array_filter( $get( 'required' ) ) ) {
 			return 'required';
 		}
 
 		// Jetpack never ticks a consent field in advance, but any value ticks a checkbox.
-		if ( 'checkbox' === $type && ! empty( $attributes['defaultvalue'] ?? $attributes['default'] ?? '' ) ) {
+		if ( 'checkbox' === $type && array() !== array_filter( $get( 'default', 'defaultvalue' ) ) ) {
 			return 'preticked';
 		}
 
@@ -354,20 +288,6 @@ final class EmailOctopusFieldMapper {
 		}
 
 		return $results;
-	}
-
-	/**
-	 * Whether one form has every field a profile uses.
-	 *
-	 * @param int                 $form_id Saved Jetpack form ID.
-	 * @param array<string,mixed> $configuration Effective profile settings.
-	 * @return bool True if the form can send signups.
-	 */
-	public static function is_subscription_compatible_form_id( $form_id, $configuration ): bool {
-		$form_id = absint( $form_id );
-		$results = self::get_subscription_compatibility( array( $form_id ), $configuration );
-
-		return ! empty( $results[ $form_id ]['eligible'] );
 	}
 
 	/**
@@ -598,15 +518,7 @@ final class EmailOctopusFieldMapper {
 	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Fields, described as they are on the first form.
 	 */
 	private static function get_compatible_source_fields( $form_ids, ?callable $is_supported, bool $type_family ): array {
-		$form_ids = Settings::normalize_form_ids( $form_ids );
-		$form_ids = array_values(
-			array_filter(
-				$form_ids,
-				static function ( $form_id ) {
-					return Settings::is_valid_published_saved_form( $form_id ) && Settings::has_valid_saved_form_structure( $form_id );
-				}
-			)
-		);
+		$form_ids = Settings::get_usable_form_ids( $form_ids );
 
 		if ( empty( $form_ids ) ) {
 			return array();

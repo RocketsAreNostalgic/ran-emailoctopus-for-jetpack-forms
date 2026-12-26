@@ -87,9 +87,9 @@ EmailOctopus then emails a link to each new person. They're on your list as "Pen
 
 = What if someone is already on my list? =
 
-They aren't added again, and their details in EmailOctopus don't change. Your thank-you page shows them the same message as a new signup. If theirs were different, anyone could type in someone else's address and find out if that person is on your list. This is known as enumeration.
+They aren't added again, and their details in EmailOctopus don't change. Your thank-you page shows them the same message as someone new.
 
-You can write a different message for people who are already on the list, but it gives that away.
+You can write a different message for them, but it can reveal who's on your mailing list, because a malicious actor only has to sign up with someone else's address to find out. This is called enumeration.
 
 Someone who has unsubscribed may still count as being on the list, so ticking the box may not bring them back.
 

@@ -45,9 +45,7 @@ final class Admin {
 		add_action( 'admin_menu', array( __CLASS__, 'add_page' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_create_profile', array( __CLASS__, 'create_profile' ) );
-		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_save_forms_step', array( __CLASS__, 'save_forms_step' ) );
-		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_save_fields_step', array( __CLASS__, 'save_fields_step' ) );
-		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_save_outcome_step', array( __CLASS__, 'save_outcome_step' ) );
+		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_save_step', array( __CLASS__, 'save_step' ) );
 		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_delete_profile', array( __CLASS__, 'delete_profile' ) );
 		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_run_health_check', array( __CLASS__, 'run_health_check' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_FILE ), array( __CLASS__, 'plugin_action_links' ) );
@@ -280,42 +278,20 @@ final class Admin {
 	}
 
 	/**
-	 * Handle step 1 of a saved profile: its forms, list and name.
+	 * Handle one step of a saved profile. The nonce is for that step, so it can't save another one.
 	 *
 	 * @return void
 	 */
-	public static function save_forms_step(): void {
-		self::save_step( 'forms' );
-	}
-
-	/**
-	 * Handle step 2 of a saved profile: the fields to send and the box that means yes.
-	 *
-	 * @return void
-	 */
-	public static function save_fields_step(): void {
-		self::save_step( 'fields' );
-	}
-
-	/**
-	 * Handle step 3 of a saved profile: the success page and the messages.
-	 *
-	 * @return void
-	 */
-	public static function save_outcome_step(): void {
-		self::save_step( 'outcome' );
-	}
-
-	/**
-	 * Save one step of a profile after checking the request.
-	 *
-	 * @param 'forms'|'fields'|'outcome' $step Step from SetupSteps::STEPS.
-	 * @return void
-	 */
-	private static function save_step( string $step ): void {
+	public static function save_step(): void {
 		self::require_capability();
+		$step       = isset( $_POST['step'] ) ? sanitize_key( wp_unslash( $_POST['step'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Step selects the nonce action verified immediately below.
 		$profile_id = self::request_profile_id( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Profile ID selects the nonce action verified immediately below.
 		check_admin_referer( 'ran_emailoctopus_jetpack_forms_save_' . $step . '_' . $profile_id );
+
+		if ( ! in_array( $step, SetupSteps::STEPS, true ) ) {
+			wp_die( esc_html__( 'The change was not saved.', 'ran-emailoctopus-jetpack-forms' ), '', array( 'response' => 400 ) );
+		}
+
 		$input  = self::posted_profile_input();
 		$result = Settings::update_profile_step( $profile_id, self::posted_revision(), $step, 'forms' === $step ? self::forms_input( $input ) : $input );
 		self::finish_step( $step, $profile_id, $input, is_wp_error( $result ) ? $result : $profile_id );
@@ -468,12 +444,14 @@ final class Admin {
 				$current    = HealthCheck::is_current_result( $health, $profile_id );
 				$name       = $profile->get_label();
 				$unfinished = ! is_wp_error( $summary ) && 'incomplete' === $summary['overall'];
+				// The error leaves out the check of the list's fields, which would have to ask EmailOctopus.
+				$needs_care = ! $unfinished && in_array( 'attention', array_column( SetupSteps::get( $profile, new \WP_Error() ), 'state' ), true );
 				?>
 				<tr>
 					<th scope="row">
 						<?php echo esc_html( $name ); ?>
-						<?php if ( $unfinished ) : ?>
-							<span class="ran-tag"><?php esc_html_e( 'Setup not finished', 'ran-emailoctopus-jetpack-forms' ); ?></span>
+						<?php if ( $unfinished || $needs_care ) : ?>
+							<span class="ran-tag"><?php echo esc_html( $unfinished ? __( 'Setup not finished', 'ran-emailoctopus-jetpack-forms' ) : __( 'Needs attention', 'ran-emailoctopus-jetpack-forms' ) ); ?></span>
 						<?php endif; ?>
 					</th>
 					<td data-colname="<?php echo esc_attr( $columns['forms'] ); ?>"><?php echo esc_html( self::saved_forms_label( $profile->get_form_ids() ) ); ?></td>
@@ -775,7 +753,7 @@ final class Admin {
 	private static function render_step_form( string $step, array $check, ?IntegrationProfile $profile, array|\WP_Error $lists, array|\WP_Error $custom_fields, ?array $input ): void {
 		$values = null !== $profile ? $profile->get_stored_profile() : Settings::get_profile_defaults();
 		$button = 'outcome' === $step ? __( 'Save and turn on', 'ran-emailoctopus-jetpack-forms' ) : __( 'Save and continue', 'ran-emailoctopus-jetpack-forms' );
-		$action = null === $profile ? 'ran_emailoctopus_jetpack_forms_create_profile' : 'ran_emailoctopus_jetpack_forms_save_' . $step . '_step';
+		$action = null === $profile ? 'ran_emailoctopus_jetpack_forms_create_profile' : 'ran_emailoctopus_jetpack_forms_save_step';
 
 		if ( null !== $input ) {
 			$values = array_replace( $values, 'forms' === $step ? self::forms_input( $input ) : $input );
@@ -795,6 +773,7 @@ final class Admin {
 				wp_nonce_field( $action );
 			} else {
 				?>
+				<input type="hidden" name="step" value="<?php echo esc_attr( $step ); ?>" />
 				<input type="hidden" name="profile_id" value="<?php echo esc_attr( $profile->get_id() ); ?>" />
 				<input type="hidden" name="profile_revision" value="<?php echo esc_attr( (string) $profile->get_revision() ); ?>" />
 				<?php
@@ -846,7 +825,7 @@ final class Admin {
 				<li>
 					<?php echo esc_html( $item['message'] ); ?>
 					<?php if ( '' !== $url ) : ?>
-						<a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( sprintf( /* translators: %s: form name. */ __( 'Edit “%s”', 'ran-emailoctopus-jetpack-forms' ), SetupSteps::get_form_name( $item['form_id'] ) ) ); ?></a>
+						<a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( sprintf( /* translators: %s: form name. */ __( 'Edit “%s”', 'ran-emailoctopus-jetpack-forms' ), Settings::get_form_name( $item['form_id'] ) ) ); ?></a>
 					<?php endif; ?>
 				</li>
 			<?php endforeach; ?>
@@ -1435,7 +1414,7 @@ final class Admin {
 			?>
 			<p><label for="ran-message-<?php echo esc_attr( $key ); ?>"><strong><?php echo esc_html( $label ); ?></strong></label><br /><textarea class="large-text" id="ran-message-<?php echo esc_attr( $key ); ?>" name="profile[messages][<?php echo esc_attr( $key ); ?>]" rows="3"<?php echo 'existing' === $key ? ' aria-describedby="ran-message-existing-description"' : ''; ?>><?php echo esc_textarea( (string) ( $messages[ $key ] ?? '' ) ); ?></textarea></p>
 			<?php if ( 'existing' === $key ) : ?>
-				<p class="description" id="ran-message-existing-description"><?php esc_html_e( 'Leave this empty to show people already on your list the same message as a new signup. If theirs is different, anyone can type in someone else’s address and find out if that person is on your list. This is known as enumeration.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
+				<p class="description" id="ran-message-existing-description"><?php esc_html_e( 'Leave this empty to show the same message as a new signup. A different message can reveal who’s on your mailing list, because a malicious actor only has to sign up with someone else’s address to find out. This is called enumeration.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
 			<?php endif; ?>
 			<?php
 		}
@@ -1716,7 +1695,7 @@ final class Admin {
 	 * @return array<int,string> Names by form ID.
 	 */
 	private static function name_forms( array $form_ids ): array {
-		return self::tell_apart( array_combine( $form_ids, array_map( array( SetupSteps::class, 'get_form_name' ), $form_ids ) ) );
+		return self::tell_apart( array_combine( $form_ids, array_map( array( Settings::class, 'get_form_name' ), $form_ids ) ) );
 	}
 
 	/**

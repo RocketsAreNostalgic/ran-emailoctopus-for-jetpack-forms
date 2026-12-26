@@ -102,7 +102,7 @@ final class SetupSteps {
 			return $gaps;
 		}
 
-		foreach ( self::get_usable_form_ids( $form_ids ) as $form_id ) {
+		foreach ( Settings::get_usable_form_ids( $form_ids ) as $form_id ) {
 			if ( array() !== $find( array( $form_id ) ) ) {
 				continue;
 			}
@@ -114,7 +114,7 @@ final class SetupSteps {
 				/* translators: %s: form name. */
 				: __( '“%s” has no box to tick. Add a checkbox, with a label that no other field on the form has.', 'ran-emailoctopus-jetpack-forms' );
 
-			array_push( $gaps, ...( array() !== $refusals ? $refusals : array( self::item( sprintf( $message, self::get_form_name( $form_id ) ), $form_id ) ) ) );
+			array_push( $gaps, ...( array() !== $refusals ? $refusals : array( self::item( sprintf( $message, Settings::get_form_name( $form_id ) ), $form_id ) ) ) );
 		}
 
 		if ( array() === $gaps ) {
@@ -165,23 +165,6 @@ final class SetupSteps {
 	}
 
 	/**
-	 * Get a saved form's name.
-	 *
-	 * @param int $form_id Saved form ID.
-	 * @return string Name, or its ID if the form is gone.
-	 */
-	public static function get_form_name( int $form_id ): string {
-		$form = get_post( $form_id );
-
-		if ( ! $form instanceof \WP_Post || 'jetpack_form' !== $form->post_type ) {
-			/* translators: %d: ID of a saved form that was deleted. */
-			return sprintf( __( 'Deleted form (#%d)', 'ran-emailoctopus-jetpack-forms' ), $form_id );
-		}
-
-		return '' !== trim( $form->post_title ) ? $form->post_title : __( 'Untitled saved form', 'ran-emailoctopus-jetpack-forms' );
-	}
-
-	/**
 	 * Check that a form and a list are chosen, and that every form can still be used.
 	 *
 	 * @param IntegrationProfile $profile Profile to check.
@@ -200,7 +183,7 @@ final class SetupSteps {
 			$missing[] = __( 'Choose an EmailOctopus list.', 'ran-emailoctopus-jetpack-forms' );
 		}
 
-		foreach ( array_diff( $form_ids, self::get_usable_form_ids( $form_ids ) ) as $form_id ) {
+		foreach ( array_diff( $form_ids, Settings::get_usable_form_ids( $form_ids ) ) as $form_id ) {
 			$problems[] = self::item(
 				sprintf(
 					Settings::is_valid_published_saved_form( $form_id )
@@ -208,7 +191,7 @@ final class SetupSteps {
 						? __( '“%s” can\'t be used, because it isn\'t a single form. Untick it, or remove the extra form from it.', 'ran-emailoctopus-jetpack-forms' )
 						/* translators: %s: form name. */
 						: __( '“%s” isn\'t published any more. Untick it, or publish it again.', 'ran-emailoctopus-jetpack-forms' ),
-					self::get_form_name( $form_id )
+					Settings::get_form_name( $form_id )
 				),
 				$form_id
 			);
@@ -228,7 +211,7 @@ final class SetupSteps {
 	 * @return array{missing:list<string>,problems:list<array{message:string,form_id:int}>} What to choose, and what to fix.
 	 */
 	private static function check_fields( IntegrationProfile $profile, array|\WP_Error $custom_fields ): array {
-		$form_ids = self::get_usable_form_ids( $profile->get_form_ids() );
+		$form_ids = Settings::get_usable_form_ids( $profile->get_form_ids() );
 		$missing  = array();
 		$problems = array();
 		$names    = self::get_list_field_names( $custom_fields );
@@ -241,10 +224,14 @@ final class SetupSteps {
 			$missing[] = self::get_field_gaps( $form_ids, 'newsletter' )[0]['message'] ?? __( 'Choose the box people tick to join.', 'ran-emailoctopus-jetpack-forms' );
 		}
 
+		if ( array() === $form_ids && self::has_saved_values( 'fields', $profile->get_stored_profile() ) ) {
+			$problems[] = self::item( __( 'Finish step 1 first. These choices need a form that can be used.', 'ran-emailoctopus-jetpack-forms' ) );
+		}
+
 		foreach ( EmailOctopusFieldMapper::get_source_failures( $form_ids, $profile->get_configuration() ) as $form_id => $failures ) {
 			foreach ( $failures as $failure ) {
 				if ( '' !== $failure['source'] ) {
-					$problems[] = self::item( self::describe_failure( $failure, self::get_form_name( $form_id ), $names ), $form_id );
+					$problems[] = self::item( self::describe_failure( $failure, Settings::get_form_name( $form_id ), $names ), $form_id );
 				}
 			}
 		}
@@ -323,21 +310,6 @@ final class SetupSteps {
 		};
 
 		return sprintf( $problem, $form_name, $failure['label'] ) . ' ' . $remedy;
-	}
-
-	/**
-	 * Keep the forms that are published and hold exactly one form.
-	 *
-	 * @param array<int,int> $form_ids Saved form IDs.
-	 * @return list<int> Forms whose fields can be read.
-	 */
-	private static function get_usable_form_ids( array $form_ids ): array {
-		return array_values(
-			array_filter(
-				Settings::normalize_form_ids( $form_ids ),
-				static fn( $form_id ) => Settings::is_valid_published_saved_form( $form_id ) && Settings::has_valid_saved_form_structure( $form_id )
-			)
-		);
 	}
 
 	/**

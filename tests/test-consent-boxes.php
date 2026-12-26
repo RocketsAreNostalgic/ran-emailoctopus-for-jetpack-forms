@@ -16,6 +16,8 @@ use RAN\EmailOctopusJetpackForms\Settings;
  * Prove that only a box people are free to leave empty can sign anyone up.
  */
 class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase {
+	use RAN_EmailOctopus_Jetpack_Forms_Rendered_Form;
+
 	/**
 	 * Immutable test profile UUID.
 	 */
@@ -57,6 +59,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 			'checkbox, ticked'             => array( 'checkbox', '{"defaultValue":"true"}', 'preticked' ),
 			'checkbox, any default'        => array( 'checkbox', '{"defaultValue":"false"}', 'preticked' ),
 			'checkbox, older default'      => array( 'checkbox', '{"default":"1"}', 'preticked' ),
+			'checkbox, ticked, then not'   => array( 'checkbox', '{"defaultValue":"true","defaultvalue":""}', 'preticked' ),
+			'checkbox, two older defaults' => array( 'checkbox', '{"defaultvalue":"","default":"1"}', 'preticked' ),
+			'checkbox, required, then not' => array( 'checkbox', '{"Required":true,"required":false}', 'required' ),
+			'consent, two types'           => array( 'consent', '{"consentType":"implicit","consenttype":"explicit"}', 'implicit' ),
 			'checkbox, required, ticked'   => array( 'checkbox', '{"required":true,"defaultValue":"true"}', 'required' ),
 		);
 	}
@@ -124,19 +130,65 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 	}
 
 	/**
+	 * Boxes that couldn't be used, and what an editor changed them to.
+	 *
+	 * @return array<string,array{0:string,1:string,2:string,3:string}>
+	 */
+	public function provide_corrections() {
+		return array(
+			'ticked, then not'          => array( 'checkbox', '{"defaultValue":"true"}', 'checkbox', '' ),
+			'required, then optional'   => array( 'checkbox', '{"required":true}', 'checkbox', '' ),
+			'implicit, then explicit'   => array( 'consent', '', 'consent', '{"consentType":"explicit"}' ),
+			'implicit, then a checkbox' => array( 'consent', '', 'checkbox', '' ),
+		);
+	}
+
+	/**
+	 * A page opened before the form was corrected can't sign anyone up.
+	 *
+	 * Jetpack handles the copy of the form in that page, so the visitor never had the new choice.
+	 *
+	 * @dataProvider provide_corrections
+	 *
+	 * @param string $old_type Field type in the page.
+	 * @param string $old_attributes Block attributes in the page, as JSON.
+	 * @param string $new_type Field type saved since.
+	 * @param string $new_attributes Block attributes saved since, as JSON.
+	 * @return void
+	 */
+	public function test_page_from_before_a_correction_signs_nobody_up( $old_type, $old_attributes, $new_type, $new_attributes ) {
+		$form_id = $this->create_form( $old_type, $old_attributes );
+		$this->store_profile( array( $form_id ) );
+		$api      = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-one' );
+		$old_page = $this->context_from_html( $this->render_form_html( $form_id ) );
+
+		wp_update_post(
+			array(
+				'ID'           => $form_id,
+				'post_content' => $this->form_content( $new_type, $new_attributes ),
+			)
+		);
+		$feedback_id = $this->submit( $form_id, $old_type, $old_page );
+		$this->assertSame( array(), $api->contacts() );
+		$this->assertSame( '', get_post_meta( $feedback_id, '_ran_emailoctopus_subscription_status', true ) );
+		$this->assertSame( 'https://example.com/jetpack', JetpackForms::redirect_contact_form( 'https://example.com/jetpack', $form_id, $feedback_id ), 'Jetpack shows its own confirmation.' );
+
+		$this->submit( $form_id, $new_type );
+		$api->stop();
+		$this->assertCount( 1, $api->contacts(), 'A new copy of the page works.' );
+	}
+
+	/**
 	 * Send one form in which the box counts as ticked.
 	 *
-	 * @param int    $form_id Saved form ID.
-	 * @param string $type Type Jetpack recorded for the box.
+	 * @param int                       $form_id Saved form ID.
+	 * @param string                    $type Type Jetpack recorded for the box.
+	 * @param array<string,string>|null $page Hidden fields in the visitor's page, or null for a page opened now.
 	 * @return int Feedback ID.
 	 */
-	private function submit( $form_id, $type ) {
+	private function submit( $form_id, $type, $page = null ) {
 		$feedback_id = self::factory()->post->create();
-		$_POST       = array(
-			JetpackForms::PROFILE_FIELD  => self::PROFILE_ID,
-			JetpackForms::FORM_REF_FIELD => $form_id,
-			JetpackForms::TARGET_FIELD   => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_target_' . self::PROFILE_ID . '_' . $form_id ),
-		);
+		$_POST       = $page ?? $this->context_from_html( $this->render_form_html( $form_id ) );
 
 		Feedback::$form_ids[ $feedback_id ]    = $form_id;
 		Feedback::$field_types[ $feedback_id ] = array(
@@ -167,17 +219,28 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 	 * @return int Form ID.
 	 */
 	private function create_form( $type, $attributes ) {
-		$box = 'jetpack/field-' . $type;
-
 		return self::factory()->post->create(
 			array(
 				'post_type'    => 'jetpack_form',
 				'post_status'  => 'publish',
-				'post_content' => wp_slash(
-					'<!-- wp:jetpack/contact-form --><div><!-- wp:jetpack/field-email {"required":true} --><div><!-- wp:jetpack/label {"label":"Email"} /--></div><!-- /wp:jetpack/field-email -->'
-					. '<!-- wp:' . $box . ' ' . $attributes . ' --><div><!-- wp:jetpack/option {"label":"News","isStandalone":true} /--></div><!-- /wp:' . $box . ' --></div><!-- /wp:jetpack/contact-form -->'
-				),
+				'post_content' => $this->form_content( $type, $attributes ),
 			)
+		);
+	}
+
+	/**
+	 * Build a form with an email field and one box, ready for WordPress to save.
+	 *
+	 * @param string $type Box's field type.
+	 * @param string $attributes Block attributes as JSON, or an empty string.
+	 * @return string Slashed block markup.
+	 */
+	private function form_content( $type, $attributes ) {
+		$box = 'jetpack/field-' . $type;
+
+		return wp_slash(
+			'<!-- wp:jetpack/contact-form --><div><!-- wp:jetpack/field-email {"required":true} --><div><!-- wp:jetpack/label {"label":"Email"} /--></div><!-- /wp:jetpack/field-email -->'
+			. '<!-- wp:' . $box . ' ' . $attributes . ' --><div><!-- wp:jetpack/option {"label":"News","isStandalone":true} /--></div><!-- /wp:' . $box . ' --></div><!-- /wp:jetpack/contact-form -->'
 		);
 	}
 

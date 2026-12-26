@@ -146,6 +146,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		);
 		$_POST      = array(
 			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_save_forms_' . $profile_id ),
+			'step'             => 'forms',
 			'profile_id'       => $profile_id,
 			'profile_revision' => $revision,
 			'profile'          => array(
@@ -156,7 +157,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		);
 		$_REQUEST   = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Test request mirrors the nonce-protected POST.
 
-		Admin::save_forms_step();
+		Admin::save_step();
 		$profile = Settings::get_profile( $profile_id );
 
 		$this->assertSame( 'Renamed', $profile['label'] );
@@ -197,6 +198,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		);
 		$_POST    = array(
 			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_save_forms_' . $profile_id ),
+			'step'             => 'forms',
 			'profile_id'       => $profile_id,
 			'profile_revision' => 1,
 			'profile'          => array(
@@ -207,7 +209,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		);
 		$_REQUEST = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Test request mirrors the nonce-protected POST.
 
-		Admin::save_forms_step();
+		Admin::save_step();
 		$this->assertSame( 'Newer', Settings::get_profile( $profile_id )['label'] );
 		$redirect = end( $this->redirects );
 		$this->assertStringContainsString( 'notice=error', $redirect );
@@ -233,6 +235,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$before   = Settings::get_store();
 		$_POST    = array(
 			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_save_forms_' . $second ),
+			'step'             => 'forms',
 			'profile_id'       => $second,
 			'profile_revision' => 1,
 			'profile'          => array(
@@ -243,7 +246,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		);
 		$_REQUEST = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Test request mirrors the nonce-protected POST.
 
-		Admin::save_forms_step();
+		Admin::save_step();
 		$this->assertSame( $before, Settings::get_store() );
 		$this->assertSame( array( $form_id ), Settings::get_profile( $first )['form_ids'] );
 		$this->assertStringContainsString(
@@ -863,7 +866,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		Admin::delete_profile();
 		$this->assertNotNull( Settings::get_profile( $id ) );
 		$this->assertStringContainsString( 'notice=error', end( $this->redirects ) );
-		$this->assertStringContainsString( 'This profile changed after the editor was opened.', $this->render_redirect( end( $this->redirects ) ) );
+		$this->assertStringContainsString( 'This profile changed after the page was opened. Check it, then delete it if you still want to.', $this->render_redirect( end( $this->redirects ) ) );
 	}
 
 	/**
