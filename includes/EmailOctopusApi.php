@@ -102,10 +102,44 @@ final class EmailOctopusApi {
 	 * @param string              $list_id EmailOctopus list ID.
 	 * @param array<string,mixed> $contact Contact in the format EmailOctopus expects.
 	 * @return array<mixed>|\WP_Error Contact as EmailOctopus saved it, or why it wasn't added. The
-	 *                                error's data holds the HTTP `status`, which is 409 for someone already on the list.
+	 *                                error's data holds the HTTP `status`, which is 409 for someone already on the list or unsubscribed from it.
 	 */
 	public static function create_contact( string $list_id, array $contact ): array|\WP_Error {
 		return self::request( 'POST', '/lists/' . rawurlencode( $list_id ) . '/contacts', $contact );
+	}
+
+	/**
+	 * Get someone who is already on a list, or was before they unsubscribed.
+	 *
+	 * @param string $list_id EmailOctopus list ID.
+	 * @param string $email_address Their email address.
+	 * @return array<mixed>|\WP_Error Contact, or why it couldn't be read.
+	 */
+	public static function get_contact( string $list_id, string $email_address ): array|\WP_Error {
+		return self::request( 'GET', self::get_contact_path( $list_id, $email_address ) );
+	}
+
+	/**
+	 * Change whether someone receives a list's emails.
+	 *
+	 * @param string                 $list_id EmailOctopus list ID.
+	 * @param string                 $email_address Their email address.
+	 * @param 'pending'|'subscribed' $status New status.
+	 * @return array<mixed>|\WP_Error Contact as EmailOctopus saved it, or why it didn't change.
+	 */
+	public static function update_contact_status( string $list_id, string $email_address, string $status ): array|\WP_Error {
+		return self::request( 'PUT', self::get_contact_path( $list_id, $email_address ), array( 'status' => $status ) );
+	}
+
+	/**
+	 * Get the API path of one contact, which EmailOctopus finds by the MD5 hash of the lowercase address.
+	 *
+	 * @param string $list_id EmailOctopus list ID.
+	 * @param string $email_address Their email address.
+	 * @return string API path.
+	 */
+	private static function get_contact_path( string $list_id, string $email_address ): string {
+		return '/lists/' . rawurlencode( $list_id ) . '/contacts/' . md5( strtolower( $email_address ) );
 	}
 
 	/**

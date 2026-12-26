@@ -1263,12 +1263,13 @@ final class Admin {
 		}
 		?>
 		<p><label for="ran-profile-destination"><strong><?php esc_html_e( 'Which EmailOctopus list?', 'ran-emailoctopus-jetpack-forms' ); ?></strong></label><br />
-		<select id="ran-profile-destination" name="profile[destination_value]">
+		<select aria-describedby="ran-profile-destination-description" id="ran-profile-destination" name="profile[destination_value]">
 			<option value=""><?php esc_html_e( '— Choose a list —', 'ran-emailoctopus-jetpack-forms' ); ?></option>
 			<?php foreach ( $names as $list_id => $name ) : ?>
 				<option value="<?php echo esc_attr( 'list:' . $list_id ); ?>" <?php selected( $id, (string) $list_id ); ?>><?php echo esc_html( $name ); ?></option>
 			<?php endforeach; ?>
 		</select></p>
+		<p class="description" id="ran-profile-destination-description"><?php esc_html_e( 'Turn on double opt-in for your list in EmailOctopus if you want people to confirm by email before they’re subscribed. We recommend it if you have readers in the UK or EU, and to stop someone signing up another person’s address.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
 		<?php if ( is_wp_error( $lists ) ) : ?>
 			<p class="description"><?php echo esc_html( $lists->get_error_message() ); ?></p>
 			<?php

@@ -833,6 +833,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$markup = ob_get_clean();
 
 		$this->assertMatchesRegularExpression( '/<option[^>]*value="list:stored-list"[^>]*selected|<option[^>]*selected[^>]*value="list:stored-list"/', $markup );
+		$this->assertStringContainsString( '<select aria-describedby="ran-profile-destination-description" id="ran-profile-destination"', $markup );
+		$this->assertStringContainsString( 'id="ran-profile-destination-description">Turn on double opt-in', $markup );
 		$this->assertStringContainsString( 'profile[field_map][FirstName][source]', $markup );
 		$this->assertMatchesRegularExpression( '/<option[^>]*value="name"[^>]*selected|<option[^>]*selected[^>]*value="name"/', $markup );
 	}

@@ -81,7 +81,7 @@ The plugin can't judge the wording beside the box. What your form says, and foll
 
 = Should I ask people to confirm by email? =
 
-We recommend it, because it checks that the address works and that its owner wants your emails. In EmailOctopus, open your list's **Consent & customisation** tab, choose **Double opt-in email** and turn it on.
+We recommend it, because it checks that the address works and that its owner wants your emails. It matters most if you have readers in the UK or EU, and it stops someone signing up another person's address. In EmailOctopus, open your list's **Consent & customisation** tab, choose **Double opt-in email** and turn it on.
 
 EmailOctopus then emails a link to each new person. They're on your list as "Pending" until they click it, and your thank-you page asks them to look for the email.
 
@@ -91,7 +91,15 @@ They aren't added again, and their details in EmailOctopus don't change. Your th
 
 You can write a different message for them, but it can reveal who's on your mailing list, because a malicious actor only has to sign up with someone else's address to find out. This is called enumeration.
 
-Someone who has unsubscribed may still count as being on the list, so ticking the box may not bring them back.
+Someone who unsubscribed is added back if they tick the box again. If your list uses double opt-in, they have to confirm first.
+
+= Does my site keep a record of who agreed to join? =
+
+Yes, as long as **Save responses** is on for your Jetpack form, which it is unless you turn it off. With it off, Jetpack deletes each response after about a day.
+
+The saved response shows when someone sent the form and what they ticked. The plugin saves the ID of the list they asked to join, and whether the signup worked, with that response in your site's database. Those two don't appear on Jetpack's screens.
+
+If you delete the response, you delete the whole record, so keep it if you may need to show that someone agreed.
 
 = Why isn't my form in the settings? =
 
@@ -121,7 +129,7 @@ Your forms go back to being ordinary Jetpack forms. The plugin removes its setti
 
 This plugin sends the details of people who join your newsletter to EmailOctopus.
 
-* **When someone ticks the box and sends the form,** your site asks EmailOctopus for your list's settings, then sends their email address, any other fields you've matched, and your API key. If they don't tick it, nothing is sent.
+* **When someone ticks the box and sends the form,** your site asks EmailOctopus for your list's settings, then sends their email address, any other fields you've matched, and your API key. If EmailOctopus already has their address, your site also checks whether they'd unsubscribed, and adds them back if so. If they don't tick it, nothing is sent.
 * **When you add a signup, open its settings or run a health check,** your site sends EmailOctopus your API key and asks for the names and fields of your lists. It doesn't send anything about your visitors.
 
 You may need to mention this in your privacy policy. **Settings → Privacy → Policy Guide** in WordPress has wording you can use. See EmailOctopus's [terms](https://emailoctopus.com/legal/terms) and [privacy policy](https://emailoctopus.com/legal/privacy).
@@ -157,6 +165,8 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * What the settings called an "integration profile" is now a "signup".
 * The list of signups shows the names of your forms and lists, and an EmailOctopus list without a name appears as "Untitled".
 * Deleting the plugin now removes its settings, and its notes about who signed up, on every site if you use a network.
+* Someone who unsubscribed can now join again by ticking the box. Before, they were told they'd subscribed but weren't put back on the list.
+* Each saved form response now notes which list the person asked to join, even if you change the signup's list later.
 * People already on your list see the same message as someone new, so the message doesn't give away who's on it.
 * There's suggested wording for your privacy policy under Settings → Privacy → Policy Guide, and the ready-made form has a privacy note under its box.
 * The plugin has a new logo, and its settings page has a new header and colors.
