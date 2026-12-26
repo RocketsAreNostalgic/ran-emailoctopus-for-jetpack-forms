@@ -26,6 +26,7 @@ $ran_emailoctopus_jetpack_forms_clear_site = static function (): void {
 	delete_option( 'ran_emailoctopus_jetpack_forms_emailoctopus_names' );
 	delete_post_meta_by_key( '_ran_emailoctopus_subscription_status' );
 	delete_post_meta_by_key( '_ran_emailoctopus_subscription_error' );
+	delete_post_meta_by_key( '_ran_emailoctopus_subscription_list_id' );
 };
 
 if ( is_multisite() ) {

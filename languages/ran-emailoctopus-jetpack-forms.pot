@@ -105,7 +105,7 @@ msgstr ""
 
 #: includes/Admin.php:292
 #: includes/Admin.php:698
-#: includes/Admin.php:1544
+#: includes/Admin.php:1545
 msgid "The change was not saved."
 msgstr ""
 
@@ -281,7 +281,7 @@ msgid "%1$s → %2$s"
 msgstr ""
 
 #: includes/Admin.php:654
-#: includes/Admin.php:1333
+#: includes/Admin.php:1334
 msgid "Email address"
 msgstr ""
 
@@ -515,113 +515,117 @@ msgstr ""
 msgid "— Choose a list —"
 msgstr ""
 
-#: includes/Admin.php:1313
+#: includes/Admin.php:1272
+msgid "Turn on double opt-in for your list in EmailOctopus if you want people to confirm by email before they’re subscribed. We recommend it if you have readers in the UK or EU, and to stop someone signing up another person’s address."
+msgstr ""
+
+#: includes/Admin.php:1314
 msgid "We matched these from your form. Check them before you save."
 msgstr ""
 
-#: includes/Admin.php:1317
+#: includes/Admin.php:1318
 msgid "Your saved matches haven't changed."
 msgstr ""
 
-#: includes/Admin.php:1325
+#: includes/Admin.php:1326
 msgid "Which answers go to EmailOctopus?"
 msgstr ""
 
-#: includes/Admin.php:1327
+#: includes/Admin.php:1328
 msgid "The second menu chooses how much of an answer to send. If your form has one name field, send the first word as the first name, and everything after it as the last name."
 msgstr ""
 
-#: includes/Admin.php:1329
+#: includes/Admin.php:1330
 msgid "On your form"
 msgstr ""
 
-#: includes/Admin.php:1329
+#: includes/Admin.php:1330
 msgid "In EmailOctopus"
 msgstr ""
 
-#: includes/Admin.php:1332
+#: includes/Admin.php:1333
 msgid "— Choose a field —"
 msgstr ""
 
-#: includes/Admin.php:1340
+#: includes/Admin.php:1341
 msgid "— Don't send —"
 msgstr ""
 
 #. translators: %s: name of an EmailOctopus field.
-#: includes/Admin.php:1341
+#: includes/Admin.php:1342
 #, php-format
 msgid "How much to send as %s"
 msgstr ""
 
-#: includes/Admin.php:1356
+#: includes/Admin.php:1357
 msgid "Which box do people tick to join?"
 msgstr ""
 
-#: includes/Admin.php:1357
+#: includes/Admin.php:1358
 msgid "— Choose a box —"
 msgstr ""
 
 #. translators: %s: label of a checkbox.
-#: includes/Admin.php:1360
+#: includes/Admin.php:1361
 #, php-format
 msgid "We picked “%s”. Make sure this is the box people tick to join your list."
 msgstr ""
 
 #. translators: %s: label of a form field.
-#: includes/Admin.php:1387
+#: includes/Admin.php:1388
 #, php-format
 msgid "%s (can't be used now)"
 msgstr ""
 
-#: includes/Admin.php:1408
+#: includes/Admin.php:1409
 msgid "Pending confirmation message"
 msgstr ""
 
-#: includes/Admin.php:1409
+#: includes/Admin.php:1410
 msgid "Subscribed message"
 msgstr ""
 
-#: includes/Admin.php:1410
+#: includes/Admin.php:1411
 msgid "Existing subscriber message"
 msgstr ""
 
-#: includes/Admin.php:1411
+#: includes/Admin.php:1412
 msgid "Subscription failed message"
 msgstr ""
 
-#: includes/Admin.php:1417
+#: includes/Admin.php:1418
 msgid "Leave this empty to show the same message as someone new sees. A different message can reveal who’s on your mailing list, because a malicious actor only has to sign up with someone else’s address to find out. This is called enumeration."
 msgstr ""
 
-#: includes/Admin.php:1540
+#: includes/Admin.php:1541
 msgid "Signup deleted."
 msgstr ""
 
-#: includes/Admin.php:1541
+#: includes/Admin.php:1542
 msgid "Health check completed."
 msgstr ""
 
-#: includes/Admin.php:1597
+#: includes/Admin.php:1598
 msgid "You are not allowed to manage signups."
 msgstr ""
 
 #. translators: %s: EmailOctopus list name, or its ID when the name is not known.
-#: includes/Admin.php:1669
+#: includes/Admin.php:1670
 #, php-format
 msgid "List: %s"
 msgstr ""
 
-#: includes/Admin.php:1671
+#: includes/Admin.php:1672
 msgid "Not configured"
 msgstr ""
 
 #. translators: %d: ID of a saved form that is deleted, in the Trash or not published.
-#: includes/Admin.php:1686
+#: includes/Admin.php:1687
 #, php-format
 msgid "Unavailable form (#%d)"
 msgstr ""
 
-#: includes/Admin.php:1688
+#: includes/Admin.php:1689
 msgid "None"
 msgstr ""
 
@@ -1072,7 +1076,7 @@ msgid "Read our privacy policy"
 msgstr ""
 
 #: includes/Plugin.php:46
-msgid "This plugin adds people to your EmailOctopus list when they tick a box on your Jetpack form. Change the wording below to list the details you send, and leave out the part about confirming if your list doesn’t ask people to."
+msgid "This plugin adds people to your EmailOctopus list when they tick a box on your Jetpack form. Change the wording below to list the details you send, and leave out the part about confirming if your list doesn’t ask people to. Your site’s record of each signup is kept with the form response, so deleting the response deletes that record too."
 msgstr ""
 
 #: includes/Plugin.php:48
@@ -1080,7 +1084,7 @@ msgid "Suggested text:"
 msgstr ""
 
 #: includes/Plugin.php:50
-msgid "If you tick the box to join our newsletter, we send your email address and name to EmailOctopus, the service that sends it for us. If you leave the box empty, nothing is sent to EmailOctopus. You may get an email asking you to confirm that you want to join. We keep a note of whether the signup worked with the message you sent us."
+msgid "If you tick the box to join our newsletter, we send your email address and name to EmailOctopus, the service that sends it for us. If you leave the box empty, nothing is sent to EmailOctopus. You may get an email asking you to confirm that you want to join. With the message you sent us, we keep a note of which list you asked to join and whether the signup worked."
 msgstr ""
 
 #. translators: 1: EmailOctopus privacy policy address, 2: EmailOctopus terms address.

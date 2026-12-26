@@ -31,6 +31,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Privacy_Text_Test extends WP_UnitTestCase {
 		}
 
 		$this->assertStringContainsString( 'If you leave the box empty, nothing is sent to EmailOctopus.', $text );
+		$this->assertStringContainsString( 'deleting the response deletes that record too.', $text );
 		$this->assertStringContainsString( 'href="https://emailoctopus.com/legal/privacy"', $text );
 		$this->assertStringContainsString( 'href="https://emailoctopus.com/legal/terms"', $text );
 	}

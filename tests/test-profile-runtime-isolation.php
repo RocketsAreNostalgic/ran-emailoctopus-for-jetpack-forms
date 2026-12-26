@@ -392,6 +392,37 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 	}
 
 	/**
+	 * A response keeps the list its sender agreed to join, even if the signup's list changes later.
+	 *
+	 * @return void
+	 */
+	public function test_response_keeps_the_list_its_sender_agreed_to_join() {
+		$form_id = $this->create_saved_form();
+		$success = $this->create_success_page();
+		$values  = array(
+			'1_Email'   => 'reader@example.com',
+			'2_Consent' => 'Yes',
+		);
+		$api     = new RAN_EmailOctopus_Jetpack_Forms_Api_Double();
+		$api->with_list( 'list-alpha' );
+		$api->with_list( 'list-bravo' );
+
+		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $success, 'list-alpha' ) ) );
+		$first    = $this->submit( self::PROFILE_A, $form_id, $values );
+		$no_email = $this->submit( self::PROFILE_A, $form_id, array( '2_Consent' => 'Yes' ) );
+		$unticked = $this->submit( self::PROFILE_A, $form_id, array( '1_Email' => 'reader@example.com' ) );
+
+		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $success, 'list-bravo' ) ) );
+		$second = $this->submit( self::PROFILE_A, $form_id, $values );
+		$api->stop();
+
+		$this->assertSame( 'list-alpha', get_post_meta( $first, '_ran_emailoctopus_subscription_list_id', true ) );
+		$this->assertSame( 'list-alpha', get_post_meta( $no_email, '_ran_emailoctopus_subscription_list_id', true ) );
+		$this->assertFalse( metadata_exists( 'post', $unticked, '_ran_emailoctopus_subscription_list_id' ) );
+		$this->assertSame( 'list-bravo', get_post_meta( $second, '_ran_emailoctopus_subscription_list_id', true ) );
+	}
+
+	/**
 	 * A missing required source prevents only that form's EmailOctopus request.
 	 *
 	 * @return void

@@ -300,6 +300,9 @@ final class JetpackForms {
 			return;
 		}
 
+		// The signup may use another list later, so keep the one this person agreed to join.
+		update_post_meta( $post_id, '_ran_emailoctopus_subscription_list_id', sanitize_text_field( (string) ( $configuration['emailoctopus_list_id'] ?? '' ) ) );
+
 		$email_address = EmailOctopusFieldMapper::get_email_address( $all_values, (string) ( $configuration['emailoctopus_email_source'] ?? '' ) );
 
 		if ( '' === $email_address ) {
