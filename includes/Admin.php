@@ -1414,7 +1414,7 @@ final class Admin {
 			?>
 			<p><label for="ran-message-<?php echo esc_attr( $key ); ?>"><strong><?php echo esc_html( $label ); ?></strong></label><br /><textarea class="large-text" id="ran-message-<?php echo esc_attr( $key ); ?>" name="profile[messages][<?php echo esc_attr( $key ); ?>]" rows="3"<?php echo 'existing' === $key ? ' aria-describedby="ran-message-existing-description"' : ''; ?>><?php echo esc_textarea( (string) ( $messages[ $key ] ?? '' ) ); ?></textarea></p>
 			<?php if ( 'existing' === $key ) : ?>
-				<p class="description" id="ran-message-existing-description"><?php esc_html_e( 'Leave this empty to show the same message as a new signup. A different message can reveal who’s on your mailing list, because a malicious actor only has to sign up with someone else’s address to find out. This is called enumeration.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
+				<p class="description" id="ran-message-existing-description"><?php esc_html_e( 'Leave this empty to show the same message as someone new sees. A different message can reveal who’s on your mailing list, because a malicious actor only has to sign up with someone else’s address to find out. This is called enumeration.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
 			<?php endif; ?>
 			<?php
 		}

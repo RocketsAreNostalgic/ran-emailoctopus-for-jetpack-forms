@@ -534,7 +534,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 
 		// The message for people already on the list says why it's best left empty.
 		$this->assertMatchesRegularExpression( '#<textarea[^>]* id="ran-message-existing"[^>]* aria-describedby="ran-message-existing-description"></textarea>#', $markup );
-		$this->assertStringContainsString( 'id="ran-message-existing-description">Leave this empty to show the same message as a new signup. A different message can reveal who’s on your mailing list,', $markup );
+		$this->assertStringContainsString( 'id="ran-message-existing-description">Leave this empty to show the same message as someone new sees. A different message can reveal who’s on your mailing list,', $markup );
 
 		$input['messages']['existing'] = 'You are already on the list.';
 		$this->assertStringContainsString( 'with your own messages.', $this->submit( 'outcome', $input, $profile_id ) );
