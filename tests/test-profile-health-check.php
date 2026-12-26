@@ -276,7 +276,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Health_Check_Test extends WP_UnitTe
 	private function create_saved_form( $title, $email_label = 'Email', $consent_label = 'Consent' ) {
 		$content = '<!-- wp:jetpack/contact-form --><div>'
 			. '<!-- wp:jetpack/field-email --><div><!-- wp:jetpack/label {"label":"' . esc_attr( $email_label ) . '"} /--></div><!-- /wp:jetpack/field-email -->'
-			. '<!-- wp:jetpack/field-consent --><div><!-- wp:jetpack/label {"label":"' . esc_attr( $consent_label ) . '"} /--></div><!-- /wp:jetpack/field-consent -->'
+			. '<!-- wp:jetpack/field-consent {"consentType":"explicit"} --><div><!-- wp:jetpack/label {"label":"' . esc_attr( $consent_label ) . '"} /--></div><!-- /wp:jetpack/field-consent -->'
 			. '</div><!-- /wp:jetpack/contact-form -->';
 
 		return self::factory()->post->create(

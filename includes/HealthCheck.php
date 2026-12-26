@@ -259,7 +259,7 @@ final class HealthCheck {
 		$page_id = $profile->get_success_page_id();
 
 		if ( 0 === $page_id ) {
-			return self::row( 'skipped', __( 'Success page', 'ran-emailoctopus-jetpack-forms' ), __( 'No success page is selected. Save profile behavior before routing can begin.', 'ran-emailoctopus-jetpack-forms' ) );
+			return self::row( 'skipped', __( 'Success page', 'ran-emailoctopus-jetpack-forms' ), __( 'No success page is selected. Choose one in step 3 of the settings before routing can begin.', 'ran-emailoctopus-jetpack-forms' ) );
 		}
 
 		$page = get_post( $page_id );
@@ -383,6 +383,7 @@ final class HealthCheck {
 		foreach ( $sources as $kind => $details ) {
 			$source     = trim( $details['source'] );
 			$failed_ids = array();
+			$refusals   = array();
 
 			if ( '' === $source ) {
 				$failed_ids = $form_ids;
@@ -399,6 +400,7 @@ final class HealthCheck {
 
 						if ( $matches && ( $failure['source'] ?? '' ) === $source ) {
 							$failed_ids[] = absint( $form_id );
+							$refusals[]   = EmailOctopusFieldMapper::describe_consent_refusal( (string) ( $failure['label'] ?? $source ), (string) ( $failure['reason'] ?? '' ) );
 							break;
 						}
 					}
@@ -415,6 +417,11 @@ final class HealthCheck {
 			$message = '' === $source
 				? sprintf( /* translators: %s: comma-separated form IDs. */ __( 'No source is configured. Affected saved form(s): %s.', 'ran-emailoctopus-jetpack-forms' ), implode( ', ', $failed_ids ) )
 				: sprintf( /* translators: 1: source key, 2: comma-separated form IDs. */ __( 'Configured source "%1$s" is missing, ambiguous, or type-incompatible on saved form(s): %2$s.', 'ran-emailoctopus-jetpack-forms' ), $source, implode( ', ', $failed_ids ) );
+
+			// A refused box is there and has the right type, so say what's wrong with it instead.
+			if ( array() !== $refusals && ! in_array( '', $refusals, true ) ) {
+				$message = implode( ' ', array_unique( $refusals ) );
+			}
 
 			$checks[] = self::row( count( $failed_ids ) < count( $form_ids ) ? 'warning' : 'error', $details['label'], $message );
 		}
@@ -490,6 +497,8 @@ final class HealthCheck {
 				$messages[] = sprintf( /* translators: %s: source key. */ __( 'source "%s" is missing', 'ran-emailoctopus-jetpack-forms' ), $name );
 			} elseif ( 'ambiguous' === $reason ) {
 				$messages[] = sprintf( /* translators: %s: source key. */ __( 'source "%s" is ambiguous', 'ran-emailoctopus-jetpack-forms' ), $name );
+			} elseif ( in_array( $reason, array( 'implicit', 'required', 'preticked' ), true ) ) {
+				$messages[] = sprintf( /* translators: %s: source key. */ __( 'source "%s" is a box that people aren\'t free to leave empty', 'ran-emailoctopus-jetpack-forms' ), $name );
 			} else {
 				$messages[] = sprintf( /* translators: %s: source key. */ __( 'source "%s" has an incompatible field type', 'ran-emailoctopus-jetpack-forms' ), $name );
 			}

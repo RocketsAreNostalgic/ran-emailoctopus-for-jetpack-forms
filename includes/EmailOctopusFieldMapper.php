@@ -36,10 +36,10 @@ final class EmailOctopusFieldMapper {
 	 */
 	public static function get_transform_options(): array {
 		return array(
-			'as_is'           => __( 'No transform', 'ran-emailoctopus-jetpack-forms' ),
-			'first_word'      => __( 'Use first word only', 'ran-emailoctopus-jetpack-forms' ),
-			'remaining_words' => __( 'Use everything after first word', 'ran-emailoctopus-jetpack-forms' ),
-			'lowercase'       => __( 'Send lowercase', 'ran-emailoctopus-jetpack-forms' ),
+			'as_is'           => __( 'The whole answer', 'ran-emailoctopus-jetpack-forms' ),
+			'first_word'      => __( 'First word only', 'ran-emailoctopus-jetpack-forms' ),
+			'remaining_words' => __( 'Everything after the first word', 'ran-emailoctopus-jetpack-forms' ),
+			'lowercase'       => __( 'The whole answer, in lowercase', 'ran-emailoctopus-jetpack-forms' ),
 		);
 	}
 
@@ -47,7 +47,7 @@ final class EmailOctopusFieldMapper {
 	 * Get the fields that every selected form has in common, for the mapping menus.
 	 *
 	 * @param array<int,int> $form_ids Saved form IDs.
-	 * @return list<array{key:string,label:string,type:string,consent_type:string,ambiguous:string}> Fields.
+	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Fields.
 	 */
 	public static function get_source_fields( $form_ids ): array {
 		return self::get_source_fields_for_saved_forms( $form_ids );
@@ -60,7 +60,7 @@ final class EmailOctopusFieldMapper {
 	 * check can still name it.
 	 *
 	 * @param array<int,int> $form_ids Saved form IDs.
-	 * @return array<int,list<array{key:string,label:string,type:string,consent_type:string,ambiguous:string}>> Fields keyed by form ID.
+	 * @return array<int,list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}>> Fields keyed by form ID.
 	 */
 	public static function get_source_field_matrix( $form_ids ): array {
 		$form_ids = Settings::normalize_form_ids( $form_ids );
@@ -79,19 +79,20 @@ final class EmailOctopusFieldMapper {
 	 * A key that two fields on one form share is left out, because it can't say which is meant.
 	 *
 	 * @param array<int,int> $form_ids Saved form IDs.
-	 * @return list<array{key:string,label:string,type:string,consent_type:string,ambiguous:string}> Fields.
+	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Fields.
 	 */
 	public static function get_source_fields_for_saved_forms( $form_ids ): array {
-		return self::get_compatible_source_fields( $form_ids, array(), false );
+		return self::get_compatible_source_fields( $form_ids, null, false );
 	}
 
 	/**
 	 * Get the fields on one saved Jetpack form.
 	 *
-	 * `ambiguous` is `1` if two fields on the form have the same key, otherwise `0`.
+	 * `ambiguous` is `1` if two fields on the form have the same key, otherwise `0`. `refusal`
+	 * is the result of get_consent_refusal().
 	 *
 	 * @param int $form_id Saved Jetpack form ID.
-	 * @return list<array{key:string,label:string,type:string,consent_type:string,ambiguous:string}> Fields, or none if the form isn't published or valid.
+	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Fields, or none if the form isn't published or valid.
 	 */
 	public static function get_source_fields_for_saved_form( $form_id ): array {
 		$form = get_post( absint( $form_id ) );
@@ -106,13 +107,12 @@ final class EmailOctopusFieldMapper {
 	/**
 	 * Get the fields that can record a visitor's consent.
 	 *
-	 * An implicit Jetpack consent field means submitting the form subscribes the
-	 * visitor. It is valid only when an administrator deliberately selects it for
-	 * a newsletter signup form. Radio and select fields need an affirmative
-	 * option to be configured separately, so they are not supported.
+	 * Boxes that can't record a free choice are left out, as get_consent_refusal() explains.
+	 * Radio and select fields need an affirmative option to be configured separately, so
+	 * they are not supported.
 	 *
 	 * @param array<int,int> $form_ids Saved form IDs.
-	 * @return list<array{key:string,label:string,type:string,consent_type:string,ambiguous:string}> Checkbox and consent fields.
+	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Checkbox and consent fields.
 	 */
 	public static function get_newsletter_source_fields( $form_ids ): array {
 		return self::get_newsletter_source_fields_for_saved_forms( $form_ids );
@@ -124,17 +124,17 @@ final class EmailOctopusFieldMapper {
 	 * A checkbox on one form matches a consent field on another if they have the same key.
 	 *
 	 * @param array<int,int> $form_ids Saved form IDs.
-	 * @return list<array{key:string,label:string,type:string,consent_type:string,ambiguous:string}> Checkbox and consent fields.
+	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Checkbox and consent fields.
 	 */
 	public static function get_newsletter_source_fields_for_saved_forms( $form_ids ): array {
-		return self::get_compatible_source_fields( $form_ids, self::NEWSLETTER_SOURCE_FIELD_TYPES, true );
+		return self::get_compatible_source_fields( $form_ids, array( __CLASS__, 'is_supported_newsletter_source_field' ), true );
 	}
 
 	/**
 	 * Get the fields on one saved form that can record a visitor's consent.
 	 *
 	 * @param int $form_id Saved Jetpack form ID.
-	 * @return list<array{key:string,label:string,type:string,consent_type:string,ambiguous:string}> Checkbox and consent fields.
+	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Checkbox and consent fields.
 	 */
 	public static function get_newsletter_source_fields_for_saved_form( $form_id ): array {
 		return array_values(
@@ -149,7 +149,7 @@ final class EmailOctopusFieldMapper {
 	 * Get the fields that can supply the address to sign up.
 	 *
 	 * @param array<int,int> $form_ids Saved form IDs.
-	 * @return list<array{key:string,label:string,type:string,consent_type:string,ambiguous:string}> Email fields.
+	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Email fields.
 	 */
 	public static function get_email_source_fields( $form_ids ): array {
 		return self::get_email_source_fields_for_saved_forms( $form_ids );
@@ -159,17 +159,17 @@ final class EmailOctopusFieldMapper {
 	 * Get the email fields that every valid form has in common.
 	 *
 	 * @param array<int,int> $form_ids Saved form IDs.
-	 * @return list<array{key:string,label:string,type:string,consent_type:string,ambiguous:string}> Email fields.
+	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Email fields.
 	 */
 	public static function get_email_source_fields_for_saved_forms( $form_ids ): array {
-		return self::get_compatible_source_fields( $form_ids, self::EMAIL_SOURCE_FIELD_TYPES, false );
+		return self::get_compatible_source_fields( $form_ids, array( __CLASS__, 'is_supported_email_source_field' ), false );
 	}
 
 	/**
 	 * Get the email fields on one saved form.
 	 *
 	 * @param int $form_id Saved Jetpack form ID.
-	 * @return list<array{key:string,label:string,type:string,consent_type:string,ambiguous:string}> Email fields.
+	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Email fields.
 	 */
 	public static function get_email_source_fields_for_saved_form( $form_id ): array {
 		return array_values(
@@ -181,13 +181,68 @@ final class EmailOctopusFieldMapper {
 	}
 
 	/**
-	 * Whether a field can record consent: a checkbox or consent field with a key of its own.
+	 * Whether a field can record consent: a box with a key of its own that people are free to tick.
 	 *
 	 * @param array<string,string> $field Field found on a form.
 	 * @return bool True if it can be used.
 	 */
 	public static function is_supported_newsletter_source_field( $field ): bool {
-		return empty( $field['ambiguous'] ) && in_array( (string) ( $field['type'] ?? '' ), self::NEWSLETTER_SOURCE_FIELD_TYPES, true );
+		return empty( $field['ambiguous'] ) && empty( $field['refusal'] ) && in_array( (string) ( $field['type'] ?? '' ), self::NEWSLETTER_SOURCE_FIELD_TYPES, true );
+	}
+
+	/**
+	 * Decide whether ticking a box would be a free choice, from how it's set up in Jetpack.
+	 *
+	 * Every place that offers, checks or acts on a consent field relies on this answer. A
+	 * consent field is only a box when its type is exactly `explicit`. Jetpack treats anything
+	 * else as implicit, and WordPress leaves the type out of the saved block when it is.
+	 *
+	 * @param string              $type Jetpack field type.
+	 * @param array<string,mixed> $attributes Attributes saved on the field's block. The label or option inside it never says if it's ticked or required.
+	 * @return string `implicit`, `required` or `preticked`, or an empty string if the box can be used or isn't one.
+	 */
+	public static function get_consent_refusal( string $type, array $attributes ): string {
+		if ( ! in_array( $type, self::NEWSLETTER_SOURCE_FIELD_TYPES, true ) ) {
+			return '';
+		}
+
+		// Jetpack ignores the case of these names.
+		$attributes = array_change_key_case( $attributes );
+
+		if ( 'consent' === $type && 'explicit' !== ( $attributes['consenttype'] ?? '' ) ) {
+			return 'implicit';
+		}
+
+		if ( ! empty( $attributes['required'] ) ) {
+			return 'required';
+		}
+
+		// Jetpack never ticks a consent field in advance, but any value ticks a checkbox.
+		if ( 'checkbox' === $type && ! empty( $attributes['defaultvalue'] ?? $attributes['default'] ?? '' ) ) {
+			return 'preticked';
+		}
+
+		return '';
+	}
+
+	/**
+	 * Explain why a box can't be used, in the words Jetpack uses for its settings.
+	 *
+	 * @param string $label Box's label.
+	 * @param string $refusal Result of get_consent_refusal().
+	 * @return string Translated explanation, or an empty string if the box can be used.
+	 */
+	public static function describe_consent_refusal( string $label, string $refusal ): string {
+		$messages = array(
+			/* translators: %s: label of a consent field. */
+			'implicit'  => __( '“%s” can\'t be used because it has no box to tick. In the form, set its “Permission to email” to “Add a privacy checkbox”, or add a checkbox instead.', 'ran-emailoctopus-jetpack-forms' ),
+			/* translators: %s: label of a checkbox. */
+			'required'  => __( '“%s” can\'t be used because it\'s required. Make it optional in the form, or add another checkbox.', 'ran-emailoctopus-jetpack-forms' ),
+			/* translators: %s: label of a checkbox. */
+			'preticked' => __( '“%s” can\'t be used because it\'s already ticked. Turn off “Checked by default” in the form, or add another checkbox.', 'ran-emailoctopus-jetpack-forms' ),
+		);
+
+		return isset( $messages[ $refusal ] ) ? sprintf( $messages[ $refusal ], $label ) : '';
 	}
 
 	/**
@@ -201,74 +256,100 @@ final class EmailOctopusFieldMapper {
 	}
 
 	/**
-	 * Check, form by form, that every field a profile uses is there and has the right type.
+	 * Get the label of a form field, for showing a saved choice.
 	 *
-	 * One form that fails can't send signups, but the profile's other forms still can.
+	 * @param array<int,int> $form_ids Saved form IDs.
+	 * @param string         $source Key of the field.
+	 * @return string Label on the first form that has the field. If none does, the key in words.
+	 */
+	public static function get_source_label( $form_ids, string $source ): string {
+		foreach ( self::get_source_field_matrix( $form_ids ) as $fields ) {
+			foreach ( $fields as $field ) {
+				if ( $source === $field['key'] ) {
+					return $field['label'];
+				}
+			}
+		}
+
+		return str_replace( '_', ' ', $source );
+	}
+
+	/**
+	 * Find the fields a profile uses that each form can't supply.
+	 *
+	 * This looks only at the fields, so it also works before the profile has a success page.
 	 *
 	 * @param array<int,int>      $form_ids Saved form IDs.
 	 * @param array<string,mixed> $configuration Effective profile settings.
-	 * @return array<int,array{eligible:bool,routing_reason:string,reasons:list<string>,source_failures:list<array{kind:string,tag:string,source:string,reason:string,expected_type:string,actual_type:string}>}> Results keyed by form ID.
+	 * @return array<int,list<array{kind:string,tag:string,source:string,label:string,reason:string,expected_type:string,actual_type:string}>> Failures keyed by form ID.
 	 */
-	public static function get_subscription_compatibility( $form_ids, $configuration ): array {
+	public static function get_source_failures( $form_ids, $configuration ): array {
 		$form_ids      = Settings::normalize_form_ids( $form_ids );
 		$configuration = is_array( $configuration ) ? $configuration : array();
 		$matrix        = self::get_source_field_matrix( $form_ids );
 		$email_source  = self::normalize_source_key( (string) ( $configuration['emailoctopus_email_source'] ?? '' ) );
 		$newsletter    = self::normalize_source_key( (string) ( $configuration['newsletter_source'] ?? '' ) );
 		$field_map     = is_array( $configuration['emailoctopus_field_map'] ?? null ) ? $configuration['emailoctopus_field_map'] : array();
-		$custom_types  = self::get_expected_custom_source_types( $form_ids, $matrix, $field_map );
+		$custom_types  = self::get_expected_custom_source_types( $matrix, $field_map );
 		$results       = array();
 
 		foreach ( $form_ids as $form_id ) {
-			$routing_reason = IntegrationResolver::get_target_form_reason( $form_id );
-			$failures       = array();
-			$reasons        = array();
+			$failures = array(
+				self::get_source_failure( $matrix[ $form_id ], 'email', '', $email_source, self::EMAIL_SOURCE_FIELD_TYPES, '' ),
+				self::get_source_failure( $matrix[ $form_id ], 'newsletter', '', $newsletter, self::NEWSLETTER_SOURCE_FIELD_TYPES, '' ),
+			);
 
-			if ( '' !== $routing_reason ) {
-				$reasons[] = 'routing_ineligible';
-			} else {
-				$email_failure = self::get_source_failure( $matrix[ $form_id ], 'email', '', $email_source, self::EMAIL_SOURCE_FIELD_TYPES, '' );
+			foreach ( $field_map as $tag => $mapping ) {
+				$source = is_array( $mapping ) ? self::normalize_source_key( (string) ( $mapping['source'] ?? '' ) ) : '';
 
-				if ( null !== $email_failure ) {
-					$failures[] = $email_failure;
-					$reasons[]  = 'missing' === $email_failure['reason'] ? 'email_source_missing' : 'email_source_invalid';
-				}
-
-				$newsletter_failure = self::get_source_failure( $matrix[ $form_id ], 'newsletter', '', $newsletter, self::NEWSLETTER_SOURCE_FIELD_TYPES, '' );
-
-				if ( null !== $newsletter_failure ) {
-					$failures[] = $newsletter_failure;
-					$reasons[]  = 'missing' === $newsletter_failure['reason'] ? 'newsletter_source_missing' : 'newsletter_source_invalid';
-				}
-
-				foreach ( $field_map as $tag => $mapping ) {
-					if ( ! is_array( $mapping ) ) {
-						continue;
-					}
-
-					$source = self::normalize_source_key( (string) ( $mapping['source'] ?? '' ) );
-
-					if ( '' === $source ) {
-						continue;
-					}
-
-					$expected_type = (string) ( $custom_types[ $source ] ?? '' );
-					$failure       = self::get_source_failure( $matrix[ $form_id ], 'custom', sanitize_text_field( (string) $tag ), $source, array(), $expected_type );
-
-					if ( null === $failure ) {
-						continue;
-					}
-
-					$failures[] = $failure;
-					$reasons[]  = 'missing' === $failure['reason'] ? 'custom_source_missing' : ( 'type_mismatch' === $failure['reason'] ? 'custom_source_type_mismatch' : 'custom_source_invalid' );
+				if ( '' !== $source ) {
+					$failures[] = self::get_source_failure( $matrix[ $form_id ], 'custom', sanitize_text_field( (string) $tag ), $source, array(), $custom_types[ $source ] ?? '' );
 				}
 			}
 
+			$results[ $form_id ] = array_values( array_filter( $failures ) );
+		}
+
+		return $results;
+	}
+
+	/**
+	 * Check, form by form, that every field a profile uses is there and has the right type.
+	 *
+	 * One form that fails can't send signups, but the profile's other forms still can.
+	 *
+	 * @param array<int,int>      $form_ids Saved form IDs.
+	 * @param array<string,mixed> $configuration Effective profile settings.
+	 * @return array<int,array{eligible:bool,routing_reason:string,reasons:list<string>,source_failures:list<array{kind:string,tag:string,source:string,label:string,reason:string,expected_type:string,actual_type:string}>}> Results keyed by form ID.
+	 */
+	public static function get_subscription_compatibility( $form_ids, $configuration ): array {
+		$routing  = array();
+		$results  = array();
+		$prefixes = array(
+			'email'      => 'email_source_',
+			'newsletter' => 'newsletter_source_',
+			'custom'     => 'custom_source_',
+		);
+
+		foreach ( Settings::normalize_form_ids( $form_ids ) as $form_id ) {
+			$routing[ $form_id ] = IntegrationResolver::get_target_form_reason( $form_id );
+		}
+
+		$failures = self::get_source_failures( array_keys( $routing, '', true ), $configuration );
+
+		foreach ( $routing as $form_id => $routing_reason ) {
+			$source_failures = $failures[ $form_id ] ?? array();
+			$reasons         = '' !== $routing_reason ? array( 'routing_ineligible' ) : array();
+
+			foreach ( $source_failures as $failure ) {
+				$reasons[] = $prefixes[ $failure['kind'] ] . ( in_array( $failure['reason'], array( 'missing', 'type_mismatch' ), true ) ? $failure['reason'] : 'invalid' );
+			}
+
 			$results[ $form_id ] = array(
-				'eligible'        => '' === $routing_reason && empty( $failures ),
+				'eligible'        => array() === $reasons,
 				'routing_reason'  => $routing_reason,
 				'reasons'         => array_values( array_unique( $reasons ) ),
-				'source_failures' => $failures,
+				'source_failures' => $source_failures,
 			);
 		}
 
@@ -511,12 +592,12 @@ final class EmailOctopusFieldMapper {
 	 *
 	 * Forms that aren't published or valid are ignored.
 	 *
-	 * @param array<int,int>    $form_ids Saved form IDs.
-	 * @param array<int,string> $allowed_types Field types to accept. Empty accepts any.
-	 * @param bool              $type_family Whether a field may have different allowed types on different forms.
-	 * @return list<array{key:string,label:string,type:string,consent_type:string,ambiguous:string}> Fields, described as they are on the first form.
+	 * @param array<int,int> $form_ids Saved form IDs.
+	 * @param callable|null  $is_supported Says whether a field can be used. Null accepts any.
+	 * @param bool           $type_family Whether a field may have different supported types on different forms.
+	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Fields, described as they are on the first form.
 	 */
-	private static function get_compatible_source_fields( $form_ids, array $allowed_types, bool $type_family ): array {
+	private static function get_compatible_source_fields( $form_ids, ?callable $is_supported, bool $type_family ): array {
 		$form_ids = Settings::normalize_form_ids( $form_ids );
 		$form_ids = array_values(
 			array_filter(
@@ -535,7 +616,7 @@ final class EmailOctopusFieldMapper {
 		$candidates = self::index_unambiguous_fields( $matrix[ $form_ids[0] ] );
 
 		foreach ( $candidates as $key => $field ) {
-			if ( ! empty( $allowed_types ) && ! in_array( (string) ( $field['type'] ?? '' ), $allowed_types, true ) ) {
+			if ( null !== $is_supported && ! $is_supported( $field ) ) {
 				unset( $candidates[ $key ] );
 			}
 		}
@@ -544,19 +625,12 @@ final class EmailOctopusFieldMapper {
 			$fields = self::index_unambiguous_fields( $matrix[ $form_id ] );
 
 			foreach ( $candidates as $key => $candidate ) {
-				if ( ! isset( $fields[ $key ] ) ) {
+				if ( ! isset( $fields[ $key ] ) || ( null !== $is_supported && ! $is_supported( $fields[ $key ] ) ) ) {
 					unset( $candidates[ $key ] );
 					continue;
 				}
 
-				$type = (string) ( $fields[ $key ]['type'] ?? '' );
-
-				if ( ! empty( $allowed_types ) && ! in_array( $type, $allowed_types, true ) ) {
-					unset( $candidates[ $key ] );
-					continue;
-				}
-
-				if ( ! $type_family && (string) ( $candidate['type'] ?? '' ) !== $type ) {
+				if ( ! $type_family && ( $candidate['type'] ?? '' ) !== ( $fields[ $key ]['type'] ?? '' ) ) {
 					unset( $candidates[ $key ] );
 				}
 			}
@@ -588,15 +662,14 @@ final class EmailOctopusFieldMapper {
 	/**
 	 * Decide which type each mapped field should have on all of a profile's forms.
 	 *
-	 * The first form that is ready and has the field sets its type. A later form that uses the
+	 * The first form that has the field sets its type. A later form that uses the
 	 * same key for another type of field is then the one reported.
 	 *
-	 * @param array<int,int>                        $form_ids Saved form IDs in ascending order.
-	 * @param array<int,list<array<string,string>>> $matrix Fields keyed by form ID.
+	 * @param array<int,list<array<string,string>>> $matrix Fields keyed by form ID, in ascending order.
 	 * @param array<int|string,mixed>               $field_map Profile's field mapping.
 	 * @return array<int|string,string> Field types by key.
 	 */
-	private static function get_expected_custom_source_types( array $form_ids, array $matrix, array $field_map ): array {
+	private static function get_expected_custom_source_types( array $matrix, array $field_map ): array {
 		$expected = array();
 
 		foreach ( $field_map as $mapping ) {
@@ -610,12 +683,8 @@ final class EmailOctopusFieldMapper {
 				continue;
 			}
 
-			foreach ( $form_ids as $form_id ) {
-				if ( '' !== IntegrationResolver::get_target_form_reason( $form_id ) ) {
-					continue;
-				}
-
-				$fields = self::index_unambiguous_fields( $matrix[ $form_id ] ?? array() );
+			foreach ( $matrix as $form_fields ) {
+				$fields = self::index_unambiguous_fields( $form_fields );
 
 				if ( isset( $fields[ $source ] ) ) {
 					$expected[ $source ] = (string) ( $fields[ $source ]['type'] ?? '' );
@@ -636,7 +705,7 @@ final class EmailOctopusFieldMapper {
 	 * @param string                     $source Key of the field to look for.
 	 * @param array<int,string>          $allowed_types Field types to accept. Empty accepts any.
 	 * @param string                     $expected_type Type the field must have, or empty to skip that check.
-	 * @return array{kind:string,tag:string,source:string,reason:string,expected_type:string,actual_type:string}|null Failure, or null if the field can be used.
+	 * @return array{kind:string,tag:string,source:string,label:string,reason:string,expected_type:string,actual_type:string}|null Failure, or null if the field can be used.
 	 */
 	private static function get_source_failure( array $fields, string $kind, $tag, string $source, array $allowed_types, string $expected_type ): ?array {
 		$indexed        = array();
@@ -663,6 +732,8 @@ final class EmailOctopusFieldMapper {
 				$reason = 'wrong_type';
 			} elseif ( '' !== $expected_type && $actual_type !== $expected_type ) {
 				$reason = 'type_mismatch';
+			} elseif ( 'newsletter' === $kind && ! empty( $field['refusal'] ) ) {
+				$reason = $field['refusal'];
 			} else {
 				return null;
 			}
@@ -672,6 +743,7 @@ final class EmailOctopusFieldMapper {
 			'kind'          => $kind,
 			'tag'           => $tag,
 			'source'        => $source,
+			'label'         => $indexed[ $source ]['label'] ?? str_replace( '_', ' ', $source ),
 			'reason'        => $reason,
 			'expected_type' => $expected_label,
 			'actual_type'   => $actual_type,
@@ -682,7 +754,7 @@ final class EmailOctopusFieldMapper {
 	 * Find the Jetpack fields in a saved form's content.
 	 *
 	 * @param string $content Serialized block content.
-	 * @return list<array{key:string,label:string,type:string,consent_type:string,ambiguous:string}> Fields in the order they appear.
+	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Fields in the order they appear.
 	 */
 	private static function get_source_fields_from_content( string $content ): array {
 		$fields = array();
@@ -703,29 +775,28 @@ final class EmailOctopusFieldMapper {
 	 *
 	 * A field whose label gives an empty key is skipped, so it can't be chosen in the settings.
 	 *
-	 * @param array<string,mixed>                                                                               $block Parsed block data.
-	 * @param array<int|string,array{key:string,label:string,type:string,consent_type:string,ambiguous:string}> $fields Fields found so far, by key.
+	 * @param array<string,mixed>                                                                          $block Parsed block data.
+	 * @param array<int|string,array{key:string,label:string,type:string,refusal:string,ambiguous:string}> $fields Fields found so far, by key.
 	 * @return void
 	 */
 	private static function collect_source_fields( $block, array &$fields ): void {
 		$block_name = (string) ( $block['blockName'] ?? '' );
 
 		if ( 0 === strpos( $block_name, 'jetpack/field-' ) ) {
-			$label        = self::get_field_label( $block );
-			$type         = str_replace( 'jetpack/field-', '', $block_name );
-			$consent_type = sanitize_key( (string) ( $block['attrs']['consentType'] ?? $block['attrs']['consenttype'] ?? '' ) );
-			$key          = self::normalize_label( $label );
+			$label = self::get_field_label( $block );
+			$type  = str_replace( 'jetpack/field-', '', $block_name );
+			$key   = self::normalize_label( $label );
 
 			if ( '' !== $key ) {
 				if ( isset( $fields[ $key ] ) ) {
 					$fields[ $key ]['ambiguous'] = '1';
 				} else {
 					$fields[ $key ] = array(
-						'key'          => $key,
-						'label'        => $label,
-						'type'         => $type,
-						'consent_type' => $consent_type,
-						'ambiguous'    => '0',
+						'key'       => $key,
+						'label'     => $label,
+						'type'      => $type,
+						'refusal'   => self::get_consent_refusal( $type, (array) ( $block['attrs'] ?? array() ) ),
+						'ambiguous' => '0',
 					);
 				}
 			}

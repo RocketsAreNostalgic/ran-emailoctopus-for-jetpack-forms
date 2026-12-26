@@ -59,6 +59,9 @@ unzip -Z1 "$archive" | grep -qx "$slug/ran-emailoctopus-jetpack-forms.php"
 
 for asset_path in \
 	"$slug/assets/admin.css" \
+	"$slug/assets/ran-collapsible-card.css" \
+	"$slug/assets/ran-collapsible-card.js" \
+	"$slug/assets/ran-collapsible-card.licenses.txt" \
 	"$slug/assets/ran-admin-shell.css" \
 	"$slug/assets/ran-emailoctopus-header.svg" \
 	"$slug/assets/ran-emailoctopus-mark.svg" \

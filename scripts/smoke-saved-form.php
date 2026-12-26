@@ -23,7 +23,7 @@ $created_ids  = array();
 
 $saved_form_content = '<!-- wp:jetpack/contact-form --><div>'
 	. '<!-- wp:jetpack/field-email --><div><!-- wp:jetpack/label {"label":"Email"} /--></div><!-- /wp:jetpack/field-email -->'
-	. '<!-- wp:jetpack/field-consent --><div><!-- wp:jetpack/label {"label":"Join newsletter"} /--></div><!-- /wp:jetpack/field-consent -->'
+	. '<!-- wp:jetpack/field-consent {"consentType":"explicit"} --><div><!-- wp:jetpack/label {"label":"Join newsletter"} /--></div><!-- /wp:jetpack/field-consent -->'
 	. '</div><!-- /wp:jetpack/contact-form -->';
 
 foreach ( array( 'Alpha profile smoke form', 'Bravo profile smoke form', 'Unassigned smoke form' ) as $fixture_title ) {

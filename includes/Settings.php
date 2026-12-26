@@ -195,27 +195,27 @@ final class Settings {
 	 * @return string|\WP_Error UUID of the new profile, or why it wasn't saved.
 	 */
 	public static function create_profile( $input ): string|\WP_Error {
-		$stage_one = self::sanitize_stage_one( $input );
+		$section = self::sanitize_forms_step( $input );
 
-		if ( is_wp_error( $stage_one ) ) {
-			return $stage_one;
+		if ( is_wp_error( $section ) ) {
+			return $section;
 		}
 
 		return self::mutate_store(
-			static function ( $store ) use ( $stage_one ) {
+			static function ( $store ) use ( $section ) {
 				$profile_id = self::generate_unique_profile_id( $store['profiles'] );
 
 				if ( is_wp_error( $profile_id ) ) {
 					return $profile_id;
 				}
 
-				$ownership_error = self::get_form_ownership_error( $store['profiles'], $profile_id, $stage_one['form_ids'] );
+				$ownership_error = self::get_form_ownership_error( $store['profiles'], $profile_id, $section['form_ids'] );
 
 				if ( is_wp_error( $ownership_error ) ) {
 					return $ownership_error;
 				}
 
-				$profile                          = array_replace( self::get_profile_defaults(), $stage_one );
+				$profile                          = array_replace( self::get_profile_defaults(), $section );
 				$profile['revision']              = 1;
 				$store['profiles'][ $profile_id ] = $profile;
 				++$store['revision'];
@@ -230,35 +230,22 @@ final class Settings {
 	}
 
 	/**
-	 * Save step 1 of the editor: the profile's name, forms and destination.
+	 * Save one step of the editor, and leave the values of the other two as they were.
 	 *
-	 * @param string              $profile_id Immutable profile UUID.
-	 * @param int                 $expected_revision Revision the editor was opened with.
-	 * @param array<string,mixed> $input Submitted values.
+	 * @param string                     $profile_id Immutable profile UUID.
+	 * @param int                        $expected_revision Revision the editor was opened with.
+	 * @param 'forms'|'fields'|'outcome' $step Step to save, from SetupSteps::STEPS.
+	 * @param array<string,mixed>        $input Submitted values.
 	 * @return int|\WP_Error New revision, or why it wasn't saved.
 	 */
-	public static function update_profile_stage_one( $profile_id, $expected_revision, $input ): int|\WP_Error {
-		$stage_one = self::sanitize_stage_one( $input );
+	public static function update_profile_step( $profile_id, $expected_revision, string $step, $input ): int|\WP_Error {
+		$section = match ( $step ) {
+			'forms'   => self::sanitize_forms_step( $input ),
+			'fields'  => self::sanitize_fields_step( $input ),
+			'outcome' => self::sanitize_outcome_step( $input ),
+		};
 
-		if ( is_wp_error( $stage_one ) ) {
-			return $stage_one;
-		}
-
-		return self::update_profile_section( $profile_id, $expected_revision, $stage_one );
-	}
-
-	/**
-	 * Save step 2 of the editor: the fields, mappings, success page and visitor messages.
-	 *
-	 * @param string              $profile_id Immutable profile UUID.
-	 * @param int                 $expected_revision Revision the editor was opened with.
-	 * @param array<string,mixed> $input Submitted values.
-	 * @return int|\WP_Error New revision, or why it wasn't saved.
-	 */
-	public static function update_profile_stage_two( $profile_id, $expected_revision, $input ): int|\WP_Error {
-		$stage_two = self::sanitize_stage_two( $input );
-
-		return self::update_profile_section( $profile_id, $expected_revision, $stage_two );
+		return is_wp_error( $section ) ? $section : self::update_profile_section( $profile_id, $expected_revision, $section );
 	}
 
 	/**
@@ -557,22 +544,29 @@ final class Settings {
 	}
 
 	/**
-	 * Clean the values from step 1 of the editor, and require a name.
+	 * Clean the values from step 1 of the editor, naming the profile after its first form if it has no name.
 	 *
 	 * @param mixed $input Submitted values.
-	 * @return array{label:string,form_ids:list<int>,destination:array{type:string,id:string}}|\WP_Error Clean values, or an error if the name is missing.
+	 * @return array{label:string,form_ids:list<int>,destination:array{type:string,id:string}}|\WP_Error Clean values, or an error if there is no name and no form to take one from.
 	 */
-	private static function sanitize_stage_one( mixed $input ): array|\WP_Error {
-		$input = is_array( $input ) ? $input : array();
-		$label = sanitize_text_field( (string) ( $input['label'] ?? '' ) );
+	private static function sanitize_forms_step( mixed $input ): array|\WP_Error {
+		$input    = is_array( $input ) ? $input : array();
+		$label    = sanitize_text_field( (string) ( $input['label'] ?? '' ) );
+		$chosen   = is_array( $input['form_ids'] ?? null ) ? $input['form_ids'] : array();
+		$form_ids = self::normalize_form_ids( $chosen );
+
+		if ( '' === $label && array() !== $form_ids ) {
+			// The first one as listed on the page, not the one with the lowest ID.
+			$label = sanitize_text_field( SetupSteps::get_form_name( absint( reset( $chosen ) ) ) );
+		}
 
 		if ( '' === $label ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_profile_label_required', __( 'Enter a profile name before saving.', 'ran-emailoctopus-jetpack-forms' ) );
+			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_profile_label_required', __( 'Choose a form, or enter a profile name.', 'ran-emailoctopus-jetpack-forms' ) );
 		}
 
 		return array(
 			'label'       => $label,
-			'form_ids'    => self::normalize_form_ids( $input['form_ids'] ?? array() ),
+			'form_ids'    => $form_ids,
 			'destination' => self::sanitize_destination( $input['destination'] ?? array() ),
 		);
 	}
@@ -581,16 +575,29 @@ final class Settings {
 	 * Clean the values from step 2 of the editor.
 	 *
 	 * @param mixed $input Submitted values.
-	 * @return array{email_source:string,consent_source:string,field_map:array<int|string,array{source:string,transform:string}>,success_page_id:int,messages:array{pending:string,subscribed:string,existing:string,failed:string}} Clean values.
+	 * @return array{email_source:string,consent_source:string,field_map:array<int|string,array{source:string,transform:string}>} Clean values.
 	 */
-	private static function sanitize_stage_two( mixed $input ): array {
+	private static function sanitize_fields_step( mixed $input ): array {
+		$input = is_array( $input ) ? $input : array();
+
+		return array(
+			'email_source'   => self::normalize_source_key( $input['email_source'] ?? '' ),
+			'consent_source' => self::normalize_source_key( $input['consent_source'] ?? '' ),
+			'field_map'      => self::sanitize_field_map( $input['field_map'] ?? array() ),
+		);
+	}
+
+	/**
+	 * Clean the values from step 3 of the editor.
+	 *
+	 * @param mixed $input Submitted values.
+	 * @return array{success_page_id:int,messages:array{pending:string,subscribed:string,existing:string,failed:string}} Clean values.
+	 */
+	private static function sanitize_outcome_step( mixed $input ): array {
 		$input    = is_array( $input ) ? $input : array();
 		$messages = is_array( $input['messages'] ?? null ) ? $input['messages'] : array();
 
 		return array(
-			'email_source'    => self::normalize_source_key( $input['email_source'] ?? '' ),
-			'consent_source'  => self::normalize_source_key( $input['consent_source'] ?? '' ),
-			'field_map'       => self::sanitize_field_map( $input['field_map'] ?? array() ),
 			'success_page_id' => absint( $input['success_page_id'] ?? 0 ),
 			'messages'        => array(
 				'pending'    => sanitize_textarea_field( (string) ( $messages['pending'] ?? '' ) ),

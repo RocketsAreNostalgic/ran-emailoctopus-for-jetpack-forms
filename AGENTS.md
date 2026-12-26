@@ -91,6 +91,15 @@ The card styles in `assets/ran-emailoctopus-ui.css`, and the `.json` file
 beside it, come from `@wordpress/ui`. Don't edit them. Run `pnpm run build:ui`
 and commit both files.
 
+The setup steps are the real `CollapsibleCard` from `@wordpress/ui`. Edit
+`src/ran-collapsible-card.js`, run `pnpm run build:card`, and commit the `.js` and
+`.licenses.txt` files it writes to `assets/`. Don't edit those two.
+`assets/ran-collapsible-card.css` is written by hand, for the `<details>` people get
+if the script doesn't run. Other RAN plugins use the same files, so keep the source,
+the stylesheet and `scripts/build-collapsible-card.mjs` identical to theirs, and keep
+this plugin's names out of them. The card drops the summary's own attributes, so put
+anything that has to stay, such as `#ran-next`, inside the heading or the content.
+
 ## Quality profile and ownership
 
 This repository uses the RAN `wordpress-plugin` quality profile.

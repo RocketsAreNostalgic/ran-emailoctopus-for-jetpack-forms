@@ -76,13 +76,11 @@
 	margin-block-start: 0;
 }
 
-.ran-emailoctopus-jetpack-forms-admin section > div > :last-child,
-.ran-emailoctopus-jetpack-forms-admin section > div > form > :last-child {
+.ran-emailoctopus-jetpack-forms-admin section > div > :last-child {
 	margin-block-end: 0;
-	padding-block-end: 0;
 }
 
-.ran-emailoctopus-jetpack-forms-admin section p {
+.ran-emailoctopus-jetpack-forms-admin :where(section, .ran-group) p {
 	max-width: 44rem;
 }
 
@@ -92,7 +90,7 @@
 }
 
 .ran-emailoctopus-jetpack-forms-admin fieldset {
-	margin: 0 0 24px;
+	margin: 0;
 	min-inline-size: 0;
 }
 
@@ -101,32 +99,206 @@
 	margin-block-end: 4px;
 }
 
-.ran-emailoctopus-jetpack-forms-admin legend {
+.ran-emailoctopus-jetpack-forms-admin :is(legend, h4) {
 	font-size: 14px;
 	font-weight: 600;
-	margin-bottom: 8px;
+	margin: 0 0 8px;
 	padding: 0;
 }
 
-.ran-emailoctopus-jetpack-forms-admin .ran-form-choice {
+.ran-emailoctopus-jetpack-forms-admin .ran-tag {
+	border: 1px solid #8c8f94;
+	border-radius: 10px;
+	color: #50575e;
+	display: inline-block;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.5;
+	padding-inline: 8px;
+}
+
+/* A line between the groups of settings in a card. */
+.ran-emailoctopus-jetpack-forms-admin .ran-group + .ran-group {
+	border-block-start: 1px solid #dbdbdb;
+	margin-block-start: 20px;
+	padding-block-start: 20px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-group > :first-child {
+	margin-block-start: 0;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-group > :last-child {
+	margin-block-end: 0;
+}
+
+/* The buttons that finish a card, in a band across the bottom of it. The margins undo the card's padding. */
+.ran-emailoctopus-jetpack-forms-admin .ran-card-footer {
+	border-block-start: 1px solid #dbdbdb;
+	margin: 24px -24px -24px;
+	padding: 16px 24px;
+}
+
+/* One card for each setup step. A step that can't be opened yet is a plain card, set to match the others. */
+.ran-emailoctopus-jetpack-forms-admin .ran-step {
+	margin-block-end: 12px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-emailoctopus-ui-card.ran-step {
+	background: transparent;
+	color: #50575e;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-emailoctopus-ui-card.ran-step h3 {
+	color: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 20px;
+	margin: 0;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-step__title {
+	display: flex;
+	gap: 12px;
+}
+
+/* The negative margin keeps the circle from making the title line taller. */
+.ran-emailoctopus-jetpack-forms-admin .ran-step__mark {
+	block-size: 26px;
+	border: 1px solid #8c8f94;
+	border-radius: 50%;
+	box-sizing: border-box;
+	display: grid;
+	flex: none;
+	font-size: 14px;
+	inline-size: 26px;
+	line-height: 16px;
+	margin-block: -3px;
+	place-content: center;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-step__mark[data-state="finished"] {
+	background: #008a20;
+	border-color: #008a20;
+	color: #fff;
+}
+
+/* Lined up with the title, after the circle. */
+.ran-emailoctopus-jetpack-forms-admin .ran-step__line {
 	display: block;
-	margin: 8px 0;
+	line-height: 20px;
+	overflow-wrap: anywhere;
+	padding-inline-start: 38px;
 }
 
-/* Lines the name up with "Used on:" beside it. */
-.ran-emailoctopus-jetpack-forms-admin .ran-form-choice label {
-	vertical-align: baseline;
+/* After a save the browser moves here, and this leaves room for the notice and the card's title. */
+.ran-emailoctopus-jetpack-forms-admin #ran-next {
+	scroll-margin-block-start: 20rem;
 }
 
-.ran-emailoctopus-jetpack-forms-admin .ran-form-choice > .description {
-	color: #646970;
-	margin-inline-start: 4px;
+/* Marks the whole card instead, because the footer reaches past the edges of what's focused. */
+.ran-emailoctopus-jetpack-forms-admin .ran-step #ran-next {
+	outline: 0;
 }
 
-.ran-emailoctopus-jetpack-forms-admin .ran-form-locations {
-	list-style: disc;
-	margin-block: 4px 8px;
-	margin-inline: 28px 0;
+.ran-emailoctopus-jetpack-forms-admin .ran-step:has(#ran-next:focus-visible) {
+	outline: 2px solid var(--wp-admin-theme-color, #2271b1);
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-step .notice {
+	margin: 0 0 16px;
+}
+
+/* What's on the form is on the left, and the EmailOctopus field it goes to on the right. */
+.ran-emailoctopus-jetpack-forms-admin .ran-map__row {
+	align-items: center;
+	display: grid;
+	gap: 4px 36px;
+	grid-template-columns: 2fr 1fr;
+	padding-block: 10px 6px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-map__row + .ran-map__row {
+	border-block-start: 1px solid #dcdcde;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-map__row:last-child {
+	padding-block-end: 0;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-map__head {
+	font-weight: 600;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-map__row > span {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 8px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-map__row label {
+	overflow-wrap: anywhere;
+	position: relative;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-map__row label::before {
+	content: "→" / "";
+	inset-inline-start: -26px;
+	position: absolute;
+}
+
+.rtl .ran-emailoctopus-jetpack-forms-admin .ran-map__row label::before {
+	content: "←" / "";
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-form-rows {
+	margin-block-end: 0;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-form-rows li {
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	margin-block: 0 8px;
+	overflow-wrap: anywhere;
+	padding: 10px 12px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-form-rows li:last-child {
+	margin-block-end: 0;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-form-rows label {
+	display: flex;
+	gap: 8px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-form-rows input {
+	flex: none;
+	margin: 1px 0 0;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-form-rows .description {
+	color: #50575e;
+	display: block;
+	font-size: 13px;
+	margin-block-start: 6px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-form-rows label + .description {
+	margin-inline-start: 24px;
+}
+
+/* The link is at the end of the row, or below the text where there's no room for it. */
+.ran-emailoctopus-jetpack-forms-admin .ran-form-rows__taken {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 16px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin :where(.ran-form-rows__taken) > div {
+	flex: 1 1 16rem;
+	min-inline-size: 0;
 }
 
 .ran-emailoctopus-jetpack-forms-admin .ran-actions {
@@ -182,6 +354,36 @@
 		content: attr(data-colname);
 		display: block;
 		font-weight: 600;
+	}
+
+	.ran-emailoctopus-jetpack-forms-admin fieldset > .description {
+		margin-block-end: 12px;
+	}
+
+	/* WordPress makes checkboxes larger here. This keeps the row the same height, and moves the line below the name. */
+	.ran-emailoctopus-jetpack-forms-admin .ran-form-rows input {
+		margin-block: -3px;
+	}
+
+	.ran-emailoctopus-jetpack-forms-admin .ran-form-rows label + .description {
+		margin-inline-start: 33px;
+	}
+
+	.ran-emailoctopus-jetpack-forms-admin .ran-map__head {
+		display: none;
+	}
+
+	/* Each pair is a box, with the arrow in front of the EmailOctopus field below the menus. */
+	.ran-emailoctopus-jetpack-forms-admin .ran-map__head ~ .ran-map__row {
+		border: 1px solid #dcdcde;
+		border-radius: 4px;
+		grid-template-columns: minmax(0, 1fr);
+		margin-block-end: 8px;
+		padding: 10px 12px;
+	}
+
+	.ran-emailoctopus-jetpack-forms-admin .ran-map__row label {
+		margin-inline-start: 26px;
 	}
 }
 

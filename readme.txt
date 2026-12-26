@@ -64,21 +64,26 @@ Your form also has to be listed in **Jetpack → Forms**. Jetpack now puts new f
 3. In **Plugins → Add Plugin**, search for "RAN EmailOctopus for Jetpack Forms", then install and activate it.
 4. In **Jetpack → Forms**, choose or make a form with an email field and a checkbox. Publish it, and add it to a page.
 5. Make a page to thank people after they send the form. Add a Shortcode block with `[ran_emailoctopus_jetpack_forms_subscription_message]` in it, so that they can see if they've joined.
-6. Open **Settings → RAN EmailOctopus for Jetpack Forms**, go to the plugin's own **Settings** tab and choose **Add integration profile**. Name it, tick your form, choose where signups should go, and save.
-7. Under **Step 2**, choose the email field, the checkbox and your thank-you page (called the success page there), then save again. Nobody is added to your list until all three are set.
-8. Choose **Back to integrations** and press **Health** to check the settings, then fill in the form yourself with the box ticked.
+6. Open **Settings → RAN EmailOctopus for Jetpack Forms**, go to the plugin's own **Settings** tab and choose **Add a signup**. Tick your form, choose the list people join, and save.
+7. Check which fields go to EmailOctopus and which box people tick to join, then save. The plugin fills in the matches it's sure of, but doesn't use them until you save.
+8. Choose your thank-you page, then choose **Save and turn on**. Nobody is added to your list before this.
+9. Choose **Back to integrations** and press **Health** to check the settings, then fill in the form yourself with the box ticked.
 
 == Frequently Asked Questions ==
 
 = Do people have to tick a box? =
 
-Yes, on most forms. If they leave it empty, nothing about them goes to EmailOctopus.
+Yes, and it has to be their choice. If they leave it empty, nothing about them goes to EmailOctopus.
 
-Jetpack also has a consent field that can count sending the form as saying yes. Only choose that for a form that does nothing but sign people up, and says so.
+The plugin only accepts Jetpack's checkbox or consent field, and only if people are free to leave the box empty. It won't use a box that's required, or one that's already ticked when the form opens. For the consent field, set "Permission to email" to "Add a privacy checkbox". The other choice has no box, and counts everyone who sends the form.
 
-= Can I ask people to confirm by email? =
+The plugin can't judge the wording beside the box. What your form says, and following the law where you and your visitors are, is up to you.
 
-Yes. Turn on double opt-in for the list in EmailOctopus. EmailOctopus then sends the confirmation email, and your thank-you page asks people to look for it.
+= Should I ask people to confirm by email? =
+
+We recommend it, because it checks that the address works and that its owner wants your emails. In EmailOctopus, open your list's **Consent & customisation** tab, choose **Double opt-in email** and turn it on.
+
+EmailOctopus then emails a link to each new person. They're on your list as "Pending" until they click it, and your thank-you page asks them to look for the email.
 
 = What if someone is already on my list? =
 
@@ -125,6 +130,10 @@ Jetpack handles the form itself under its own terms. See the [Jetpack Privacy Ce
 
 This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/). It isn't affiliated with EmailOctopus, Automattic or Jetpack. We also make [other WordPress plugins](https://wordpress.org/plugins/author/rocketsarenostalgic/).
 
+== Source code ==
+
+`assets/ran-collapsible-card.js` is minified. It's built from `src/ran-collapsible-card.js` and WordPress's own `@wordpress/ui` package. The source and the build command are [on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms).
+
 == Screenshots ==
 
 1. A newsletter signup form, with a box to tick.
@@ -135,12 +144,15 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 
 = 2.4.0 =
 * The plugin now uses version 2 of EmailOctopus's API. If EmailOctopus labels your API key "legacy", create a new one there and save it in the EmailOctopus plugin. Until you do, nobody new is added to your list.
-* You can choose any list in your account, without making an EmailOctopus form for it first. If a profile uses an EmailOctopus form, choose a list for it before you update, or your profiles won't load.
+* You can choose any list in your account, without making an EmailOctopus form for it first.
+* A box only counts as a yes if people are free to leave it empty. If your form's box can't be used, the settings say what to change.
 * If a value doesn't fit its EmailOctopus field, such as a word in a number field, it's left out and the person is still added.
 * If someone ticks several choices in a field you've matched, all of them are sent, not only the first.
 * A ticked signup box now works on sites that aren't in English. Before, people who ticked it there may not have been added.
 * Fields are no longer missed because their label has a comma or other punctuation in it.
-* If the label of a field you chose contains &, < or >, check that the field is still chosen in the settings after you update. If it isn't, that form won't add anyone to your list until you choose it again.
+* Setting up a signup is now three short steps on one page. The plugin matches the fields it's sure of for you to check, and nobody is added to your list until you save the last step.
+* When you add a signup, a form that's already set up links to its settings.
+* If you change a form or list so that your choices no longer fit, the settings say what to fix. Your saved choices stay until you change them.
 * The list of profiles shows the names of your forms and lists, and an EmailOctopus list without a name appears as "Untitled".
 * Deleting the plugin now removes its settings, and its notes about who signed up, on every site if you use a network.
 * People already on your list see the same message as a new signup, so the message doesn't give away who's on it.
@@ -153,4 +165,4 @@ See the [full history on GitHub](https://github.com/RocketsAreNostalgic/ran-emai
 == Upgrade Notice ==
 
 = 2.4.0 =
-Before you update: replace an EmailOctopus API key labeled as legacy, and choose a list for any profile that uses an EmailOctopus form, or your profiles won't load. Afterwards, check that your field choices are still set.
+Before you update, replace your EmailOctopus API key if EmailOctopus labels it "legacy".

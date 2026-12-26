@@ -31,12 +31,16 @@ The plugin doesn't update itself. To update, upload the ZIP from a newer release
 
 1. In **Jetpack → Forms**, choose or make a form with an email field and a checkbox. Publish it, and add it to a page.
 2. Make a page to thank people after they send the form. Add a Shortcode block with `[ran_emailoctopus_jetpack_forms_subscription_message]` in it, so that they can see if they've joined.
-3. Open **Settings → RAN EmailOctopus for Jetpack Forms**, go to the **Settings** tab and choose **Add integration profile**. Name the profile, tick your form, choose where signups should go, and save.
-4. Under **Step 2**, choose the email field, the checkbox and your thank-you page, which is called the success page there. You can also match other fields to the ones in your list, and write your own messages. Save again.
-5. Choose **Back to integrations** and press **Health** to check the settings. This doesn't add anyone to your list.
-6. Fill in the form yourself, with the box ticked.
+3. Open **Settings → RAN EmailOctopus for Jetpack Forms**, go to the **Settings** tab and choose **Add a signup**. The three steps are on one page, and each has its own save button:
+    1. **Form and list:** tick your form, and choose the list people join. The profile gets the form's name unless you enter another.
+    2. **Match the fields:** check which fields go to EmailOctopus, and which box people tick to join. The plugin fills in the matches it's sure of, but doesn't use them until you save.
+    3. **After they sign up:** choose your thank-you page. The messages are already written, and you can change them. Then choose **Save and turn on**.
+4. Choose **Back to integrations** and press **Health** to check the settings. This doesn't add anyone to your list.
+5. Fill in the form yourself, with the box ticked.
 
-Nobody is added to your list until the email field, the checkbox and the success page are all set.
+Nobody is added to your list until the last step is saved. You can stop after any step and come back: the profile says **Setup not finished** in the list until then.
+
+If you later change the form or the list so that a match no longer works, that step says what to fix. Your saved choices stay until you change them.
 
 To start from a ready-made form, add the **Contact Newsletter Form** pattern to a page. It's in the **RAN EmailOctopus Forms** category, and has a short privacy note under the box. Jetpack saves it as a form for you.
 
@@ -44,7 +48,7 @@ To start from a ready-made form, add the **Contact Newsletter Form** pattern to 
 
 ### Profiles
 
-A profile holds the settings for one or more forms: where signups go, which fields are used, the success page and the messages. Forms that need different settings need separate profiles. A form you don't add to a profile works as it did before.
+A profile holds the settings for one or more forms: where signups go, which fields are used, the page people land on (its success page) and the messages. Forms that need different settings need separate profiles. A form you don't add to a profile works as it did before.
 
 ### The success page
 
@@ -72,7 +76,9 @@ A field's key is its label in lowercase, with anything other than a to z and 0 t
 
 - **Only forms listed in Jetpack → Forms:** an older form that was built into a page may need making again there.
 - **One profile for each form:** don't connect the same form to EmailOctopus through another plugin either, because both would act on the same signup.
-- **Only a checkbox or Jetpack's consent field counts as a yes:** you can't use a dropdown or a set of choices. The consent field can count sending the form as saying yes, so only choose that for a form that does nothing but sign people up, and says so.
+- **Only a box that people are free to leave empty counts as a yes:** use a Jetpack checkbox that isn't required and isn't already ticked, or Jetpack's consent field with its **Permission to email** set to **Add a privacy checkbox**. The field's other setting counts everyone who sends the form, so the plugin won't use it. You can't use a dropdown or a set of choices.
+- **The wording beside the box is up to you:** the plugin can't judge it. What your form says, and following the law where you and your visitors are, is your responsibility.
+- **We recommend double opt-in:** it checks that the address works and that its owner wants your emails. In EmailOctopus, open your list's **Consent & customisation** tab, choose **Double opt-in email** and turn it on. EmailOctopus then emails a link to each new person, who is on your list as "Pending" until they click it. Your success page asks them to look for the email.
 - **Field labels:** each field you use needs its own label, with at least one letter from a to z, or a number, in it. A label written entirely in another alphabet, such as "Новости", can't be chosen in the settings. Forms that share a profile need the same labels, on the same kinds of field.
 - **Fields with a set format:** a value that doesn't fit the field in EmailOctopus is left out, and the person is still added. A number field needs a whole number, and a choice has to match one of the choices in your list exactly. A date field needs a date like 2026-12-31, so set the date field on your Jetpack form to that format.
 - **People already on your list:** they aren't added again, and their details in EmailOctopus don't change. By default they see the same message as a new signup. If theirs were different, anyone could type in someone else's address and find out if that person is on your list, which is known as enumeration. You can write a different message for them, but it gives that away. Someone who has unsubscribed may still count as being on the list.
