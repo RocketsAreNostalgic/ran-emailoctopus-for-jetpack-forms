@@ -18,9 +18,9 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: ran-emailoctopus-jetpack-forms.php
-#: includes/Admin.php:77
-#: includes/Admin.php:78
-#: includes/Admin.php:145
+#: includes/Admin.php:82
+#: includes/Admin.php:83
+#: includes/Admin.php:150
 msgid "RAN EmailOctopus for Jetpack Forms"
 msgstr ""
 
@@ -36,7 +36,7 @@ msgstr ""
 
 #. Author of the plugin
 #: ran-emailoctopus-jetpack-forms.php
-#: includes/Admin.php:147
+#: includes/Admin.php:152
 msgid "Rockets Are Nostalgic"
 msgstr ""
 
@@ -45,225 +45,222 @@ msgstr ""
 msgid "https://github.com/RocketsAreNostalgic"
 msgstr ""
 
-#: includes/Admin.php:96
-#: includes/Admin.php:167
+#: includes/Admin.php:101
+#: includes/Admin.php:172
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin.php:115
+#: includes/Admin.php:120
 msgid "RAN GitHub"
 msgstr ""
 
-#: includes/Admin.php:158
+#: includes/Admin.php:163
 msgid "RAN EmailOctopus"
 msgstr ""
 
-#: includes/Admin.php:162
+#: includes/Admin.php:167
 msgid "Overview"
 msgstr ""
 
-#: includes/Admin.php:189
-#: includes/Admin.php:921
-#: includes/Admin.php:957
-#: includes/Settings.php:840
+#: includes/Admin.php:194
+#: includes/Admin.php:919
+#: includes/Admin.php:955
+#: includes/Settings.php:839
 msgid "That integration profile no longer exists."
 msgstr ""
 
 #. translators: %s: current year.
-#: includes/Admin.php:203
+#: includes/Admin.php:208
 #, php-format
 msgid "Copyright © %s"
 msgstr ""
 
-#: includes/Admin.php:243
+#: includes/Admin.php:248
 msgid "Add a mailing list signup to your Jetpack forms"
 msgstr ""
 
-#: includes/Admin.php:247
+#: includes/Admin.php:252
 msgid "Put a box to tick on your Jetpack form, and anyone who ticks it is added to your EmailOctopus list when they press Send. Everyone else's message reaches you as usual, and their address stays out of your list."
 msgstr ""
 
-#: includes/Admin.php:253
+#: includes/Admin.php:258
 msgid "Documentation and support"
 msgstr ""
 
-#: includes/Admin.php:255
+#: includes/Admin.php:260
 msgid "Read the documentation"
 msgstr ""
 
-#: includes/Admin.php:256
+#: includes/Admin.php:261
 msgid "Jetpack Form block support"
 msgstr ""
 
-#: includes/Admin.php:257
+#: includes/Admin.php:262
 msgid "Integrating EmailOctopus with WordPress"
 msgstr ""
 
-#: includes/Admin.php:258
+#: includes/Admin.php:263
 msgid "Report an issue on GitHub"
 msgstr ""
 
-#: includes/Admin.php:379
+#: includes/Admin.php:384
 msgid "This profile changed before the health check ran. Reload and try again."
 msgstr ""
 
-#: includes/Admin.php:417
+#: includes/Admin.php:422
 msgid "No integration profiles yet"
 msgstr ""
 
-#: includes/Admin.php:417
+#: includes/Admin.php:422
 msgid "Integration profiles"
 msgstr ""
 
-#: includes/Admin.php:418
+#: includes/Admin.php:423
 msgid "Each integration profile owns its saved Jetpack forms, EmailOctopus destination, mappings, success page and visitor messages."
 msgstr ""
 
-#: includes/Admin.php:420
+#: includes/Admin.php:425
 msgid "Create a profile to assign saved Jetpack forms and configure their EmailOctopus behavior."
 msgstr ""
 
-#: includes/Admin.php:422
-#: includes/Admin.php:550
+#: includes/Admin.php:427
+#: includes/Admin.php:555
 msgid "Add a signup"
 msgstr ""
 
-#: includes/Admin.php:443
+#: includes/Admin.php:448
 msgid "Assigned forms"
 msgstr ""
 
-#: includes/Admin.php:444
+#: includes/Admin.php:449
 #: includes/HealthCheck.php:288
 #: includes/HealthCheck.php:291
 msgid "EmailOctopus destination"
 msgstr ""
 
-#: includes/Admin.php:445
+#: includes/Admin.php:450
 msgid "Coverage"
 msgstr ""
 
-#: includes/Admin.php:446
+#: includes/Admin.php:451
 msgid "Last health result"
 msgstr ""
 
-#: includes/Admin.php:447
+#: includes/Admin.php:452
 msgid "Actions"
 msgstr ""
 
-#: includes/Admin.php:452
+#: includes/Admin.php:457
 msgid "Profile"
 msgstr ""
 
-#: includes/Admin.php:471
+#: includes/Admin.php:476
 msgid "Setup not finished"
 msgstr ""
 
 #. translators: 1: routing count, 2: selected count, 3: subscription count.
-#: includes/Admin.php:481
+#: includes/Admin.php:486
 #, php-format
 msgid "%1$d/%2$d routed; %3$d subscribed"
 msgstr ""
 
-#: includes/Admin.php:485
+#: includes/Admin.php:490
 msgid "Not checked"
 msgstr ""
 
-#: includes/Admin.php:485
+#: includes/Admin.php:490
 msgid "Stale"
 msgstr ""
 
-#: includes/Admin.php:491
+#: includes/Admin.php:496
 msgid "Finish setup"
 msgstr ""
 
-#: includes/Admin.php:491
+#: includes/Admin.php:496
 msgid "Edit"
 msgstr ""
 
 #. translators: %s: profile name.
-#: includes/Admin.php:493
+#: includes/Admin.php:498
 #, php-format
 msgid "Finish setup of %s"
 msgstr ""
 
 #. translators: %s: profile name.
-#: includes/Admin.php:493
+#: includes/Admin.php:498
+#: includes/Admin.php:1114
 #, php-format
 msgid "Edit %s"
 msgstr ""
 
 #. translators: %s: profile name.
-#: includes/Admin.php:497
+#: includes/Admin.php:502
 msgid "Delete"
 msgstr ""
 
 #. translators: %s: profile name.
-#: includes/Admin.php:497
+#: includes/Admin.php:502
 #, php-format
 msgid "Delete %s"
 msgstr ""
 
-#: includes/Admin.php:552
+#: includes/Admin.php:557
 msgid "Three short steps. Nobody is added to your list until the last one is saved."
 msgstr ""
 
-#: includes/Admin.php:554
-#: includes/Admin.php:978
+#: includes/Admin.php:559
+#: includes/Admin.php:976
 msgid "Back to integrations"
 msgstr ""
 
-#: includes/Admin.php:590
+#: includes/Admin.php:597
 msgid "Form and list"
 msgstr ""
 
-#: includes/Admin.php:591
+#: includes/Admin.php:598
 msgid "Match the fields"
 msgstr ""
 
-#: includes/Admin.php:592
+#: includes/Admin.php:599
 msgid "After they sign up"
 msgstr ""
 
-#: includes/Admin.php:613
+#: includes/Admin.php:620
 msgid "Finished"
 msgstr ""
 
-#: includes/Admin.php:614
+#: includes/Admin.php:621
 msgid "Needs attention"
 msgstr ""
 
-#: includes/Admin.php:615
+#: includes/Admin.php:622
 msgid "Next"
 msgstr ""
 
-#: includes/Admin.php:616
+#: includes/Admin.php:623
 msgid "Later"
 msgstr ""
 
 #. translators: %d: step number.
-#: includes/Admin.php:620
+#: includes/Admin.php:629
 #, php-format
 msgid "Step %d:"
 msgstr ""
 
-#: includes/Admin.php:624
-msgid "Change"
-msgstr ""
-
-#: includes/Admin.php:637
+#: includes/Admin.php:646
 msgid "Choose the form, and the list people join."
 msgstr ""
 
-#: includes/Admin.php:638
+#: includes/Admin.php:647
 msgid "Say which answers go to EmailOctopus, and which box means yes."
 msgstr ""
 
-#: includes/Admin.php:639
+#: includes/Admin.php:648
 msgid "Choose the page they land on and what it says."
 msgstr ""
 
 #. translators: %s: number of forms.
-#: includes/Admin.php:659
+#: includes/Admin.php:668
 #, php-format
 msgid "%s form"
 msgid_plural "%s forms"
@@ -271,375 +268,361 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: names of forms, 2: name of an EmailOctopus list.
-#: includes/Admin.php:662
+#: includes/Admin.php:671
 #, php-format
 msgid "%1$s → %2$s"
 msgstr ""
 
-#: includes/Admin.php:667
-#: includes/Admin.php:1329
+#: includes/Admin.php:676
+#: includes/Admin.php:1356
 msgid "Email address"
 msgstr ""
 
 #. translators: 1: list of EmailOctopus fields, 2: label of a checkbox.
-#: includes/Admin.php:674
+#: includes/Admin.php:683
 #, php-format
 msgid "%1$s. They tick “%2$s”."
 msgstr ""
 
 #. translators: %s: page title.
-#: includes/Admin.php:681
-#, php-format
-msgid "The page %s, with your own messages."
-msgstr ""
-
-#. translators: %s: page title.
-#: includes/Admin.php:683
+#: includes/Admin.php:692
 #, php-format
 msgid "The page %s, with the standard messages."
 msgstr ""
 
-#: includes/Admin.php:711
-#: includes/Admin.php:1546
+#. translators: %s: page title.
+#: includes/Admin.php:694
+#, php-format
+msgid "The page %s, with your own messages."
+msgstr ""
+
+#: includes/Admin.php:722
+#: includes/Admin.php:1571
 msgid "The change was not saved."
 msgstr ""
 
 #. translators: 1: step number, 2: what to do.
-#: includes/Admin.php:714
+#: includes/Admin.php:725
 #, php-format
 msgid "Step %1$d is saved, but it isn't finished. %2$s"
 msgstr ""
 
 #. translators: 1: step number, 2: names of other steps.
-#: includes/Admin.php:718
+#: includes/Admin.php:729
 #, php-format
 msgid "Step %1$d is saved. Still to do: %2$s."
 msgstr ""
 
 #. translators: %d: step number.
-#: includes/Admin.php:724
+#: includes/Admin.php:735
 #, php-format
 msgid "Step %d is saved. This signup is on."
 msgstr ""
 
 #. translators: 1: step number, 2: what's wrong.
-#: includes/Admin.php:726
+#: includes/Admin.php:737
 #, php-format
 msgid "Step %1$d is saved, but people can't join yet. %2$s"
 msgstr ""
 
-#: includes/Admin.php:752
+#: includes/Admin.php:763
 msgid "Go back to the list and press Health to see why."
 msgstr ""
 
-#: includes/Admin.php:768
+#: includes/Admin.php:779
 msgid "Save and turn on"
 msgstr ""
 
-#: includes/Admin.php:768
+#: includes/Admin.php:779
 msgid "Save and continue"
 msgstr ""
 
-#: includes/Admin.php:776
+#: includes/Admin.php:787
 msgid "Save"
 msgstr ""
 
 #. translators: %s: form name.
-#: includes/Admin.php:837
+#: includes/Admin.php:851
 #, php-format
 msgid "Edit “%s”"
 msgstr ""
 
-#: includes/Admin.php:860
+#: includes/Admin.php:873
 msgid "— Choose a page —"
 msgstr ""
 
-#: includes/Admin.php:868
+#: includes/Admin.php:882
 msgid "Which page do they land on?"
 msgstr ""
 
-#: includes/Admin.php:872
+#: includes/Admin.php:886
 msgid "You have no published pages yet."
 msgstr ""
 
-#: includes/Admin.php:873
+#: includes/Admin.php:887
 msgid "Make a page"
 msgstr ""
 
-#: includes/Admin.php:877
+#: includes/Admin.php:892
 msgid "What does it say?"
 msgstr ""
 
-#: includes/Admin.php:878
-msgid "You've changed the standard messages."
-msgstr ""
-
-#: includes/Admin.php:878
-msgid "The standard messages are already written for you."
-msgstr ""
-
-#: includes/Admin.php:881
-msgid "Change the wording"
+#: includes/Admin.php:893
+msgid "You can use these messages as they are, or change them."
 msgstr ""
 
 #. translators: %s: page title.
-#: includes/Admin.php:885
+#: includes/Admin.php:898
 #, php-format
 msgid "The page %s already has the shortcode that shows the message."
 msgstr ""
 
-#: includes/Admin.php:888
+#: includes/Admin.php:901
 msgid "Shortcode"
 msgstr ""
 
-#: includes/Admin.php:891
+#: includes/Admin.php:904
 msgid "Put this in a Shortcode block on that page, so the message shows."
 msgstr ""
 
-#: includes/Admin.php:929
+#: includes/Admin.php:927
 msgid "Delete integration profile"
 msgstr ""
 
 #. translators: %s: profile label.
-#: includes/Admin.php:930
+#: includes/Admin.php:928
 #, php-format
 msgid "Delete “%s”? Its assigned forms will return to native Jetpack handling."
 msgstr ""
 
 #. translators: %s: profile label.
-#: includes/Admin.php:931
+#: includes/Admin.php:929
 msgid "Assigned forms:"
 msgstr ""
 
-#: includes/Admin.php:932
+#: includes/Admin.php:930
 msgid "EmailOctopus destination:"
 msgstr ""
 
-#: includes/Admin.php:939
+#: includes/Admin.php:937
 msgid "Delete profile"
 msgstr ""
 
-#: includes/Admin.php:940
+#: includes/Admin.php:938
 msgid "Cancel"
 msgstr ""
 
 #. translators: %s: profile label.
-#: includes/Admin.php:966
+#: includes/Admin.php:964
 #, php-format
 msgid "Health — %s"
 msgstr ""
 
-#: includes/Admin.php:970
+#: includes/Admin.php:968
 msgid "State:"
 msgstr ""
 
 #. translators: %s: profile name.
-#: includes/Admin.php:997
+#: includes/Admin.php:995
 #, php-format
 msgid "Health of %s"
 msgstr ""
 
 #. translators: %s: profile name.
-#: includes/Admin.php:997
+#: includes/Admin.php:995
 msgid "Health"
 msgstr ""
 
-#: includes/Admin.php:1015
+#: includes/Admin.php:1016
 msgid "Profile name"
 msgstr ""
 
-#: includes/Admin.php:1018
+#: includes/Admin.php:1019
 msgid "Leave blank to use the form's name."
 msgstr ""
 
-#: includes/Admin.php:1058
-msgid "You have no saved Jetpack forms yet."
-msgstr ""
-
-#: includes/Admin.php:1059
-msgid "In Jetpack → Forms, make a form with an email field and a checkbox, and publish it. Then come back here."
-msgstr ""
-
-#: includes/Admin.php:1060
-msgid "Open Jetpack → Forms"
-msgstr ""
-
-#: includes/Admin.php:1070
+#: includes/Admin.php:1065
 msgid "Which forms?"
 msgstr ""
 
-#: includes/Admin.php:1071
-msgid "Each form can be in one profile."
-msgstr ""
-
-#. translators: %s: name of the profile that has the form.
-#: includes/Admin.php:1079
-#, php-format
-msgid "In %s"
-msgstr ""
-
-#: includes/Admin.php:1085
+#: includes/Admin.php:1076
 msgid "Not published any more. Untick it to remove it."
 msgstr ""
 
-#: includes/Admin.php:1106
+#: includes/Admin.php:1087
+msgid "All your forms are already set up. Edit one below, or add a new form to a page first."
+msgstr ""
+
+#: includes/Admin.php:1090
+msgid "You have no saved Jetpack forms yet."
+msgstr ""
+
+#: includes/Admin.php:1091
+msgid "In Jetpack → Forms, make a form with an email field and a checkbox, and publish it. Then come back here."
+msgstr ""
+
+#: includes/Admin.php:1092
+msgid "Open Jetpack → Forms"
+msgstr ""
+
+#: includes/Admin.php:1098
+msgid "Already set up"
+msgstr ""
+
+#: includes/Admin.php:1132
 msgid "Not used anywhere yet."
 msgstr ""
 
 #. translators: %s: titles of posts and pages.
-#: includes/Admin.php:1117
+#: includes/Admin.php:1143
 #, php-format
 msgid "On %s"
 msgstr ""
 
 #. translators: %s: page titles.
-#: includes/Admin.php:1119
+#: includes/Admin.php:1145
 #, php-format
 msgid "On the page %s"
 msgid_plural "On the pages %s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin.php:1169
+#: includes/Admin.php:1195
 msgid "Untitled content"
 msgstr ""
 
 #. translators: 1: content title, 2: content type, 3: content status.
-#: includes/Admin.php:1173
+#: includes/Admin.php:1199
 #, php-format
 msgid "%1$s (%2$s, %3$s)"
 msgstr ""
 
 #. translators: Shown in place of an EmailOctopus list name that is empty.
-#: includes/Admin.php:1251
+#: includes/Admin.php:1277
 msgid "Untitled"
 msgstr ""
 
 #. translators: %s: name of the saved EmailOctopus list, or its ID.
-#: includes/Admin.php:1259
+#: includes/Admin.php:1285
 #, php-format
 msgid "%s (not available now)"
 msgstr ""
 
-#: includes/Admin.php:1262
+#: includes/Admin.php:1288
 msgid "Which EmailOctopus list?"
 msgstr ""
 
-#: includes/Admin.php:1264
+#: includes/Admin.php:1290
 msgid "— Choose a list —"
 msgstr ""
 
-#: includes/Admin.php:1309
+#: includes/Admin.php:1336
 msgid "We matched these from your form. Check them before you save."
 msgstr ""
 
-#: includes/Admin.php:1313
+#: includes/Admin.php:1340
 msgid "Your saved matches haven't changed."
 msgstr ""
 
-#: includes/Admin.php:1321
+#: includes/Admin.php:1348
 msgid "Which answers go to EmailOctopus?"
 msgstr ""
 
-#: includes/Admin.php:1323
+#: includes/Admin.php:1350
 msgid "The second menu chooses how much of an answer to send. If your form has one name field, send the first word as the first name, and everything after it as the last name."
 msgstr ""
 
-#: includes/Admin.php:1325
+#: includes/Admin.php:1352
 msgid "On your form"
 msgstr ""
 
-#: includes/Admin.php:1325
+#: includes/Admin.php:1352
 msgid "In EmailOctopus"
 msgstr ""
 
-#: includes/Admin.php:1328
+#: includes/Admin.php:1355
 msgid "— Choose a field —"
 msgstr ""
 
-#: includes/Admin.php:1336
+#: includes/Admin.php:1363
 msgid "— Don't send —"
 msgstr ""
 
 #. translators: %s: name of an EmailOctopus field.
-#: includes/Admin.php:1337
+#: includes/Admin.php:1364
 #, php-format
 msgid "How much to send as %s"
 msgstr ""
 
-#: includes/Admin.php:1356
+#: includes/Admin.php:1379
 msgid "Which box do people tick to join?"
 msgstr ""
 
-#: includes/Admin.php:1357
+#: includes/Admin.php:1380
 msgid "— Choose a box —"
 msgstr ""
 
 #. translators: %s: label of a checkbox.
-#: includes/Admin.php:1360
+#: includes/Admin.php:1383
 #, php-format
 msgid "We picked “%s”. Make sure this is the box people tick to join your list."
 msgstr ""
 
-#: includes/Admin.php:1363
-msgid "Is your box missing?"
-msgstr ""
-
 #. translators: %s: label of a form field.
-#: includes/Admin.php:1385
+#: includes/Admin.php:1410
 #, php-format
 msgid "%s (can't be used now)"
 msgstr ""
 
-#: includes/Admin.php:1406
+#: includes/Admin.php:1431
 msgid "Pending confirmation message"
 msgstr ""
 
-#: includes/Admin.php:1407
+#: includes/Admin.php:1432
 msgid "Subscribed message"
 msgstr ""
 
-#: includes/Admin.php:1408
+#: includes/Admin.php:1433
 msgid "Existing subscriber message"
 msgstr ""
 
-#: includes/Admin.php:1409
+#: includes/Admin.php:1434
 msgid "Subscription failed message"
 msgstr ""
 
-#: includes/Admin.php:1412
+#: includes/Admin.php:1437
 msgid "If you leave this empty, they see no message."
 msgstr ""
 
-#: includes/Admin.php:1542
+#: includes/Admin.php:1567
 msgid "Profile deleted."
 msgstr ""
 
-#: includes/Admin.php:1543
+#: includes/Admin.php:1568
 msgid "Health check completed."
 msgstr ""
 
-#: includes/Admin.php:1599
+#: includes/Admin.php:1624
 msgid "You are not allowed to manage integration profiles."
 msgstr ""
 
 #. translators: %s: EmailOctopus list name, or its ID when the name is not known.
-#: includes/Admin.php:1671
+#: includes/Admin.php:1696
 #, php-format
 msgid "List: %s"
 msgstr ""
 
-#: includes/Admin.php:1673
+#: includes/Admin.php:1698
 msgid "Not configured"
 msgstr ""
 
 #. translators: %d: ID of a saved form that is deleted, in the Trash or not published.
-#: includes/Admin.php:1688
+#: includes/Admin.php:1713
 #, php-format
 msgid "Unavailable form (#%d)"
 msgstr ""
 
-#: includes/Admin.php:1690
+#: includes/Admin.php:1715
 msgid "None"
 msgstr ""
 
@@ -826,7 +809,7 @@ msgid "Saved Jetpack form #%d"
 msgstr ""
 
 #: includes/HealthCheck.php:306
-#: includes/SetupSteps.php:184
+#: includes/SetupSteps.php:181
 msgid "Untitled saved form"
 msgstr ""
 
@@ -1101,136 +1084,136 @@ msgstr ""
 msgid "The submitted profile revision is invalid."
 msgstr ""
 
-#: includes/Settings.php:565
+#: includes/Settings.php:564
 msgid "Choose a form, or enter a profile name."
 msgstr ""
 
 #. translators: 1: saved Jetpack form ID, 2: profile label.
-#: includes/Settings.php:705
+#: includes/Settings.php:704
 #, php-format
 msgid "Saved form #%1$d is already assigned to “%2$s”. Remove it there before assigning it to this profile."
 msgstr ""
 
-#: includes/Settings.php:818
+#: includes/Settings.php:817
 msgid "There’s one more step: please confirm your subscription using the email we’ve just sent you."
 msgstr ""
 
-#: includes/Settings.php:819
+#: includes/Settings.php:818
 msgid "You’re now subscribed to our newsletter."
 msgstr ""
 
-#: includes/Settings.php:820
+#: includes/Settings.php:819
 msgid "This email address has already been registered. If you have not yet confirmed your subscription, use the confirmation email you received earlier."
 msgstr ""
 
-#: includes/Settings.php:821
+#: includes/Settings.php:820
 msgid "Your message has been sent, but we could not add you to the newsletter. Please try again later."
 msgstr ""
 
-#: includes/Settings.php:831
+#: includes/Settings.php:830
 msgid "The stored integration settings do not use the current profile schema. Create a profile to replace them."
 msgstr ""
 
-#: includes/Settings.php:849
+#: includes/Settings.php:848
 msgid "This profile changed after the editor was opened. Reload it and apply your changes again."
 msgstr ""
 
 #. translators: %s: form name.
-#: includes/SetupSteps.php:109
+#: includes/SetupSteps.php:113
 #, php-format
 msgid "“%s” has no email field to use. Add one, with a label that no other field on the form has."
 msgstr ""
 
 #. translators: %s: form name.
-#: includes/SetupSteps.php:120
+#: includes/SetupSteps.php:115
 #, php-format
 msgid "“%s” has no box to tick. Add a checkbox, with a label that no other field on the form has."
 msgstr ""
 
-#: includes/SetupSteps.php:126
+#: includes/SetupSteps.php:123
 msgid "These forms don't share an email field. Give it the same label on each form."
 msgstr ""
 
-#: includes/SetupSteps.php:127
+#: includes/SetupSteps.php:124
 msgid "These forms don't share a box to tick. Give it the same label on each form."
 msgstr ""
 
 #. translators: %d: ID of a saved form that was deleted.
-#: includes/SetupSteps.php:181
+#: includes/SetupSteps.php:178
 #, php-format
 msgid "Deleted form (#%d)"
 msgstr ""
 
-#: includes/SetupSteps.php:215
+#: includes/SetupSteps.php:196
 msgid "Choose a form."
 msgstr ""
 
-#: includes/SetupSteps.php:219
+#: includes/SetupSteps.php:200
 msgid "Choose an EmailOctopus list."
 msgstr ""
 
 #. translators: %s: form name.
-#: includes/SetupSteps.php:227
+#: includes/SetupSteps.php:208
 #, php-format
 msgid "“%s” can't be used, because it isn't a single form. Untick it, or remove the extra form from it."
 msgstr ""
 
 #. translators: %s: form name.
-#: includes/SetupSteps.php:229
+#: includes/SetupSteps.php:210
 #, php-format
 msgid "“%s” isn't published any more. Untick it, or publish it again."
 msgstr ""
 
-#: includes/SetupSteps.php:256
+#: includes/SetupSteps.php:237
 msgid "Choose the email field."
 msgstr ""
 
-#: includes/SetupSteps.php:260
+#: includes/SetupSteps.php:241
 msgid "Choose the box people tick to join."
 msgstr ""
 
 #. translators: 1: EmailOctopus field tag, 2: label of a field on the form.
-#: includes/SetupSteps.php:276
+#: includes/SetupSteps.php:257
 #, php-format
 msgid "Your list has no “%1$s” field, so “%2$s” isn't sent. Save this step to remove that match."
 msgstr ""
 
-#: includes/SetupSteps.php:303
+#: includes/SetupSteps.php:284
 msgid "Choose the page people land on."
 msgstr ""
 
-#: includes/SetupSteps.php:305
+#: includes/SetupSteps.php:286
 msgid "The page people land on isn't published any more. Choose another, or publish it again."
 msgstr ""
 
 #. translators: 1: form name, 2: label of a field on the form.
-#: includes/SetupSteps.php:331
+#: includes/SetupSteps.php:312
 #, php-format
 msgid "“%1$s” no longer has a field called “%2$s”."
 msgstr ""
 
 #. translators: 1: form name, 2: label of a field on the form.
-#: includes/SetupSteps.php:333
+#: includes/SetupSteps.php:314
 #, php-format
 msgid "“%1$s” has more than one field called “%2$s”."
 msgstr ""
 
 #. translators: 1: form name, 2: label of a field on the form.
-#: includes/SetupSteps.php:336
+#: includes/SetupSteps.php:317
 #, php-format
 msgid "On “%1$s”, “%2$s” is the wrong kind of field."
 msgstr ""
 
-#: includes/SetupSteps.php:338
+#: includes/SetupSteps.php:319
 msgid "Choose the email field again."
 msgstr ""
 
-#: includes/SetupSteps.php:339
+#: includes/SetupSteps.php:320
 msgid "Choose the box again."
 msgstr ""
 
 #. translators: %s: name of an EmailOctopus field.
-#: includes/SetupSteps.php:341
+#: includes/SetupSteps.php:322
 #, php-format
 msgid "Choose again what to send as “%s”."
 msgstr ""

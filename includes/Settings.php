@@ -557,8 +557,7 @@ final class Settings {
 
 		if ( '' === $label && array() !== $form_ids ) {
 			// The first one as listed on the page, not the one with the lowest ID.
-			$first = self::normalize_form_ids( array_slice( $chosen, 0, 1 ) );
-			$label = sanitize_text_field( SetupSteps::get_form_name( $first[0] ?? $form_ids[0] ) );
+			$label = sanitize_text_field( SetupSteps::get_form_name( absint( reset( $chosen ) ) ) );
 		}
 
 		if ( '' === $label ) {

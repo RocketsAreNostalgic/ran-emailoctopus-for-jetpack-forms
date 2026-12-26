@@ -439,7 +439,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			$this->assertMatchesRegularExpression( '#assets/ran-emailoctopus-header\.svg[^"]*" width="1200" height="84"#', $markup );
 			$this->assertStringNotContainsString( 'ran-admin-shell__actions', $markup );
 			$this->assertStringContainsString( 'ran-section-navigation', $markup );
-			$this->assertStringContainsString( 'ran-emailoctopus-ui-card__content', $markup );
+			$this->assertStringContainsString( 'ran-emailoctopus-ui-card__', $markup );
 			$this->assertLessThan( strpos( $markup, '<div class="wrap' ), strpos( $markup, 'class="ran-admin-shell' ) );
 		}
 	}
@@ -500,14 +500,18 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$this->assertFalse( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_style_is( Admin::UI_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_style_is( Admin::ADMIN_STYLE_HANDLE, 'enqueued' ) );
+		$this->assertFalse( wp_style_is( Admin::CARD_HANDLE, 'enqueued' ) );
+		$this->assertFalse( wp_script_is( Admin::CARD_HANDLE, 'enqueued' ) );
 
 		Admin::enqueue_assets( 'settings_page_' . Admin::PAGE_SLUG );
 		$this->assertTrue( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertTrue( wp_style_is( Admin::UI_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertTrue( wp_style_is( Admin::ADMIN_STYLE_HANDLE, 'enqueued' ) );
+		$this->assertTrue( wp_style_is( Admin::CARD_HANDLE, 'enqueued' ) );
+		$this->assertTrue( wp_script_is( Admin::CARD_HANDLE, 'enqueued' ) );
 
 		$styles = wp_styles();
-		$this->assertSame( array( Admin::SHELL_STYLE_HANDLE, Admin::UI_STYLE_HANDLE ), $styles->registered[ Admin::ADMIN_STYLE_HANDLE ]->deps );
+		$this->assertSame( array( Admin::SHELL_STYLE_HANDLE, Admin::UI_STYLE_HANDLE, Admin::CARD_HANDLE ), $styles->registered[ Admin::ADMIN_STYLE_HANDLE ]->deps );
 	}
 
 	/**
@@ -670,11 +674,11 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	}
 
 	/**
-	 * Assigned and unavailable form rows remain explicit and removable.
+	 * A form in another profile can't be chosen, and an unavailable one can still be removed.
 	 *
 	 * @return void
 	 */
-	public function test_identity_editor_disables_foreign_forms_and_shows_unavailable_selection() {
+	public function test_identity_editor_keeps_foreign_forms_out_and_shows_unavailable_selection() {
 		$owned_form = $this->create_saved_form( 'Owned form' );
 		$this->create_profile( 'Owner', array( $owned_form ) );
 		$editing = $this->create_profile( 'Editing', array( 999999 ) );
@@ -688,8 +692,9 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		Admin::render_page();
 		$markup = ob_get_clean();
 
-		$this->assertMatchesRegularExpression( '/value="' . $owned_form . '"[^>]*disabled/', $markup );
-		$this->assertStringContainsString( '>In Owner</span>', $markup );
+		$this->assertStringContainsString( 'Owned form', $markup );
+		$this->assertStringNotContainsString( 'type="checkbox" value="' . $owned_form . '"', $markup );
+		$this->assertStringContainsString( 'type="checkbox" value="999999"  checked=', $markup );
 		$this->assertStringContainsString( 'Deleted form (#999999)', $markup );
 	}
 

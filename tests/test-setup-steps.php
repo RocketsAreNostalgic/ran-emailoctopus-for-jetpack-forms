@@ -197,7 +197,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$this->assertSame( array( 'finished', 'next', 'later' ), $this->states( $markup ) );
 		$this->assertStringContainsString( 'We matched these from your form.', $markup );
 		$this->assertStringContainsString( 'We picked “Send me news”. Make sure this is the box people tick to join your list.', $markup );
-		$this->assertMatchesRegularExpression( '#<details open>\s*<summary [^>]*id="ran-next" aria-describedby="ran-step-notice"#', $markup );
+		$this->assertMatchesRegularExpression( '#<details class="ran-step" data-ran-collapsible-card open>\s*<summary>\s*<h3 id="ran-step-fields">.*?</summary>\s*<div id="ran-next" tabindex="-1" role="group" aria-labelledby="ran-step-fields" aria-describedby="ran-step-notice">#s', $markup, 'The script keeps only what is inside the summary and the content.' );
+		$this->assertMatchesRegularExpression( '#<div class="ran-card-footer"><input type="submit" name="submit" id="ran-save-fields"[^>]*value="Save and continue"[^>]*></div>\s*</form>#', $markup );
 
 		$stored = Settings::get_profile( $profile_id );
 		$this->assertSame( array( '', '', array() ), array( $stored['email_source'], $stored['consent_source'], $stored['field_map'] ), 'A suggestion is only shown.' );
@@ -215,9 +216,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'id="ran-next" tabindex="-1"><p>Step 3 is saved. This signup is on.</p>', $markup );
 		$this->assertStringContainsString( 'The page Thank you, with the standard messages.', $markup );
 		$this->assertStringNotContainsString( 'Nobody is added to your list', $markup );
-		$this->assertStringNotContainsString( '<details open>', $markup );
+		$this->assertStringNotContainsString( 'data-ran-collapsible-card open', $markup );
 		$this->assertSame( array( 'finished', 'finished', 'finished' ), $this->states( $markup ) );
 		$this->assertSame( 3, substr_count( $markup, 'value="Save"' ) );
+		$this->assertDoesNotMatchRegularExpression( '#<(input|select|textarea)[^>]* (required|pattern=|type="(email|number|url)")#', $markup, 'Without the script, a field the browser refuses in a closed step would stop the save without saying why.' );
 		$this->assert_signups( $form_id, 1 );
 	}
 
@@ -255,6 +257,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$markup = $this->render_profile( $this->create_profile( array( $this->create_form( $this->field( 'email', 'Email' ) . $this->field( 'consent', 'Permission' ), 'Consent form' ) ) ) );
 		$this->assertStringContainsString( EmailOctopusFieldMapper::describe_consent_refusal( 'Permission', 'implicit' ), html_entity_decode( $markup, ENT_QUOTES ) );
 		$this->assertStringNotContainsString( 'We picked', $markup );
+
+		$markup = $this->render_profile( $this->create_profile( array( $this->create_form( $this->full_form() . $this->field( 'checkbox', 'I agree', '{"required":true}' ) ) ) ) );
+		$this->assertStringContainsString( 'We picked “Send me news”.', $markup );
+		$this->assertStringContainsString( EmailOctopusFieldMapper::describe_consent_refusal( 'I agree', 'required' ), html_entity_decode( $markup, ENT_QUOTES ), 'A box that is left out of the menu is explained.' );
 	}
 
 	/**
@@ -365,9 +371,9 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 
 		$markup = $this->submit( 'save_outcome_step', $input, $profile_id, 1 );
 		$this->assertStringContainsString( 'This profile changed after the editor was opened.', $markup );
-		$this->assertMatchesRegularExpression( '#<details open>\s*<summary[^>]*>.*?After they sign up#s', $markup );
+		$this->assertMatchesRegularExpression( '#data-ran-collapsible-card open>\s*<summary>\s*<h3 id="ran-step-outcome">#', $markup );
 		$this->assertStringContainsString( '>Welcome!</textarea>', $markup );
-		$this->assertStringContainsString( '<details class="ran-more" open>', $markup );
+		$this->assertSame( 3, substr_count( $markup, '<details' ), 'Only the steps fold.' );
 	}
 
 	/**
@@ -408,23 +414,49 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Forms in use elsewhere come last, and an ID shows only where two forms share a name.
+	 * A form in another profile leads to that profile instead of having a checkbox.
+	 *
+	 * An ID shows only where two forms share a name.
 	 *
 	 * @return void
 	 */
-	public function test_form_rows_put_usable_forms_first() {
-		$taken = $this->create_form( $this->full_form(), 'A taken form' );
-		$this->create_profile( array( $taken ), 'list-one', 'Bookings' );
-		$twin   = $this->create_form( $this->full_form(), 'Contact' );
-		$other  = $this->create_form( $this->full_form(), 'Contact' );
-		$single = $this->create_form( $this->full_form(), 'Visit' );
-		$markup = $this->render( array( 'view' => 'create' ) );
+	public function test_forms_in_other_profiles_link_to_them() {
+		$taken    = $this->create_form( $this->full_form(), 'A taken form' );
+		$owner_id = $this->create_profile( array( $taken ), 'list-one', 'Bookings & <b>visits</b>' );
+		$twin     = $this->create_form( $this->full_form(), 'Contact' );
+		$other    = $this->create_form( $this->full_form(), 'Contact' );
+		$single   = $this->create_form( $this->full_form(), 'Visit' );
+		$markup   = $this->render( array( 'view' => 'create' ) );
 
-		$this->assertLessThan( strpos( $markup, 'A taken form' ), strpos( $markup, '>Visit' ) );
-		$this->assertStringContainsString( '>In Bookings</span>', $markup );
+		$this->assertSame( array( $twin, $other, $single ), $this->choices( $markup ) );
 		$this->assertStringContainsString( ">Contact (#$twin)", $markup );
 		$this->assertStringContainsString( ">Contact (#$other)", $markup );
 		$this->assertStringNotContainsString( "(#$single)", $markup );
+		$this->assertStringContainsString( 'value="Save and continue"', $markup );
+		$this->assertMatchesRegularExpression( '#>Visit<.*>Already set up</h4>.*A taken form.*<a href="[^"]*view=edit&\#038;profile_id=' . $owner_id . '">Edit Bookings &amp; visits</a>#s', $markup );
+
+		$this->assertSame( array( $taken, $twin, $other, $single ), $this->choices( $this->render_profile( $owner_id ) ) );
+		$this->assertStringNotContainsString( 'Already set up', $this->render_profile( $owner_id ) );
+	}
+
+	/**
+	 * With every form in a profile, a new signup leads to those profiles and has nothing to save.
+	 *
+	 * @return void
+	 */
+	public function test_no_free_form_leaves_nothing_to_save() {
+		$this->create_profile( array( $this->create_form( $this->full_form() ) ), 'list-one', 'Bookings' );
+		$empty_id = $this->create_profile( array(), 'list-one', 'Schools' );
+		$markup   = $this->render( array( 'view' => 'create' ) );
+
+		$this->assertStringContainsString( 'All your forms are already set up. Edit one below, or add a new form to a page first.', $markup );
+		$this->assertStringContainsString( '>Edit Bookings</a>', $markup );
+		$this->assertSame( array(), $this->choices( $markup ) );
+
+		foreach ( array( 'type="submit"', 'ran-profile-destination', 'ran-profile-label', 'ran-card-footer' ) as $part ) {
+			$this->assertStringNotContainsString( $part, $markup );
+			$this->assertStringContainsString( $part, $this->render_profile( $empty_id ), 'A saved profile can still change its list and name.' );
+		}
 	}
 
 	/**
@@ -436,6 +468,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$markup = $this->render( array( 'view' => 'create' ) );
 		$this->assertStringContainsString( 'You have no saved Jetpack forms yet.', $markup );
 		$this->assertStringContainsString( 'page=jetpack-forms-admin', $markup );
+		$this->assertStringNotContainsString( 'type="submit"', $markup );
 
 		$markup = $this->submit( 'create_profile', array( 'label' => ' ' ) );
 		$this->assertStringContainsString( 'Choose a form, or enter a profile name.', $markup );
@@ -533,6 +566,17 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		ob_start();
 		Admin::render_page();
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Read which forms have a checkbox on the page.
+	 *
+	 * @param string $markup Page markup.
+	 * @return list<int> Saved form IDs in order.
+	 */
+	private function choices( $markup ) {
+		preg_match_all( '#type="checkbox" value="(\d+)"#', $markup, $choices );
+		return array_map( 'intval', $choices[1] );
 	}
 
 	/**

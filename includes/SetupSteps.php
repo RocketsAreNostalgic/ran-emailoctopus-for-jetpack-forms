@@ -42,14 +42,19 @@ final class SetupSteps {
 
 		foreach ( self::STEPS as $step ) {
 			$check = array(
-				'state'    => 'next',
 				'missing'  => array(),
 				'problems' => array(),
 			);
 
 			if ( null !== $profile ) {
-				$check = array_replace( $check, self::check_step( $step, $profile, $custom_fields ) );
+				$check = match ( $step ) {
+					'forms'   => self::check_forms( $profile ),
+					'fields'  => self::check_fields( $profile, $custom_fields ),
+					'outcome' => self::check_outcome( $profile ),
+				};
 			}
+
+			$check['state'] = 'next';
 
 			if ( array() !== $check['problems'] ) {
 				$check['state'] = 'attention';
@@ -76,12 +81,9 @@ final class SetupSteps {
 	 * @return bool False if the step was never saved, or was saved empty.
 	 */
 	public static function has_saved_values( string $step, array $stored ): bool {
-		$values = array(
-			'fields'  => array( 'email_source', 'consent_source', 'field_map' ),
-			'outcome' => array( 'success_page_id' ),
-		);
+		$keys = 'fields' === $step ? array( 'email_source', 'consent_source', 'field_map' ) : array( 'success_page_id' );
 
-		return array() !== array_filter( array_intersect_key( $stored, array_flip( $values[ $step ] ?? array() ) ) );
+		return array() !== array_filter( array_intersect_key( $stored, array_flip( $keys ) ) );
 	}
 
 	/**
@@ -93,31 +95,26 @@ final class SetupSteps {
 	 */
 	public static function get_field_gaps( array $form_ids, string $kind ): array {
 		$is_email = 'email' === $kind;
-		$shared   = $is_email ? EmailOctopusFieldMapper::get_email_source_fields( $form_ids ) : EmailOctopusFieldMapper::get_newsletter_source_fields( $form_ids );
+		$find     = array( EmailOctopusFieldMapper::class, $is_email ? 'get_email_source_fields' : 'get_newsletter_source_fields' );
 		$gaps     = array();
 
-		if ( array() !== $shared ) {
+		if ( array() !== $find( $form_ids ) ) {
 			return $gaps;
 		}
 
 		foreach ( self::get_usable_form_ids( $form_ids ) as $form_id ) {
-			$name = self::get_form_name( $form_id );
-
-			if ( $is_email ) {
-				if ( array() === EmailOctopusFieldMapper::get_email_source_fields_for_saved_form( $form_id ) ) {
-					/* translators: %s: form name. */
-					$gaps[] = self::item( sprintf( __( '“%s” has no email field to use. Add one, with a label that no other field on the form has.', 'ran-emailoctopus-jetpack-forms' ), $name ), $form_id );
-				}
+			if ( array() !== $find( array( $form_id ) ) ) {
 				continue;
 			}
 
-			if ( array() !== EmailOctopusFieldMapper::get_newsletter_source_fields_for_saved_form( $form_id ) ) {
-				continue;
-			}
+			$refusals = $is_email ? array() : self::get_refusals( array( $form_id ) );
+			$message  = $is_email
+				/* translators: %s: form name. */
+				? __( '“%s” has no email field to use. Add one, with a label that no other field on the form has.', 'ran-emailoctopus-jetpack-forms' )
+				/* translators: %s: form name. */
+				: __( '“%s” has no box to tick. Add a checkbox, with a label that no other field on the form has.', 'ran-emailoctopus-jetpack-forms' );
 
-			$refusals = self::get_refusals( array( $form_id ) );
-			/* translators: %s: form name. */
-			$gaps = array_merge( $gaps, array() !== $refusals ? $refusals : array( self::item( sprintf( __( '“%s” has no box to tick. Add a checkbox, with a label that no other field on the form has.', 'ran-emailoctopus-jetpack-forms' ), $name ), $form_id ) ) );
+			array_push( $gaps, ...( array() !== $refusals ? $refusals : array( self::item( sprintf( $message, self::get_form_name( $form_id ) ), $form_id ) ) ) );
 		}
 
 		if ( array() === $gaps ) {
@@ -182,22 +179,6 @@ final class SetupSteps {
 		}
 
 		return '' !== trim( $form->post_title ) ? $form->post_title : __( 'Untitled saved form', 'ran-emailoctopus-jetpack-forms' );
-	}
-
-	/**
-	 * Find what one step of a saved profile still needs.
-	 *
-	 * @param 'forms'|'fields'|'outcome'                                      $step Step to check.
-	 * @param IntegrationProfile                                              $profile Profile to check.
-	 * @param array<int,array{tag:string,type:string,label:string}>|\WP_Error $custom_fields Fields in the profile's list, or why they couldn't be read.
-	 * @return array{missing:list<string>,problems:list<array{message:string,form_id:int}>} What to choose, and what to fix.
-	 */
-	private static function check_step( string $step, IntegrationProfile $profile, array|\WP_Error $custom_fields ): array {
-		return match ( $step ) {
-			'forms'   => self::check_forms( $profile ),
-			'fields'  => self::check_fields( $profile, $custom_fields ),
-			'outcome' => self::check_outcome( $profile ),
-		};
 	}
 
 	/**

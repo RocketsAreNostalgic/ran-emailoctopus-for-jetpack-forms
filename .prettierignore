@@ -8,5 +8,7 @@ CHANGELOG.md
 pnpm-lock.yaml
 assets/ran-admin-shell.css
 assets/ran-emailoctopus-ui.*
+assets/ran-collapsible-card.js
+assets/ran-collapsible-card.licenses.txt
 includes/generated/ran-admin-shell.php
 includes/generated/ran-admin-shell.provenance.json

@@ -75,11 +75,15 @@ Your form also has to be listed in **Jetpack → Forms**. Jetpack now puts new f
 
 Yes, and it has to be their choice. If they leave it empty, nothing about them goes to EmailOctopus.
 
-The plugin won't use a box that's required, or one that's already ticked when the form opens. It also won't use Jetpack's consent field unless that shows a box. In the form, set the field's "Permission to email" to "Add a privacy checkbox". The other choice counts everyone who sends the form.
+The plugin only accepts Jetpack's checkbox or consent field, and only if people are free to leave the box empty. It won't use a box that's required, or one that's already ticked when the form opens. For the consent field, set "Permission to email" to "Add a privacy checkbox". The other choice has no box, and counts everyone who sends the form.
 
-= Can I ask people to confirm by email? =
+The plugin can't judge the wording beside the box. What your form says, and following the law where you and your visitors are, is up to you.
 
-Yes. Turn on double opt-in for the list in EmailOctopus. EmailOctopus then sends the confirmation email, and your thank-you page asks people to look for it.
+= Should I ask people to confirm by email? =
+
+We recommend it, because it checks that the address works and that its owner wants your emails. In EmailOctopus, open your list's **Consent & customisation** tab, choose **Double opt-in email** and turn it on.
+
+EmailOctopus then emails a link to each new person. They're on your list as "Pending" until they click it, and your thank-you page asks them to look for the email.
 
 = What if someone is already on my list? =
 
@@ -126,6 +130,10 @@ Jetpack handles the form itself under its own terms. See the [Jetpack Privacy Ce
 
 This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/). It isn't affiliated with EmailOctopus, Automattic or Jetpack. We also make [other WordPress plugins](https://wordpress.org/plugins/author/rocketsarenostalgic/).
 
+== Source code ==
+
+`assets/ran-collapsible-card.js` is minified. It's built from `src/ran-collapsible-card.js` and WordPress's own `@wordpress/ui` package. The source and the build command are [on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms).
+
 == Screenshots ==
 
 1. A newsletter signup form, with a box to tick.
@@ -137,13 +145,14 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 = 2.4.0 =
 * The plugin now uses version 2 of EmailOctopus's API. If EmailOctopus labels your API key "legacy", create a new one there and save it in the EmailOctopus plugin. Until you do, nobody new is added to your list.
 * You can choose any list in your account, without making an EmailOctopus form for it first. If a profile uses an EmailOctopus form, choose a list for it before you update, or your profiles won't load.
-* A box only counts as a yes if people are free to leave it empty. If your form uses one that's required, one that's already ticked, or Jetpack's consent field without a box, nobody new is added to your list until you change the form.
+* A box only counts as a yes if people are free to leave it empty. If your form's box can't be used, the settings say what to change.
 * If a value doesn't fit its EmailOctopus field, such as a word in a number field, it's left out and the person is still added.
 * If someone ticks several choices in a field you've matched, all of them are sent, not only the first.
 * A ticked signup box now works on sites that aren't in English. Before, people who ticked it there may not have been added.
 * Fields are no longer missed because their label has a comma or other punctuation in it.
 * If the label of a field you chose contains &, < or >, check that the field is still chosen in the settings after you update. If it isn't, that form won't add anyone to your list until you choose it again.
 * Setting up a signup is now three short steps on one page. The plugin matches the fields it's sure of for you to check, and nobody is added to your list until you save the last step.
+* When you add a signup, a form that's already set up links to its settings.
 * If you change a form or list so that your choices no longer fit, the settings say what to fix. Your saved choices stay until you change them.
 * The list of profiles shows the names of your forms and lists, and an EmailOctopus list without a name appears as "Untitled".
 * Deleting the plugin now removes its settings, and its notes about who signed up, on every site if you use a network.
