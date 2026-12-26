@@ -495,6 +495,24 @@ msgstr ""
 msgid "Send lowercase"
 msgstr ""
 
+#. translators: %s: label of a consent field.
+#: includes/EmailOctopusFieldMapper.php:238
+#, php-format
+msgid "“%s” can't be used because it has no box to tick. In the form, set its “Permission to email” to “Add a privacy checkbox”, or add a checkbox instead."
+msgstr ""
+
+#. translators: %s: label of a checkbox.
+#: includes/EmailOctopusFieldMapper.php:240
+#, php-format
+msgid "“%s” can't be used because it's required. Make it optional in the form, or add another checkbox."
+msgstr ""
+
+#. translators: %s: label of a checkbox.
+#: includes/EmailOctopusFieldMapper.php:242
+#, php-format
+msgid "“%s” can't be used because it's already ticked. Turn off “Checked by default” in the form, or add another checkbox."
+msgstr ""
+
 #: includes/EmailOctopusSubscriber.php:49
 msgid "A valid email address is required."
 msgstr ""
@@ -706,91 +724,97 @@ msgid "Custom source for %s"
 msgstr ""
 
 #. translators: %s: configured source key.
-#: includes/HealthCheck.php:411
+#: includes/HealthCheck.php:413
 #, php-format
 msgid "Configured source \"%s\" is compatible with every routable form in this profile."
 msgstr ""
 
 #. translators: %s: comma-separated form IDs.
-#: includes/HealthCheck.php:416
+#: includes/HealthCheck.php:418
 #, php-format
 msgid "No source is configured. Affected saved form(s): %s."
 msgstr ""
 
 #. translators: 1: source key, 2: comma-separated form IDs.
-#: includes/HealthCheck.php:417
+#: includes/HealthCheck.php:419
 #, php-format
 msgid "Configured source \"%1$s\" is missing, ambiguous, or type-incompatible on saved form(s): %2$s."
 msgstr ""
 
 #. translators: %d: saved form ID.
-#: includes/HealthCheck.php:424
-#: includes/HealthCheck.php:428
+#: includes/HealthCheck.php:431
+#: includes/HealthCheck.php:435
 #, php-format
 msgid "Subscription mapping for form #%d"
 msgstr ""
 
 #. translators: %d: saved form ID.
-#: includes/HealthCheck.php:424
+#: includes/HealthCheck.php:431
 msgid "Every configured source is present, unambiguous, and type-compatible."
 msgstr ""
 
-#: includes/HealthCheck.php:447
 #: includes/HealthCheck.php:454
-#: includes/HealthCheck.php:464
-#: includes/HealthCheck.php:465
+#: includes/HealthCheck.php:461
+#: includes/HealthCheck.php:471
+#: includes/HealthCheck.php:472
 msgid "EmailOctopus provider reachability"
 msgstr ""
 
-#: includes/HealthCheck.php:447
+#: includes/HealthCheck.php:454
 msgid "Provider reachability was not tested because the API key is missing."
 msgstr ""
 
-#: includes/HealthCheck.php:454
+#: includes/HealthCheck.php:461
 msgid "Provider reachability was not tested because this profile has no destination."
 msgstr ""
 
-#: includes/HealthCheck.php:465
+#: includes/HealthCheck.php:472
 msgid "The configured EmailOctopus list resolves through the provider API."
 msgstr ""
 
 #. translators: %s: source key.
-#: includes/HealthCheck.php:490
+#: includes/HealthCheck.php:497
 #, php-format
 msgid "source \"%s\" is missing"
 msgstr ""
 
 #. translators: %s: source key.
-#: includes/HealthCheck.php:492
+#: includes/HealthCheck.php:499
 #, php-format
 msgid "source \"%s\" is ambiguous"
 msgstr ""
 
 #. translators: %s: source key.
-#: includes/HealthCheck.php:494
+#: includes/HealthCheck.php:501
+#, php-format
+msgid "source \"%s\" is a box that people aren't free to leave empty"
+msgstr ""
+
+#. translators: %s: source key.
+#: includes/HealthCheck.php:503
 #, php-format
 msgid "source \"%s\" has an incompatible field type"
 msgstr ""
 
 #. translators: %s: diagnostic reason code.
-#: includes/HealthCheck.php:501
+#: includes/HealthCheck.php:510
 #, php-format
 msgid "EmailOctopus is skipped because routing is unavailable (%s)."
 msgstr ""
 
 #. translators: %s: diagnostic reason code.
-#: includes/HealthCheck.php:502
+#: includes/HealthCheck.php:511
 msgid "EmailOctopus is skipped because the configured mapping is incomplete."
 msgstr ""
 
 #. translators: %s: semicolon-separated failure descriptions.
-#: includes/HealthCheck.php:505
+#: includes/HealthCheck.php:514
 #, php-format
 msgid "EmailOctopus is skipped because %s."
 msgstr ""
 
 #. translators: 1: active count, 2: selected count, 3: coverage description.
-#: includes/HealthCheck.php:556
+#: includes/HealthCheck.php:565
 #, php-format
 msgid "%1$d of %2$d %3$s."
 msgstr ""

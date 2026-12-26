@@ -72,7 +72,7 @@ A field's key is its label in lowercase, with anything other than a to z and 0 t
 
 - **Only forms listed in Jetpack → Forms:** an older form that was built into a page may need making again there.
 - **One profile for each form:** don't connect the same form to EmailOctopus through another plugin either, because both would act on the same signup.
-- **Only a checkbox or Jetpack's consent field counts as a yes:** you can't use a dropdown or a set of choices. The consent field can count sending the form as saying yes, so only choose that for a form that does nothing but sign people up, and says so.
+- **Only a box that people are free to leave empty counts as a yes:** use a checkbox that isn't required and isn't already ticked, or Jetpack's consent field with its **Permission to email** set to **Add a privacy checkbox**. The field's other setting counts everyone who sends the form, so the plugin won't use it. You can't use a dropdown or a set of choices.
 - **Field labels:** each field you use needs its own label, with at least one letter from a to z, or a number, in it. A label written entirely in another alphabet, such as "Новости", can't be chosen in the settings. Forms that share a profile need the same labels, on the same kinds of field.
 - **Fields with a set format:** a value that doesn't fit the field in EmailOctopus is left out, and the person is still added. A number field needs a whole number, and a choice has to match one of the choices in your list exactly. A date field needs a date like 2026-12-31, so set the date field on your Jetpack form to that format.
 - **People already on your list:** they aren't added again, and their details in EmailOctopus don't change. Someone who has unsubscribed may still count as being on the list.
