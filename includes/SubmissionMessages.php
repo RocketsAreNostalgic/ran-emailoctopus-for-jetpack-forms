@@ -177,14 +177,17 @@ final class SubmissionMessages {
 	 * Whether a signup result has a message to show.
 	 *
 	 * @param string $outcome Signup result.
-	 * @return bool True for `pending`, `subscribed`, `existing` and `failed`.
+	 * @return bool True for `pending`, `subscribed`, `existing_pending`, `existing_subscribed` and `failed`.
 	 */
 	private static function is_supported_outcome( $outcome ): bool {
-		return in_array( $outcome, array( 'pending', 'subscribed', 'existing', 'failed' ), true );
+		return in_array( $outcome, array( 'pending', 'subscribed', 'existing_pending', 'existing_subscribed', 'failed' ), true );
 	}
 
 	/**
 	 * Get the message the profile shows for a signup result.
+	 *
+	 * Someone already on the list sees what a new signup would, unless the profile has a message
+	 * for them. Otherwise anyone could type in an address to find out if it's on the list.
 	 *
 	 * @param IntegrationProfile $profile Profile that handled the form.
 	 * @param string             $outcome Signup result.
@@ -194,11 +197,21 @@ final class SubmissionMessages {
 		$message_keys = array(
 			'pending'    => 'emailoctopus_pending_message',
 			'subscribed' => 'emailoctopus_subscribed_message',
-			'existing'   => 'emailoctopus_existing_message',
 			'failed'     => 'emailoctopus_failure_message',
 		);
-		$key          = $message_keys[ sanitize_key( $outcome ) ] ?? '';
 		$config       = $profile->get_configuration();
+
+		if ( str_starts_with( $outcome, 'existing_' ) ) {
+			$message = sanitize_textarea_field( (string) ( $config['emailoctopus_existing_message'] ?? '' ) );
+
+			if ( '' !== $message ) {
+				return $message;
+			}
+
+			$outcome = substr( $outcome, strlen( 'existing_' ) );
+		}
+
+		$key = $message_keys[ $outcome ] ?? '';
 
 		if ( '' !== $key && array_key_exists( $key, $config ) ) {
 			return sanitize_textarea_field( (string) $config[ $key ] );

@@ -1060,7 +1060,10 @@ final class Admin {
 		);
 		foreach ( $labels as $key => $label ) {
 			?>
-			<p><label for="ran-message-<?php echo esc_attr( $key ); ?>"><strong><?php echo esc_html( $label ); ?></strong></label><br /><textarea class="large-text" id="ran-message-<?php echo esc_attr( $key ); ?>" name="profile[messages][<?php echo esc_attr( $key ); ?>]" rows="3"><?php echo esc_textarea( (string) ( $messages[ $key ] ?? '' ) ); ?></textarea></p>
+			<p><label for="ran-message-<?php echo esc_attr( $key ); ?>"><strong><?php echo esc_html( $label ); ?></strong></label><br /><textarea class="large-text" id="ran-message-<?php echo esc_attr( $key ); ?>" name="profile[messages][<?php echo esc_attr( $key ); ?>]" rows="3"<?php echo 'existing' === $key ? ' aria-describedby="ran-message-existing-description"' : ''; ?>><?php echo esc_textarea( (string) ( $messages[ $key ] ?? '' ) ); ?></textarea></p>
+			<?php if ( 'existing' === $key ) : ?>
+				<p class="description" id="ran-message-existing-description"><?php esc_html_e( 'Leave this empty to show people already on your list the same message as a new signup. If theirs is different, anyone can type in someone else’s address and find out if that person is on your list. This is known as enumeration.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
+			<?php endif; ?>
 			<?php
 		}
 	}
