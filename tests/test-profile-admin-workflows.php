@@ -112,7 +112,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			$profile['destination']
 		);
 		$this->assertSame( '', $profile['email_source'] );
-		$this->assertStringContainsString( 'notice=created', end( $this->redirects ) );
+		$this->assertStringContainsString( 'notice=step_saved&step=forms#ran-next', end( $this->redirects ) );
 	}
 
 	/**
@@ -129,9 +129,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			)
 		);
 		$profile_id = $this->create_profile( 'Original', array( $form_id ) );
-		$revision   = Settings::update_profile_stage_two(
+		$revision   = $this->save_later_steps(
 			$profile_id,
-			1,
 			array(
 				'email_source'    => 'email',
 				'consent_source'  => 'consent',
@@ -146,7 +145,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			)
 		);
 		$_POST      = array(
-			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_save_identity_' . $profile_id ),
+			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_save_forms_' . $profile_id ),
 			'profile_id'       => $profile_id,
 			'profile_revision' => $revision,
 			'profile'          => array(
@@ -157,7 +156,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		);
 		$_REQUEST   = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Test request mirrors the nonce-protected POST.
 
-		Admin::save_profile_identity();
+		Admin::save_forms_step();
 		$profile = Settings::get_profile( $profile_id );
 
 		$this->assertSame( 'Renamed', $profile['label'] );
@@ -183,9 +182,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	public function test_stale_identity_handler_rejects_entire_save_and_retains_input() {
 		$form_id    = $this->create_saved_form();
 		$profile_id = $this->create_profile( 'Current', array( $form_id ) );
-		Settings::update_profile_stage_one(
+		Settings::update_profile_step(
 			$profile_id,
 			1,
+			'forms',
 			array(
 				'label'       => 'Newer',
 				'form_ids'    => array( $form_id ),
@@ -196,7 +196,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			)
 		);
 		$_POST    = array(
-			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_save_identity_' . $profile_id ),
+			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_save_forms_' . $profile_id ),
 			'profile_id'       => $profile_id,
 			'profile_revision' => 1,
 			'profile'          => array(
@@ -207,7 +207,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		);
 		$_REQUEST = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Test request mirrors the nonce-protected POST.
 
-		Admin::save_profile_identity();
+		Admin::save_forms_step();
 		$this->assertSame( 'Newer', Settings::get_profile( $profile_id )['label'] );
 		$redirect = end( $this->redirects );
 		$this->assertStringContainsString( 'notice=error', $redirect );
@@ -232,7 +232,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$second   = $this->create_profile( 'Second', array() );
 		$before   = Settings::get_store();
 		$_POST    = array(
-			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_save_identity_' . $second ),
+			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_save_forms_' . $second ),
 			'profile_id'       => $second,
 			'profile_revision' => 1,
 			'profile'          => array(
@@ -243,7 +243,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		);
 		$_REQUEST = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Test request mirrors the nonce-protected POST.
 
-		Admin::save_profile_identity();
+		Admin::save_forms_step();
 		$this->assertSame( $before, Settings::get_store() );
 		$this->assertSame( array( $form_id ), Settings::get_profile( $first )['form_ids'] );
 		$this->assertStringContainsString(
@@ -297,10 +297,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$redirect = end( $this->redirects );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$this->assertStringNotContainsString( 'Enter a profile name before saving.', $this->render_redirect( $redirect ) );
+		$this->assertStringNotContainsString( 'Choose a form, or enter a profile name.', $this->render_redirect( $redirect ) );
 
 		wp_set_current_user( $this->admin_id );
-		$this->assertStringContainsString( 'Enter a profile name before saving.', $this->render_redirect( $redirect ) );
+		$this->assertStringContainsString( 'Choose a form, or enter a profile name.', $this->render_redirect( $redirect ) );
 	}
 
 	/**
@@ -341,7 +341,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 
 		$this->assertStringContainsString( 'No integration profiles yet</h2>', $markup );
 		$this->assertStringContainsString( 'Create a profile to assign saved Jetpack forms', $markup );
-		$this->assertStringContainsString( 'Add integration profile</a>', $markup );
+		$this->assertStringContainsString( 'Add a signup</a>', $markup );
 		$this->assertStringNotContainsString( '<table', $markup );
 	}
 
@@ -359,7 +359,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		wp_trash_post( $trash_id );
 
 		$markup = $this->render_view( array() );
-		$this->assertStringContainsString( 'Newsletter signup (#' . $form_id . '), Unavailable form (#' . $gone_id . '), Unavailable form (#' . $trash_id . ')</td>', $markup );
+		$this->assertStringContainsString( 'Newsletter signup, Unavailable form (#' . $gone_id . '), Unavailable form (#' . $trash_id . ')</td>', $markup );
 		$this->assertStringContainsString( '>List: list-one</td>', $markup );
 
 		$api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-one', 'Weekly <b>news</b>' );
@@ -526,7 +526,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		Admin::render_page();
 		$markup = (string) ob_get_clean();
 
-		$this->assertStringNotContainsString( 'Create integration profile', $markup );
+		$this->assertStringNotContainsString( 'Three short steps.', $markup );
 		$this->assertStringContainsString( 'Add a mailing list signup to your Jetpack forms', $markup );
 		$this->assertSame( 1, substr_count( $markup, 'aria-current="page"' ) );
 	}
@@ -599,7 +599,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 
 		$this->assertStringContainsString( 'Add a mailing list signup to your Jetpack forms', $markup );
 		$this->assertStringContainsString( 'aria-current="page">Overview<', $markup );
-		$this->assertStringNotContainsString( 'Create integration profile', $markup );
+		$this->assertStringNotContainsString( 'Three short steps.', $markup );
 	}
 
 	/**
@@ -663,7 +663,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 
 		$this->assertStringContainsString( 'Delete integration profile', $markup );
 		$this->assertStringContainsString( 'Delete me', $markup );
-		$this->assertStringContainsString( 'Saved form (#' . $form_id . ')', $markup );
+		$this->assertStringContainsString( 'Saved form', $markup );
+		$this->assertStringNotContainsString( '#' . $form_id, $markup );
 		$this->assertStringContainsString( 'List: list-to-delete', $markup );
 		$this->assertStringContainsString( 'ran_emailoctopus_jetpack_forms_delete_profile', $markup );
 	}
@@ -688,8 +689,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$markup = ob_get_clean();
 
 		$this->assertMatchesRegularExpression( '/value="' . $owned_form . '"[^>]*disabled/', $markup );
-		$this->assertStringContainsString( 'assigned to Owner', $markup );
-		$this->assertStringContainsString( 'Unavailable selected form #999999', $markup );
+		$this->assertStringContainsString( '>In Owner</span>', $markup );
+		$this->assertStringContainsString( 'Deleted form (#999999)', $markup );
 	}
 
 	/**
@@ -727,11 +728,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		Admin::render_page();
 		$markup = ob_get_clean();
 
-		$this->assertStringContainsString( 'Used on:', $markup );
-		$this->assertStringContainsString( 'Contact Us (Page, Published)', $markup );
+		$this->assertMatchesRegularExpression( '#On <a [^>]+>Contact Us</a>, <a #', $markup );
 		$this->assertStringContainsString( 'Newsletter draft (Post, Draft)', $markup );
 		$this->assertStringContainsString( 'value="' . $unused_form_id . '"', $markup );
-		$this->assertStringContainsString( 'not currently used in published, scheduled, private, pending, or draft content.', $markup );
+		$this->assertStringContainsString( 'Not used anywhere yet.', $markup );
 	}
 
 	/**
@@ -743,9 +743,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$first  = $this->create_saved_form( 'First', true );
 		$second = $this->create_saved_form( 'Second', false );
 		$id     = $this->create_profile( 'Shared', array( $first, $second ) );
-		Settings::update_profile_stage_two(
+		$this->save_later_steps(
 			$id,
-			1,
 			array(
 				'field_map' => array(
 					'FirstName' => array(
@@ -788,8 +787,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		);
 		$api->stop();
 
-		$this->assertStringContainsString( 'List: Untitled (list-one)', $markup );
-		$this->assertStringContainsString( 'List: News (list-two)', $markup );
+		$this->assertStringContainsString( '>Untitled</option>', $markup );
+		$this->assertStringContainsString( '>News</option>', $markup );
 	}
 
 	/**
@@ -800,9 +799,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	public function test_remote_failure_preserves_stored_destination_and_mapping_markup() {
 		$form_id = $this->create_saved_form();
 		$id      = $this->create_profile( 'Remote failure', array( $form_id ), 'list', 'stored-list' );
-		Settings::update_profile_stage_two(
+		$this->save_later_steps(
 			$id,
-			1,
 			array(
 				'email_source'    => 'email',
 				'consent_source'  => 'consent',
@@ -838,9 +836,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	 */
 	public function test_stale_delete_writes_nothing() {
 		$id = $this->create_profile( 'Delete me', array() );
-		Settings::update_profile_stage_one(
+		Settings::update_profile_step(
 			$id,
 			1,
+			'forms',
 			array(
 				'label'       => 'Updated',
 				'form_ids'    => array(),
@@ -913,6 +912,19 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	 */
 	private function clear_response_cache() {
 		delete_transient( 'ran_emailoctopus_jetpack_forms_emailoctopus_' . md5( RAN_EmailOctopus_Jetpack_Forms_Api_Double::API_KEY . EmailOctopusApi::API_BASE . '/lists/list-one' ) );
+	}
+
+	/**
+	 * Save steps 2 and 3 of a profile that has only been created.
+	 *
+	 * @param string              $profile_id Profile UUID.
+	 * @param array<string,mixed> $input Values for both steps.
+	 * @return int Revision after the second save.
+	 */
+	private function save_later_steps( $profile_id, $input ) {
+		$this->assertSame( 2, Settings::update_profile_step( $profile_id, 1, 'fields', $input ) );
+		$this->assertSame( 3, Settings::update_profile_step( $profile_id, 2, 'outcome', $input ) );
+		return 3;
 	}
 
 	/**

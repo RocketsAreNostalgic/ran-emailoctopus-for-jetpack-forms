@@ -36,10 +36,10 @@ final class EmailOctopusFieldMapper {
 	 */
 	public static function get_transform_options(): array {
 		return array(
-			'as_is'           => __( 'No transform', 'ran-emailoctopus-jetpack-forms' ),
-			'first_word'      => __( 'Use first word only', 'ran-emailoctopus-jetpack-forms' ),
-			'remaining_words' => __( 'Use everything after first word', 'ran-emailoctopus-jetpack-forms' ),
-			'lowercase'       => __( 'Send lowercase', 'ran-emailoctopus-jetpack-forms' ),
+			'as_is'           => __( 'The whole answer', 'ran-emailoctopus-jetpack-forms' ),
+			'first_word'      => __( 'First word only', 'ran-emailoctopus-jetpack-forms' ),
+			'remaining_words' => __( 'Everything after the first word', 'ran-emailoctopus-jetpack-forms' ),
+			'lowercase'       => __( 'The whole answer, in lowercase', 'ran-emailoctopus-jetpack-forms' ),
 		);
 	}
 
@@ -256,6 +256,64 @@ final class EmailOctopusFieldMapper {
 	}
 
 	/**
+	 * Get the label of a form field, for showing a saved choice.
+	 *
+	 * @param array<int,int> $form_ids Saved form IDs.
+	 * @param string         $source Key of the field.
+	 * @return string Label on the first form that has the field. If none does, the key in words.
+	 */
+	public static function get_source_label( $form_ids, string $source ): string {
+		foreach ( self::get_source_field_matrix( $form_ids ) as $fields ) {
+			foreach ( $fields as $field ) {
+				if ( $source === $field['key'] ) {
+					return $field['label'];
+				}
+			}
+		}
+
+		return str_replace( '_', ' ', $source );
+	}
+
+	/**
+	 * Find the fields a profile uses that each form can't supply.
+	 *
+	 * This looks only at the fields, so it also works before the profile has a success page.
+	 *
+	 * @param array<int,int>      $form_ids Saved form IDs.
+	 * @param array<string,mixed> $configuration Effective profile settings.
+	 * @return array<int,list<array{kind:string,tag:string,source:string,label:string,reason:string,expected_type:string,actual_type:string}>> Failures keyed by form ID.
+	 */
+	public static function get_source_failures( $form_ids, $configuration ): array {
+		$form_ids      = Settings::normalize_form_ids( $form_ids );
+		$configuration = is_array( $configuration ) ? $configuration : array();
+		$matrix        = self::get_source_field_matrix( $form_ids );
+		$email_source  = self::normalize_source_key( (string) ( $configuration['emailoctopus_email_source'] ?? '' ) );
+		$newsletter    = self::normalize_source_key( (string) ( $configuration['newsletter_source'] ?? '' ) );
+		$field_map     = is_array( $configuration['emailoctopus_field_map'] ?? null ) ? $configuration['emailoctopus_field_map'] : array();
+		$custom_types  = self::get_expected_custom_source_types( $matrix, $field_map );
+		$results       = array();
+
+		foreach ( $form_ids as $form_id ) {
+			$failures = array(
+				self::get_source_failure( $matrix[ $form_id ], 'email', '', $email_source, self::EMAIL_SOURCE_FIELD_TYPES, '' ),
+				self::get_source_failure( $matrix[ $form_id ], 'newsletter', '', $newsletter, self::NEWSLETTER_SOURCE_FIELD_TYPES, '' ),
+			);
+
+			foreach ( $field_map as $tag => $mapping ) {
+				$source = is_array( $mapping ) ? self::normalize_source_key( (string) ( $mapping['source'] ?? '' ) ) : '';
+
+				if ( '' !== $source ) {
+					$failures[] = self::get_source_failure( $matrix[ $form_id ], 'custom', sanitize_text_field( (string) $tag ), $source, array(), $custom_types[ $source ] ?? '' );
+				}
+			}
+
+			$results[ $form_id ] = array_values( array_filter( $failures ) );
+		}
+
+		return $results;
+	}
+
+	/**
 	 * Check, form by form, that every field a profile uses is there and has the right type.
 	 *
 	 * One form that fails can't send signups, but the profile's other forms still can.
@@ -265,65 +323,33 @@ final class EmailOctopusFieldMapper {
 	 * @return array<int,array{eligible:bool,routing_reason:string,reasons:list<string>,source_failures:list<array{kind:string,tag:string,source:string,label:string,reason:string,expected_type:string,actual_type:string}>}> Results keyed by form ID.
 	 */
 	public static function get_subscription_compatibility( $form_ids, $configuration ): array {
-		$form_ids      = Settings::normalize_form_ids( $form_ids );
-		$configuration = is_array( $configuration ) ? $configuration : array();
-		$matrix        = self::get_source_field_matrix( $form_ids );
-		$email_source  = self::normalize_source_key( (string) ( $configuration['emailoctopus_email_source'] ?? '' ) );
-		$newsletter    = self::normalize_source_key( (string) ( $configuration['newsletter_source'] ?? '' ) );
-		$field_map     = is_array( $configuration['emailoctopus_field_map'] ?? null ) ? $configuration['emailoctopus_field_map'] : array();
-		$custom_types  = self::get_expected_custom_source_types( $form_ids, $matrix, $field_map );
-		$results       = array();
+		$routing  = array();
+		$results  = array();
+		$prefixes = array(
+			'email'      => 'email_source_',
+			'newsletter' => 'newsletter_source_',
+			'custom'     => 'custom_source_',
+		);
 
-		foreach ( $form_ids as $form_id ) {
-			$routing_reason = IntegrationResolver::get_target_form_reason( $form_id );
-			$failures       = array();
-			$reasons        = array();
+		foreach ( Settings::normalize_form_ids( $form_ids ) as $form_id ) {
+			$routing[ $form_id ] = IntegrationResolver::get_target_form_reason( $form_id );
+		}
 
-			if ( '' !== $routing_reason ) {
-				$reasons[] = 'routing_ineligible';
-			} else {
-				$email_failure = self::get_source_failure( $matrix[ $form_id ], 'email', '', $email_source, self::EMAIL_SOURCE_FIELD_TYPES, '' );
+		$failures = self::get_source_failures( array_keys( $routing, '', true ), $configuration );
 
-				if ( null !== $email_failure ) {
-					$failures[] = $email_failure;
-					$reasons[]  = 'missing' === $email_failure['reason'] ? 'email_source_missing' : 'email_source_invalid';
-				}
+		foreach ( $routing as $form_id => $routing_reason ) {
+			$source_failures = $failures[ $form_id ] ?? array();
+			$reasons         = '' !== $routing_reason ? array( 'routing_ineligible' ) : array();
 
-				$newsletter_failure = self::get_source_failure( $matrix[ $form_id ], 'newsletter', '', $newsletter, self::NEWSLETTER_SOURCE_FIELD_TYPES, '' );
-
-				if ( null !== $newsletter_failure ) {
-					$failures[] = $newsletter_failure;
-					$reasons[]  = 'missing' === $newsletter_failure['reason'] ? 'newsletter_source_missing' : 'newsletter_source_invalid';
-				}
-
-				foreach ( $field_map as $tag => $mapping ) {
-					if ( ! is_array( $mapping ) ) {
-						continue;
-					}
-
-					$source = self::normalize_source_key( (string) ( $mapping['source'] ?? '' ) );
-
-					if ( '' === $source ) {
-						continue;
-					}
-
-					$expected_type = (string) ( $custom_types[ $source ] ?? '' );
-					$failure       = self::get_source_failure( $matrix[ $form_id ], 'custom', sanitize_text_field( (string) $tag ), $source, array(), $expected_type );
-
-					if ( null === $failure ) {
-						continue;
-					}
-
-					$failures[] = $failure;
-					$reasons[]  = 'missing' === $failure['reason'] ? 'custom_source_missing' : ( 'type_mismatch' === $failure['reason'] ? 'custom_source_type_mismatch' : 'custom_source_invalid' );
-				}
+			foreach ( $source_failures as $failure ) {
+				$reasons[] = $prefixes[ $failure['kind'] ] . ( in_array( $failure['reason'], array( 'missing', 'type_mismatch' ), true ) ? $failure['reason'] : 'invalid' );
 			}
 
 			$results[ $form_id ] = array(
-				'eligible'        => '' === $routing_reason && empty( $failures ),
+				'eligible'        => array() === $reasons,
 				'routing_reason'  => $routing_reason,
 				'reasons'         => array_values( array_unique( $reasons ) ),
-				'source_failures' => $failures,
+				'source_failures' => $source_failures,
 			);
 		}
 
@@ -636,15 +662,14 @@ final class EmailOctopusFieldMapper {
 	/**
 	 * Decide which type each mapped field should have on all of a profile's forms.
 	 *
-	 * The first form that is ready and has the field sets its type. A later form that uses the
+	 * The first form that has the field sets its type. A later form that uses the
 	 * same key for another type of field is then the one reported.
 	 *
-	 * @param array<int,int>                        $form_ids Saved form IDs in ascending order.
-	 * @param array<int,list<array<string,string>>> $matrix Fields keyed by form ID.
+	 * @param array<int,list<array<string,string>>> $matrix Fields keyed by form ID, in ascending order.
 	 * @param array<int|string,mixed>               $field_map Profile's field mapping.
 	 * @return array<int|string,string> Field types by key.
 	 */
-	private static function get_expected_custom_source_types( array $form_ids, array $matrix, array $field_map ): array {
+	private static function get_expected_custom_source_types( array $matrix, array $field_map ): array {
 		$expected = array();
 
 		foreach ( $field_map as $mapping ) {
@@ -658,12 +683,8 @@ final class EmailOctopusFieldMapper {
 				continue;
 			}
 
-			foreach ( $form_ids as $form_id ) {
-				if ( '' !== IntegrationResolver::get_target_form_reason( $form_id ) ) {
-					continue;
-				}
-
-				$fields = self::index_unambiguous_fields( $matrix[ $form_id ] ?? array() );
+			foreach ( $matrix as $form_fields ) {
+				$fields = self::index_unambiguous_fields( $form_fields );
 
 				if ( isset( $fields[ $source ] ) ) {
 					$expected[ $source ] = (string) ( $fields[ $source ]['type'] ?? '' );
@@ -722,7 +743,7 @@ final class EmailOctopusFieldMapper {
 			'kind'          => $kind,
 			'tag'           => $tag,
 			'source'        => $source,
-			'label'         => $indexed[ $source ]['label'] ?? $source,
+			'label'         => $indexed[ $source ]['label'] ?? str_replace( '_', ' ', $source ),
 			'reason'        => $reason,
 			'expected_type' => $expected_label,
 			'actual_type'   => $actual_type,

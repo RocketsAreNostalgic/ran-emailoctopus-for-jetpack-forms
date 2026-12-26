@@ -7,6 +7,7 @@
 
 use RAN\EmailOctopusJetpackForms\OptionMutex;
 use RAN\EmailOctopusJetpackForms\Settings;
+use RAN\EmailOctopusJetpackForms\SetupSteps;
 
 require_once __DIR__ . '/class-options-table-double.php';
 
@@ -323,49 +324,58 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Write_Lock_Test extends WP_UnitTest
 
 		$this->assertIsString( $profile_a );
 		$this->assertIsString( $profile_b );
-		$this->assertSame( 2, Settings::update_profile_stage_one( $profile_a, 1, $this->stage_one( 'Profile A revised', array( 303 ) ) ) );
+		$this->assertSame( 2, Settings::update_profile_step( $profile_a, 1, 'forms', $this->stage_one( 'Profile A revised', array( 303 ) ) ) );
 		$this->assertSame( $before_b, Settings::get_profile( $profile_b ) );
 	}
 
 	/**
-	 * A stale submission for the same profile is rejected without mutation.
+	 * A stale submission of any step is rejected without mutation.
 	 *
 	 * @return void
 	 */
 	public function test_stale_same_profile_revision_is_rejected_without_overwrite() {
 		$profile_id = Settings::create_profile( $this->stage_one( 'Profile A', array( 101 ) ) );
 
-		$this->assertSame( 2, Settings::update_profile_stage_one( $profile_id, 1, $this->stage_one( 'Current edit', array( 101 ) ) ) );
+		$this->assertSame( 2, Settings::update_profile_step( $profile_id, 1, 'forms', $this->stage_one( 'Current edit', array( 101 ) ) ) );
 		$before = Settings::get_profile( $profile_id );
-		$result = Settings::update_profile_stage_two( $profile_id, 1, $this->stage_two( 'stale' ) );
 
-		$this->assertWPError( $result );
-		$this->assertSame( 'ran_emailoctopus_jetpack_forms_profile_conflict', $result->get_error_code() );
-		$this->assertSame( $before, Settings::get_profile( $profile_id ) );
+		foreach ( SetupSteps::STEPS as $step ) {
+			$result = Settings::update_profile_step( $profile_id, 1, $step, array_merge( $this->stage_one( 'Stale', array( 202 ) ), $this->stage_two( 'stale' ) ) );
+
+			$this->assertWPError( $result );
+			$this->assertSame( 'ran_emailoctopus_jetpack_forms_profile_conflict', $result->get_error_code() );
+			$this->assertSame( $before, Settings::get_profile( $profile_id ) );
+		}
 	}
 
 	/**
-	 * Both section-specific saves leave the opposite section untouched.
+	 * Every step changes its own values only, even if a request sends the others too.
 	 *
 	 * @return void
 	 */
-	public function test_stage_specific_saves_preserve_the_other_profile_section() {
+	public function test_each_step_saves_only_its_own_values() {
+		$own        = array(
+			'forms'   => array( 'label', 'form_ids', 'destination' ),
+			'fields'  => array( 'email_source', 'consent_source', 'field_map' ),
+			'outcome' => array( 'success_page_id', 'messages' ),
+		);
 		$profile_id = Settings::create_profile( $this->stage_one( 'Profile A', array( 101 ) ) );
-		$this->assertSame( 2, Settings::update_profile_stage_two( $profile_id, 1, $this->stage_two( 'first' ) ) );
-		$after_stage_two = Settings::get_profile( $profile_id );
 
-		$this->assertSame( 3, Settings::update_profile_stage_one( $profile_id, 2, $this->stage_one( 'Profile A revised', array( 303 ) ) ) );
-		$after_stage_one = Settings::get_profile( $profile_id );
-		$this->assertSame( $after_stage_two['email_source'], $after_stage_one['email_source'] );
-		$this->assertSame( $after_stage_two['consent_source'], $after_stage_one['consent_source'] );
-		$this->assertSame( $after_stage_two['field_map'], $after_stage_one['field_map'] );
-		$this->assertSame( $after_stage_two['messages'], $after_stage_one['messages'] );
+		foreach ( array( 'fields', 'outcome', 'forms', 'outcome', 'fields' ) as $index => $step ) {
+			$before = Settings::get_profile( $profile_id );
+			$input  = array_merge(
+				$this->stage_one( 'Name ' . $index, array( 200 + $index ) ),
+				$this->stage_two( (string) $index ),
+				array( 'success_page_id' => 300 + $index )
+			);
 
-		$this->assertSame( 4, Settings::update_profile_stage_two( $profile_id, 3, $this->stage_two( 'second' ) ) );
-		$after_second_stage_two = Settings::get_profile( $profile_id );
-		$this->assertSame( $after_stage_one['label'], $after_second_stage_two['label'] );
-		$this->assertSame( $after_stage_one['form_ids'], $after_second_stage_two['form_ids'] );
-		$this->assertSame( $after_stage_one['destination'], $after_second_stage_two['destination'] );
+			$this->assertSame( $index + 2, Settings::update_profile_step( $profile_id, $index + 1, $step, $input ) );
+			$after = Settings::get_profile( $profile_id );
+
+			foreach ( $input as $key => $value ) {
+				$this->assertSame( in_array( $key, $own[ $step ], true ) ? $value : $before[ $key ], $after[ $key ], "$step: $key" );
+			}
+		}
 	}
 
 	/**
@@ -420,7 +430,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Write_Lock_Test extends WP_UnitTest
 
 		$this->assertWPError( Settings::get_store() );
 		$this->assertSame( array(), Settings::get_profiles() );
-		$result = Settings::update_profile_stage_one( '51d63902-2a2e-4fd6-ab90-483cf505a730', 1, $this->stage_one( 'Profile A', array( 101 ) ) );
+		$result = Settings::update_profile_step( '51d63902-2a2e-4fd6-ab90-483cf505a730', 1, 'forms', $this->stage_one( 'Profile A', array( 101 ) ) );
 
 		$this->assertWPError( $result );
 		$this->assertSame( $malformed, get_option( Settings::OPTION_NAME ) );
@@ -449,7 +459,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Write_Lock_Test extends WP_UnitTest
 		};
 		add_filter( 'pre_update_option_' . Settings::OPTION_NAME, $filter, 10, 2 );
 
-		$result = Settings::update_profile_stage_one( $profile_id, 1, $this->stage_one( 'Profile A changed', array( 202 ) ) );
+		$result = Settings::update_profile_step( $profile_id, 1, 'forms', $this->stage_one( 'Profile A changed', array( 202 ) ) );
 
 		remove_filter( 'pre_update_option_' . Settings::OPTION_NAME, $filter, 10 );
 		$this->assertWPError( $result );

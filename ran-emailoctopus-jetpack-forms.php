@@ -41,6 +41,8 @@ require_once RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_DIR . 'includes/SubmissionMes
 require_once RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_DIR . 'includes/Patterns.php';
 require_once RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_DIR . 'includes/JetpackForms.php';
 require_once RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_DIR . 'includes/HealthCheck.php';
+require_once RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_DIR . 'includes/SetupSteps.php';
+require_once RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_DIR . 'includes/FieldSuggestions.php';
 require_once RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_DIR . 'includes/Admin.php';
 require_once RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_DIR . 'includes/Plugin.php';
 

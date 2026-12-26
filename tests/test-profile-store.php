@@ -188,18 +188,19 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Store_Test extends WP_UnitTestCase 
 		$first_id  = Settings::create_profile( $this->stage_one( 'First', array( 101 ), 'list', 'first-list' ) );
 		$second_id = Settings::create_profile( $this->stage_one( 'Second', array( 202 ), 'list', 'second-list' ) );
 
-		$this->assertSame( 2, Settings::update_profile_stage_two( $first_id, 1, $this->stage_two( 501, 'first_email' ) ) );
+		$this->assertSame( 2, Settings::update_profile_step( $first_id, 1, 'fields', $this->stage_two( 501, 'first_email' ) ) );
+		$this->assertSame( 3, Settings::update_profile_step( $first_id, 2, 'outcome', $this->stage_two( 501, 'first_email' ) ) );
 		$first_after_stage_two = Settings::get_profile( $first_id );
 		$second_before         = Settings::get_profile( $second_id );
 
-		$this->assertSame( 2, Settings::update_profile_stage_one( $second_id, 1, $this->stage_one( 'Second renamed', array( 202, 303 ), 'list', 'second-list-new' ) ) );
+		$this->assertSame( 2, Settings::update_profile_step( $second_id, 1, 'forms', $this->stage_one( 'Second renamed', array( 202, 303 ), 'list', 'second-list-new' ) ) );
 		$this->assertSame( $first_after_stage_two, Settings::get_profile( $first_id ) );
 
 		$second_after = Settings::get_profile( $second_id );
 		$this->assertSame( $second_before['email_source'], $second_after['email_source'] );
 		$this->assertSame( $second_before['messages'], $second_after['messages'] );
 		$this->assertSame( 'Second renamed', $second_after['label'] );
-		$this->assertSame( 4, Settings::get_store()['revision'] );
+		$this->assertSame( 5, Settings::get_store()['revision'] );
 	}
 
 	/**
@@ -210,10 +211,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Store_Test extends WP_UnitTestCase 
 	public function test_stale_or_malformed_revision_rejects_without_mutation() {
 		$this->use_uuid_sequence( array( '876d097b-1715-4d1e-a10b-326da26e57b8' ) );
 		$profile_id = Settings::create_profile( $this->stage_one( 'Original', array( 91 ), 'list', 'list-a' ) );
-		$this->assertSame( 2, Settings::update_profile_stage_one( $profile_id, 1, $this->stage_one( 'Newer', array( 91 ), 'list', 'list-a' ) ) );
+		$this->assertSame( 2, Settings::update_profile_step( $profile_id, 1, 'forms', $this->stage_one( 'Newer', array( 91 ), 'list', 'list-a' ) ) );
 		$before = Settings::get_store();
 
-		$stale = Settings::update_profile_stage_one( $profile_id, 1, $this->stage_one( 'Stale', array( 92 ), 'list', 'wrong' ) );
+		$stale = Settings::update_profile_step( $profile_id, 1, 'forms', $this->stage_one( 'Stale', array( 92 ), 'list', 'wrong' ) );
 		$this->assertWPError( $stale );
 		$this->assertSame( 'ran_emailoctopus_jetpack_forms_profile_conflict', $stale->get_error_code() );
 		$this->assertSame( $before, Settings::get_store() );

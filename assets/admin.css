@@ -108,25 +108,195 @@
 	padding: 0;
 }
 
-.ran-emailoctopus-jetpack-forms-admin .ran-form-choice {
+.ran-emailoctopus-jetpack-forms-admin .ran-tag {
+	border: 1px solid #8c8f94;
+	border-radius: 10px;
+	color: #50575e;
+	display: inline-block;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.5;
+	padding-inline: 8px;
+}
+
+/* One card for each setup step. Its head is the whole toggle, so nothing in it can be pressed by itself. */
+.ran-emailoctopus-jetpack-forms-admin .ran-step {
+	margin-block-end: 12px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-step__head {
+	align-items: center;
+	display: grid;
+	gap: 2px 12px;
+	grid-template-columns: 28px minmax(0, auto) minmax(0, 1fr) auto;
+	padding-block: 16px;
+}
+
+/* After a save the browser moves here, and this leaves room for the notice above it. */
+.ran-emailoctopus-jetpack-forms-admin #ran-next {
+	scroll-margin-block-start: 14rem;
+}
+
+.ran-emailoctopus-jetpack-forms-admin summary.ran-step__head {
+	cursor: pointer;
+	list-style: none;
+}
+
+.ran-emailoctopus-jetpack-forms-admin
+	summary.ran-step__head::-webkit-details-marker {
+	display: none;
+}
+
+/* Inside the edge, because the card cuts off anything outside it. */
+.ran-emailoctopus-jetpack-forms-admin summary.ran-step__head:focus-visible {
+	border-radius: 8px;
+	outline: 2px solid var(--wp-admin-theme-color, #2271b1);
+	outline-offset: -4px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-step__mark {
+	block-size: 26px;
+	border: 1px solid #8c8f94;
+	border-radius: 50%;
+	font-weight: 600;
+	grid-row: 1 / span 2;
+	inline-size: 26px;
+	line-height: 26px;
+	text-align: center;
+}
+
+.ran-emailoctopus-jetpack-forms-admin [data-state="finished"] .ran-step__mark {
+	background: #008a20;
+	border-color: #008a20;
+	color: #fff;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-step h3 {
+	font-size: 14px;
+	grid-column: 2;
+	margin: 0;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-step__head .ran-tag {
+	justify-self: start;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-step__line {
+	color: #50575e;
+	grid-column: 2 / span 2;
+	grid-row: 2;
+	overflow-wrap: anywhere;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-step__change {
+	color: var(--wp-admin-theme-color, #2271b1);
+	grid-column: 4;
+	grid-row: 1 / span 2;
+	text-decoration: underline;
+}
+
+.ran-emailoctopus-jetpack-forms-admin
+	[open]
+	> .ran-step__head
+	:is(.ran-step__change, .ran-step__line) {
+	display: none;
+}
+
+.ran-emailoctopus-jetpack-forms-admin [open] > .ran-step__head .ran-step__mark {
+	grid-row: 1;
+}
+
+.ran-emailoctopus-jetpack-forms-admin [data-state="later"] {
+	background: transparent;
+}
+
+.ran-emailoctopus-jetpack-forms-admin
+	[data-state="later"]
+	:is(h3, .ran-step__mark) {
+	color: #50575e;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-step .notice {
+	margin: 0 0 16px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-step .submit {
+	margin: 0;
+	padding-block-end: 0;
+}
+
+/* What's on the form is on the left, and the EmailOctopus field it goes to on the right. */
+.ran-emailoctopus-jetpack-forms-admin .ran-map__row {
+	align-items: center;
+	border-block-end: 1px solid #dcdcde;
+	display: grid;
+	gap: 4px 36px;
+	grid-template-columns: 2fr 1fr;
+	padding-block: 10px 6px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-map__head {
+	font-weight: 600;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-map__row > span {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 8px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-map__row label {
+	overflow-wrap: anywhere;
+	position: relative;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-map__row label::before {
+	content: "→" / "";
+	inset-inline-start: -26px;
+	position: absolute;
+}
+
+.rtl .ran-emailoctopus-jetpack-forms-admin .ran-map__row label::before {
+	content: "←" / "";
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-form-rows li {
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	margin-block-end: 8px;
+	overflow-wrap: anywhere;
+	padding: 10px 12px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-form-rows label {
+	display: flex;
+	gap: 8px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-form-rows input {
+	flex: none;
+	margin: 1px 0 0;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-form-rows label:has(:disabled) {
+	color: #50575e;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-form-rows li > .description {
+	color: #50575e;
 	display: block;
-	margin: 8px 0;
+	font-size: 13px;
+	margin-inline-start: 24px;
 }
 
-/* Lines the name up with "Used on:" beside it. */
-.ran-emailoctopus-jetpack-forms-admin .ran-form-choice label {
-	vertical-align: baseline;
+.ran-emailoctopus-jetpack-forms-admin .ran-more {
+	margin-block: 1em;
 }
 
-.ran-emailoctopus-jetpack-forms-admin .ran-form-choice > .description {
-	color: #646970;
-	margin-inline-start: 4px;
-}
-
-.ran-emailoctopus-jetpack-forms-admin .ran-form-locations {
-	list-style: disc;
-	margin-block: 4px 8px;
-	margin-inline: 28px 0;
+.ran-emailoctopus-jetpack-forms-admin .ran-more summary {
+	color: var(--wp-admin-theme-color, #2271b1);
+	cursor: pointer;
+	inline-size: fit-content;
 }
 
 .ran-emailoctopus-jetpack-forms-admin .ran-actions {
@@ -182,6 +352,28 @@
 		content: attr(data-colname);
 		display: block;
 		font-weight: 600;
+	}
+
+	/* WordPress makes checkboxes larger here, so the line below the name moves with it. */
+	.ran-emailoctopus-jetpack-forms-admin .ran-form-rows li > .description {
+		margin-inline-start: 33px;
+	}
+
+	.ran-emailoctopus-jetpack-forms-admin .ran-map__head {
+		display: none;
+	}
+
+	/* Each pair is a box, with the arrow in front of the EmailOctopus field below the menus. */
+	.ran-emailoctopus-jetpack-forms-admin .ran-map__row {
+		border: 1px solid #dcdcde;
+		border-radius: 4px;
+		grid-template-columns: minmax(0, 1fr);
+		margin-block-end: 8px;
+		padding: 10px 12px;
+	}
+
+	.ran-emailoctopus-jetpack-forms-admin .ran-map__row label {
+		margin-inline-start: 26px;
 	}
 }
 

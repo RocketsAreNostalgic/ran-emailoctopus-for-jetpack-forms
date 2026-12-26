@@ -64,9 +64,10 @@ Your form also has to be listed in **Jetpack → Forms**. Jetpack now puts new f
 3. In **Plugins → Add Plugin**, search for "RAN EmailOctopus for Jetpack Forms", then install and activate it.
 4. In **Jetpack → Forms**, choose or make a form with an email field and a checkbox. Publish it, and add it to a page.
 5. Make a page to thank people after they send the form. Add a Shortcode block with `[ran_emailoctopus_jetpack_forms_subscription_message]` in it, so that they can see if they've joined.
-6. Open **Settings → RAN EmailOctopus for Jetpack Forms**, go to the plugin's own **Settings** tab and choose **Add integration profile**. Name it, tick your form, choose where signups should go, and save.
-7. Under **Step 2**, choose the email field, the checkbox and your thank-you page (called the success page there), then save again. Nobody is added to your list until all three are set.
-8. Choose **Back to integrations** and press **Health** to check the settings, then fill in the form yourself with the box ticked.
+6. Open **Settings → RAN EmailOctopus for Jetpack Forms**, go to the plugin's own **Settings** tab and choose **Add a signup**. Tick your form, choose the list people join, and save.
+7. Check which fields go to EmailOctopus and which box people tick to join, then save. The plugin fills in the matches it's sure of, but doesn't use them until you save.
+8. Choose your thank-you page, then choose **Save and turn on**. Nobody is added to your list before this.
+9. Choose **Back to integrations** and press **Health** to check the settings, then fill in the form yourself with the box ticked.
 
 == Frequently Asked Questions ==
 
@@ -142,6 +143,8 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * A ticked signup box now works on sites that aren't in English. Before, people who ticked it there may not have been added.
 * Fields are no longer missed because their label has a comma or other punctuation in it.
 * If the label of a field you chose contains &, < or >, check that the field is still chosen in the settings after you update. If it isn't, that form won't add anyone to your list until you choose it again.
+* Setting up a signup is now three short steps on one page. The plugin matches the fields it's sure of for you to check, and nobody is added to your list until you save the last step.
+* If you change a form or list so that your choices no longer fit, the settings say what to fix. Your saved choices stay until you change them.
 * The list of profiles shows the names of your forms and lists, and an EmailOctopus list without a name appears as "Untitled".
 * Deleting the plugin now removes its settings, and its notes about who signed up, on every site if you use a network.
 * The plugin has a new logo, and its settings page has a new header and colors.

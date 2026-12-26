@@ -31,12 +31,16 @@ The plugin doesn't update itself. To update, upload the ZIP from a newer release
 
 1. In **Jetpack → Forms**, choose or make a form with an email field and a checkbox. Publish it, and add it to a page.
 2. Make a page to thank people after they send the form. Add a Shortcode block with `[ran_emailoctopus_jetpack_forms_subscription_message]` in it, so that they can see if they've joined.
-3. Open **Settings → RAN EmailOctopus for Jetpack Forms**, go to the **Settings** tab and choose **Add integration profile**. Name the profile, tick your form, choose where signups should go, and save.
-4. Under **Step 2**, choose the email field, the checkbox and your thank-you page, which is called the success page there. You can also match other fields to the ones in your list, and write your own messages. Save again.
-5. Choose **Back to integrations** and press **Health** to check the settings. This doesn't add anyone to your list.
-6. Fill in the form yourself, with the box ticked.
+3. Open **Settings → RAN EmailOctopus for Jetpack Forms**, go to the **Settings** tab and choose **Add a signup**. The three steps are on one page, and each has its own save button:
+    1. **Form and list:** tick your form, and choose the list people join. The profile gets the form's name unless you enter another.
+    2. **Match the fields:** check which fields go to EmailOctopus, and which box people tick to join. The plugin fills in the matches it's sure of, but doesn't use them until you save.
+    3. **After they sign up:** choose your thank-you page. The messages are already written, and you can change them. Then choose **Save and turn on**.
+4. Choose **Back to integrations** and press **Health** to check the settings. This doesn't add anyone to your list.
+5. Fill in the form yourself, with the box ticked.
 
-Nobody is added to your list until the email field, the checkbox and the success page are all set.
+Nobody is added to your list until the last step is saved. You can stop after any step and come back: the profile says **Setup not finished** in the list until then.
+
+If you later change the form or the list so that a match no longer works, that step says what to fix. Your saved choices stay until you change them.
 
 To start from a ready-made form, add the **Contact Newsletter Form** pattern to a page. It's in the **RAN EmailOctopus Forms** category. Jetpack saves it as a form for you.
 
@@ -44,7 +48,7 @@ To start from a ready-made form, add the **Contact Newsletter Form** pattern to 
 
 ### Profiles
 
-A profile holds the settings for one or more forms: where signups go, which fields are used, the success page and the messages. Forms that need different settings need separate profiles. A form you don't add to a profile works as it did before.
+A profile holds the settings for one or more forms: where signups go, which fields are used, the page people land on (its success page) and the messages. Forms that need different settings need separate profiles. A form you don't add to a profile works as it did before.
 
 ### The success page
 

@@ -42,8 +42,9 @@ final class Admin {
 		add_action( 'admin_menu', array( __CLASS__, 'add_page' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_create_profile', array( __CLASS__, 'create_profile' ) );
-		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_save_profile_identity', array( __CLASS__, 'save_profile_identity' ) );
-		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_save_profile_behaviour', array( __CLASS__, 'save_profile_behaviour' ) );
+		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_save_forms_step', array( __CLASS__, 'save_forms_step' ) );
+		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_save_fields_step', array( __CLASS__, 'save_fields_step' ) );
+		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_save_outcome_step', array( __CLASS__, 'save_outcome_step' ) );
 		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_delete_profile', array( __CLASS__, 'delete_profile' ) );
 		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_run_health_check', array( __CLASS__, 'run_health_check' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_FILE ), array( __CLASS__, 'plugin_action_links' ) );
@@ -177,11 +178,15 @@ final class Admin {
 			if ( 'overview' === $active_tab ) {
 				self::render_overview();
 			} else {
-				self::render_notice();
-				if ( 'create' === $view ) {
-					self::render_identity_editor();
+				$is_editor = 'create' === $view || ( 'edit' === $view && null !== Settings::get_profile( $profile_id ) );
+
+				if ( ! $is_editor ) {
+					self::render_notice();
+				}
+				if ( $is_editor ) {
+					self::render_editor( 'edit' === $view ? $profile_id : '' );
 				} elseif ( 'edit' === $view ) {
-					self::render_profile_editor( $profile_id );
+					self::render_error_box( __( 'That integration profile no longer exists.', 'ran-emailoctopus-jetpack-forms' ) );
 				} elseif ( 'delete' === $view ) {
 					self::render_delete_confirmation( $profile_id );
 				} elseif ( 'health' === $view ) {
@@ -258,18 +263,73 @@ final class Admin {
 	}
 
 	/**
-	 * Handle the form that creates a profile, then open the new profile.
+	 * Handle step 1 of a new profile, which creates it.
 	 *
 	 * @return void
 	 */
 	public static function create_profile(): void {
 		self::require_capability();
 		check_admin_referer( 'ran_emailoctopus_jetpack_forms_create_profile' );
-		$input  = self::posted_profile_input();
-		$result = Settings::create_profile( self::identity_input( $input ) );
+		$input = self::posted_profile_input();
+		self::finish_step( 'forms', '', $input, Settings::create_profile( self::forms_input( $input ) ) );
+	}
 
+	/**
+	 * Handle step 1 of a saved profile: its forms, list and name.
+	 *
+	 * @return void
+	 */
+	public static function save_forms_step(): void {
+		self::save_step( 'forms' );
+	}
+
+	/**
+	 * Handle step 2 of a saved profile: the fields to send and the box that means yes.
+	 *
+	 * @return void
+	 */
+	public static function save_fields_step(): void {
+		self::save_step( 'fields' );
+	}
+
+	/**
+	 * Handle step 3 of a saved profile: the success page and the messages.
+	 *
+	 * @return void
+	 */
+	public static function save_outcome_step(): void {
+		self::save_step( 'outcome' );
+	}
+
+	/**
+	 * Save one step of a profile after checking the request.
+	 *
+	 * @param 'forms'|'fields'|'outcome' $step Step from SetupSteps::STEPS.
+	 * @return void
+	 */
+	private static function save_step( string $step ): void {
+		self::require_capability();
+		$profile_id = self::request_profile_id( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Profile ID selects the nonce action verified immediately below.
+		check_admin_referer( 'ran_emailoctopus_jetpack_forms_save_' . $step . '_' . $profile_id );
+		$input  = self::posted_profile_input();
+		$result = Settings::update_profile_step( $profile_id, self::posted_revision(), $step, 'forms' === $step ? self::forms_input( $input ) : $input );
+		self::finish_step( $step, $profile_id, $input, is_wp_error( $result ) ? $result : $profile_id );
+	}
+
+	/**
+	 * Go back to the editor after a save, or after a refused one.
+	 *
+	 * The address ends with the step to work on next, so the browser moves there by itself.
+	 *
+	 * @param 'forms'|'fields'|'outcome' $step Step that was saved.
+	 * @param string                     $profile_id Profile UUID, or an empty string for a new profile.
+	 * @param array<int|string,mixed>    $input Submitted values, not yet sanitized.
+	 * @param string|\WP_Error           $result UUID of the saved profile, or why it wasn't saved.
+	 * @return void
+	 */
+	private static function finish_step( string $step, string $profile_id, array $input, string|\WP_Error $result ): void {
 		if ( is_wp_error( $result ) ) {
-			self::redirect_with_error( $result, '', 'identity', $input, 'create' );
+			self::redirect_with_error( $result, $profile_id, $step, $input, '' === $profile_id ? 'create' : 'edit' );
 			return;
 		}
 
@@ -277,63 +337,8 @@ final class Admin {
 			array(
 				'view'       => 'edit',
 				'profile_id' => $result,
-				'notice'     => 'created',
-			)
-		);
-	}
-
-	/**
-	 * Handle step 1 of the editor, which saves the name, forms and destination.
-	 *
-	 * @return void
-	 */
-	public static function save_profile_identity(): void {
-		self::require_capability();
-		$profile_id = self::request_profile_id( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Profile ID selects the nonce action verified immediately below.
-		check_admin_referer( 'ran_emailoctopus_jetpack_forms_save_identity_' . $profile_id );
-		$input  = self::posted_profile_input();
-		$result = Settings::update_profile_stage_one(
-			$profile_id,
-			self::posted_revision(),
-			self::identity_input( $input )
-		);
-
-		if ( is_wp_error( $result ) ) {
-			self::redirect_with_error( $result, $profile_id, 'identity', $input, 'edit' );
-			return;
-		}
-
-		self::redirect(
-			array(
-				'view'       => 'edit',
-				'profile_id' => $profile_id,
-				'notice'     => 'identity_saved',
-			)
-		);
-	}
-
-	/**
-	 * Handle step 2 of the editor, which saves the fields, success page and messages.
-	 *
-	 * @return void
-	 */
-	public static function save_profile_behaviour(): void {
-		self::require_capability();
-		$profile_id = self::request_profile_id( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Profile ID selects the nonce action verified immediately below.
-		check_admin_referer( 'ran_emailoctopus_jetpack_forms_save_behaviour_' . $profile_id );
-		$input  = self::posted_profile_input();
-		$result = Settings::update_profile_stage_two( $profile_id, self::posted_revision(), $input );
-
-		if ( is_wp_error( $result ) ) {
-			self::redirect_with_error( $result, $profile_id, 'behaviour', $input, 'edit' );
-			return;
-		}
-
-		self::redirect(
-			array(
-				'view'       => 'edit',
-				'profile_id' => $profile_id,
-				'notice'     => 'behaviour_saved',
+				'notice'     => 'step_saved',
+				'step'       => $step,
 			)
 		);
 	}
@@ -414,7 +419,7 @@ final class Admin {
 				<?php if ( $is_empty ) : ?>
 					<p><?php esc_html_e( 'Create a profile to assign saved Jetpack forms and configure their EmailOctopus behavior.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
 				<?php endif; ?>
-				<p><a class="button button-primary" href="<?php echo esc_url( self::page_url( array( 'view' => 'create' ) ) ); ?>"><?php esc_html_e( 'Add integration profile', 'ran-emailoctopus-jetpack-forms' ); ?></a></p>
+				<p><a class="button button-primary" href="<?php echo esc_url( self::page_url( array( 'view' => 'create' ) ) ); ?>"><?php esc_html_e( 'Add a signup', 'ran-emailoctopus-jetpack-forms' ); ?></a></p>
 				<?php
 				if ( is_wp_error( $store ) ) {
 					self::render_error_box( $store->get_error_message() );
@@ -456,9 +461,16 @@ final class Admin {
 				$summary    = HealthCheck::get_profile_summary( $profile_id );
 				$health     = get_transient( self::health_transient_key( $profile_id ) );
 				$current    = HealthCheck::is_current_result( $health, $profile_id );
+				$name       = $profile->get_label();
+				$unfinished = ! is_wp_error( $summary ) && 'incomplete' === $summary['overall'];
 				?>
 				<tr>
-					<th scope="row"><?php echo esc_html( $profile->get_label() ); ?></th>
+					<th scope="row">
+						<?php echo esc_html( $name ); ?>
+						<?php if ( $unfinished ) : ?>
+							<span class="ran-tag"><?php esc_html_e( 'Setup not finished', 'ran-emailoctopus-jetpack-forms' ); ?></span>
+						<?php endif; ?>
+					</th>
 					<td data-colname="<?php echo esc_attr( $columns['forms'] ); ?>"><?php echo esc_html( self::saved_forms_label( $profile->get_form_ids() ) ); ?></td>
 					<td data-colname="<?php echo esc_attr( $columns['destination'] ); ?>"><?php echo esc_html( self::destination_label( $profile->get_configuration() ) ); ?></td>
 					<td data-colname="<?php echo esc_attr( $columns['coverage'] ); ?>">
@@ -472,31 +484,18 @@ final class Admin {
 					</td>
 					<td data-colname="<?php echo esc_attr( $columns['health'] ); ?>"><?php echo esc_html( $current ? ucfirst( (string) $health['overall'] ) : ( false === $health ? __( 'Not checked', 'ran-emailoctopus-jetpack-forms' ) : __( 'Stale', 'ran-emailoctopus-jetpack-forms' ) ) ); ?></td>
 					<td data-colname="<?php echo esc_attr( $columns['actions'] ); ?>"><div class="ran-actions">
-						<a class="button button-small" href="
 						<?php
-						echo esc_url(
-							self::page_url(
-								array(
-									'view'       => 'edit',
-									'profile_id' => $profile_id,
-								)
-							)
+						self::render_row_link(
+							'edit',
+							$profile_id,
+							$unfinished ? __( 'Finish setup', 'ran-emailoctopus-jetpack-forms' ) : __( 'Edit', 'ran-emailoctopus-jetpack-forms' ),
+							/* translators: %s: profile name. */
+							sprintf( $unfinished ? __( 'Finish setup of %s', 'ran-emailoctopus-jetpack-forms' ) : __( 'Edit %s', 'ran-emailoctopus-jetpack-forms' ), $name )
 						);
+						self::render_health_form( $profile );
+						/* translators: %s: profile name. */
+						self::render_row_link( 'delete', $profile_id, __( 'Delete', 'ran-emailoctopus-jetpack-forms' ), sprintf( __( 'Delete %s', 'ran-emailoctopus-jetpack-forms' ), $name ) );
 						?>
-																"><?php esc_html_e( 'Edit', 'ran-emailoctopus-jetpack-forms' ); ?></a>
-						<?php self::render_health_form( $profile ); ?>
-						<a class="button button-small" href="
-						<?php
-						echo esc_url(
-							self::page_url(
-								array(
-									'view'       => 'delete',
-									'profile_id' => $profile_id,
-								)
-							)
-						);
-						?>
-																"><?php esc_html_e( 'Delete', 'ran-emailoctopus-jetpack-forms' ); ?></a>
 					</div></td>
 				</tr>
 			<?php endforeach; ?>
@@ -506,115 +505,408 @@ final class Admin {
 	}
 
 	/**
-	 * Show both steps of the editor for a saved profile.
+	 * Show one link in a profile's row, named after the profile for screen readers.
 	 *
-	 * @param string $profile_id Profile UUID, or an empty string.
+	 * @param string $view View to open.
+	 * @param string $profile_id Profile UUID.
+	 * @param string $text Text to show.
+	 * @param string $name Name for screen readers, which includes the text.
 	 * @return void
 	 */
-	private static function render_profile_editor( string $profile_id ): void {
-		$profile = Settings::get_profile( $profile_id );
+	private static function render_row_link( string $view, string $profile_id, string $text, string $name ): void {
+		$url = self::page_url(
+			array(
+				'view'       => $view,
+				'profile_id' => $profile_id,
+			)
+		);
+		?>
+		<a class="button button-small" href="<?php echo esc_url( $url ); ?>" aria-label="<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $text ); ?></a>
+		<?php
+	}
 
-		if ( null === $profile ) {
-			self::render_error_box( __( 'That integration profile no longer exists.', 'ran-emailoctopus-jetpack-forms' ) );
-			return;
+	/**
+	 * Show the three steps of a new or saved profile, with the one to work on open.
+	 *
+	 * @param string $profile_id UUID of a saved profile, or an empty string for a new one.
+	 * @return void
+	 */
+	private static function render_editor( string $profile_id ): void {
+		$profile  = IntegrationResolver::get_profile( $profile_id );
+		$lists    = EmailOctopusApi::get_lists();
+		$fields   = is_wp_error( $lists ) ? $lists : self::get_remote_custom_fields( $profile );
+		$steps    = SetupSteps::get( $profile, $fields );
+		$rejected = self::take_rejected_step( $profile_id );
+		$open     = null !== $rejected && 'later' !== $steps[ $rejected['section'] ]['state'] ? $rejected['section'] : '';
+		$notice   = null !== $rejected || in_array( self::requested_notice(), array( 'error', 'step_saved' ), true );
+		$started  = null !== $profile && array() === $steps['outcome']['missing'];
+
+		foreach ( $steps as $step => $check ) {
+			if ( '' === $open && 'finished' !== $check['state'] ) {
+				$open = $step;
+			}
+		}
+		?>
+		<h2><?php echo esc_html( null === $profile ? __( 'Add a signup', 'ran-emailoctopus-jetpack-forms' ) : $profile->get_label() ); ?></h2>
+		<?php if ( ! $started ) : ?>
+			<p><?php esc_html_e( 'Three short steps. Nobody is added to your list until the last one is saved.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
+		<?php endif; ?>
+		<p><a href="<?php echo esc_url( self::page_url() ); ?>"><?php esc_html_e( 'Back to integrations', 'ran-emailoctopus-jetpack-forms' ); ?></a></p>
+		<?php
+		if ( $notice && '' === $open ) {
+			self::render_editor_notice( $rejected, $profile, $steps, $fields );
 		}
 
-		self::render_identity_editor( $profile_id, $profile );
-		self::render_behaviour_editor( $profile_id, $profile );
+		foreach ( $steps as $step => $check ) {
+			$is_open = $open === $step;
+			$input   = $is_open && null !== $rejected && $rejected['section'] === $step ? $rejected['input'] : null;
+
+			if ( $is_open && $notice ) {
+				self::render_editor_notice( $rejected, $profile, $steps, $fields );
+			}
+			?>
+			<section class="ran-emailoctopus-ui-card ran-emailoctopus-ui-box-sizing ran-step" data-state="<?php echo esc_attr( $check['state'] ); ?>">
+				<?php if ( 'later' === $check['state'] ) : ?>
+					<div class="ran-emailoctopus-ui-card__header ran-step__head"><?php self::render_step_head( $step, $check, $profile, $fields ); ?></div>
+				<?php else : ?>
+					<details <?php echo $is_open ? 'open' : ''; ?>>
+						<summary class="ran-emailoctopus-ui-card__header ran-step__head" <?php echo $is_open ? 'id="ran-next"' : ''; ?> <?php echo $is_open && $notice ? 'aria-describedby="ran-step-notice"' : ''; ?>><?php self::render_step_head( $step, $check, $profile, $fields ); ?></summary>
+						<div class="ran-emailoctopus-ui-card__content"><?php self::render_step_form( $step, $check, $profile, $lists, $fields, $input ); ?></div>
+					</details>
+				<?php endif; ?>
+			</section>
+			<?php
+		}
 	}
 
 	/**
-	 * Show step 1 of the editor, with any values that were just refused.
+	 * Get the name of a step.
 	 *
-	 * @param string                   $profile_id Profile UUID, or an empty string for a new profile.
-	 * @param array<string,mixed>|null $profile Saved profile, or null for a new one.
+	 * @param 'forms'|'fields'|'outcome' $step Step from SetupSteps::STEPS.
+	 * @return string Translated name.
+	 */
+	private static function step_title( string $step ): string {
+		return match ( $step ) {
+			'forms'   => __( 'Form and list', 'ran-emailoctopus-jetpack-forms' ),
+			'fields'  => __( 'Match the fields', 'ran-emailoctopus-jetpack-forms' ),
+			'outcome' => __( 'After they sign up', 'ran-emailoctopus-jetpack-forms' ),
+		};
+	}
+
+	/**
+	 * Show a step's number or mark, name, state and summary. This is all that shows when it's folded.
+	 *
+	 * @param 'forms'|'fields'|'outcome'                                                                $step Step from SetupSteps::STEPS.
+	 * @param array{state:string,missing:list<string>,problems:list<array{message:string,form_id:int}>} $check State of the step.
+	 * @param IntegrationProfile|null                                                                   $profile Profile, or null for a new one.
+	 * @param list<array{tag:string,type:string,label:string}>|\WP_Error                                $custom_fields Fields in the list, or why they couldn't be read.
 	 * @return void
 	 */
-	private static function render_identity_editor( string $profile_id = '', ?array $profile = null ): void {
-		$is_new   = '' === $profile_id;
-		$defaults = null === $profile ? Settings::get_profile_defaults() : $profile;
-		$input    = self::rejected_input( $profile_id, 'identity' );
-		$values   = is_array( $input ) ? array_replace( $defaults, self::identity_input( $input ) ) : $defaults;
-		$revision = (int) ( $defaults['revision'] ?? 0 );
-		$selected = Settings::normalize_form_ids( $values['form_ids'] ?? array() );
+	private static function render_step_head( string $step, array $check, ?IntegrationProfile $profile, array|\WP_Error $custom_fields ): void {
+		$state  = $check['state'];
+		$number = 1 + (int) array_search( $step, SetupSteps::STEPS, true );
+		$marks  = array(
+			'finished'  => '✓',
+			'attention' => '!',
+		);
+		$states = array(
+			'finished'  => __( 'Finished', 'ran-emailoctopus-jetpack-forms' ),
+			'attention' => __( 'Needs attention', 'ran-emailoctopus-jetpack-forms' ),
+			'next'      => __( 'Next', 'ran-emailoctopus-jetpack-forms' ),
+			'later'     => __( 'Later', 'ran-emailoctopus-jetpack-forms' ),
+		);
 		?>
-		<section class="ran-emailoctopus-ui-card ran-emailoctopus-ui-box-sizing" aria-labelledby="ran-identity-title">
-			<div class="ran-emailoctopus-ui-card__content">
-				<h2 id="ran-identity-title"><?php echo esc_html( $is_new ? __( 'Create integration profile', 'ran-emailoctopus-jetpack-forms' ) : __( 'Step 1 — Identity and assignment', 'ran-emailoctopus-jetpack-forms' ) ); ?></h2>
-				<p><a href="<?php echo esc_url( self::page_url() ); ?>"><?php esc_html_e( 'Back to integrations', 'ran-emailoctopus-jetpack-forms' ); ?></a></p>
-				<p><?php esc_html_e( 'Save this stage to refresh the field choices in Step 2. It never clears behavior saved below.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<input type="hidden" name="action" value="<?php echo esc_attr( $is_new ? 'ran_emailoctopus_jetpack_forms_create_profile' : 'ran_emailoctopus_jetpack_forms_save_profile_identity' ); ?>" />
-					<?php if ( $is_new ) : ?>
-						<?php wp_nonce_field( 'ran_emailoctopus_jetpack_forms_create_profile' ); ?>
-					<?php else : ?>
-						<input type="hidden" name="profile_id" value="<?php echo esc_attr( $profile_id ); ?>" />
-						<input type="hidden" name="profile_revision" value="<?php echo esc_attr( (string) $revision ); ?>" />
-						<?php wp_nonce_field( 'ran_emailoctopus_jetpack_forms_save_identity_' . $profile_id ); ?>
+		<span class="ran-step__mark" aria-hidden="true"><?php echo esc_html( $marks[ $state ] ?? (string) $number ); ?></span>
+		<h3><span class="screen-reader-text"><?php echo esc_html( sprintf( /* translators: %d: step number. */ __( 'Step %d:', 'ran-emailoctopus-jetpack-forms' ), $number ) ); ?></span> <?php echo esc_html( self::step_title( $step ) ); ?></h3>
+		<span class="<?php echo 'attention' === $state ? 'ran-tag' : 'screen-reader-text'; ?>"><?php echo esc_html( $states[ $state ] ); ?></span>
+		<span class="ran-step__line"><?php echo esc_html( null === $profile || array() !== $check['missing'] || 'later' === $state ? self::waiting_line( $step ) : self::finished_line( $step, $profile, $custom_fields ) ); ?></span>
+		<?php if ( 'finished' === $state ) : ?>
+			<span class="ran-step__change"><?php esc_html_e( 'Change', 'ran-emailoctopus-jetpack-forms' ); ?></span>
+			<?php
+		endif;
+	}
+
+	/**
+	 * Say what a step that isn't filled in is for.
+	 *
+	 * @param 'forms'|'fields'|'outcome' $step Step from SetupSteps::STEPS.
+	 * @return string Translated sentence.
+	 */
+	private static function waiting_line( string $step ): string {
+		return match ( $step ) {
+			'forms'   => __( 'Choose the form, and the list people join.', 'ran-emailoctopus-jetpack-forms' ),
+			'fields'  => __( 'Say which answers go to EmailOctopus, and which box means yes.', 'ran-emailoctopus-jetpack-forms' ),
+			'outcome' => __( 'Choose the page they land on and what it says.', 'ran-emailoctopus-jetpack-forms' ),
+		};
+	}
+
+	/**
+	 * Sum up what a step is set to, after the plugin's filters.
+	 *
+	 * @param 'forms'|'fields'|'outcome'                                 $step Step from SetupSteps::STEPS.
+	 * @param IntegrationProfile                                         $profile Profile to describe.
+	 * @param list<array{tag:string,type:string,label:string}>|\WP_Error $custom_fields Fields in the list, or why they couldn't be read.
+	 * @return string Translated summary.
+	 */
+	private static function finished_line( string $step, IntegrationProfile $profile, array|\WP_Error $custom_fields ): string {
+		$form_ids      = $profile->get_form_ids();
+		$configuration = $profile->get_configuration();
+
+		if ( 'forms' === $step ) {
+			$list_id = trim( (string) $configuration['emailoctopus_list_id'] );
+			$forms   = 3 < count( $form_ids )
+				/* translators: %s: number of forms. */
+				? sprintf( _n( '%s form', '%s forms', count( $form_ids ), 'ran-emailoctopus-jetpack-forms' ), number_format_i18n( count( $form_ids ) ) )
+				: implode( wp_get_list_item_separator(), self::name_forms( $form_ids ) );
+			/* translators: 1: names of forms, 2: name of an EmailOctopus list. */
+			return sprintf( __( '%1$s → %2$s', 'ran-emailoctopus-jetpack-forms' ), $forms, EmailOctopusApi::get_known_names()[ $list_id ] ?? $list_id );
+		}
+
+		if ( 'fields' === $step ) {
+			$names = SetupSteps::get_list_field_names( $custom_fields );
+			$sent  = array( __( 'Email address', 'ran-emailoctopus-jetpack-forms' ) );
+
+			foreach ( array_keys( $configuration['emailoctopus_field_map'] ) as $tag ) {
+				$sent[] = $names[ $tag ] ?? (string) $tag;
+			}
+
+			/* translators: 1: list of EmailOctopus fields, 2: label of a checkbox. */
+			return sprintf( __( '%1$s. They tick “%2$s”.', 'ran-emailoctopus-jetpack-forms' ), wp_sprintf( '%l', $sent ), EmailOctopusFieldMapper::get_source_label( $form_ids, $configuration['newsletter_source'] ) );
+		}
+
+		$page = get_the_title( $profile->get_success_page_id() );
+
+		return self::has_own_messages( $profile->get_stored_profile()['messages'] )
+			/* translators: %s: page title. */
+			? sprintf( __( 'The page %s, with your own messages.', 'ran-emailoctopus-jetpack-forms' ), $page )
+			/* translators: %s: page title. */
+			: sprintf( __( 'The page %s, with the standard messages.', 'ran-emailoctopus-jetpack-forms' ), $page );
+	}
+
+	/**
+	 * Say what happened to the step that was just sent, and what's left to do.
+	 *
+	 * The signup is only called on if the health check agrees for every form.
+	 *
+	 * @param array{message:string}|null                                                                              $rejected Refused save, or null if the last one was saved.
+	 * @param IntegrationProfile|null                                                                                 $profile Profile, or null for a new one.
+	 * @param array<string,array{state:string,missing:list<string>,problems:list<array{message:string,form_id:int}>}> $steps State of every step.
+	 * @param list<array{tag:string,type:string,label:string}>|\WP_Error                                              $custom_fields Fields in the list, or why they couldn't be read.
+	 * @return void
+	 */
+	private static function render_editor_notice( ?array $rejected, ?IntegrationProfile $profile, array $steps, array|\WP_Error $custom_fields ): void {
+		$step   = isset( $_GET['step'] ) ? sanitize_key( wp_unslash( $_GET['step'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only admin notice.
+		$number = array_search( $step, SetupSteps::STEPS, true );
+		$left   = array();
+		$type   = 'warning';
+
+		foreach ( $steps as $name => $check ) {
+			if ( 'finished' !== $check['state'] ) {
+				$left[] = self::step_title( $name );
+			}
+		}
+
+		if ( null !== $rejected || null === $profile || false === $number ) {
+			$type    = 'error';
+			$message = $rejected['message'] ?? __( 'The change was not saved.', 'ran-emailoctopus-jetpack-forms' );
+		} elseif ( 'finished' !== $steps[ $step ]['state'] ) {
+			/* translators: 1: step number, 2: what to do. */
+			$message = sprintf( __( 'Step %1$d is saved, but it isn\'t finished. %2$s', 'ran-emailoctopus-jetpack-forms' ), $number + 1, $steps[ $step ]['problems'][0]['message'] ?? $steps[ $step ]['missing'][0] );
+		} elseif ( array() !== $left ) {
+			$type = in_array( 'attention', array_column( $steps, 'state' ), true ) ? 'warning' : 'success';
+			/* translators: 1: step number, 2: names of other steps. */
+			$message = sprintf( __( 'Step %1$d is saved. Still to do: %2$s.', 'ran-emailoctopus-jetpack-forms' ), $number + 1, implode( wp_get_list_item_separator(), $left ) );
+		} else {
+			$problem = is_wp_error( $custom_fields ) ? $custom_fields->get_error_message() : self::get_health_problem( $profile );
+			$type    = '' === $problem ? 'success' : 'warning';
+			$message = '' === $problem
+				/* translators: %d: step number. */
+				? sprintf( __( 'Step %d is saved. This signup is on.', 'ran-emailoctopus-jetpack-forms' ), $number + 1 )
+				/* translators: 1: step number, 2: what's wrong. */
+				: sprintf( __( 'Step %1$d is saved, but people can\'t join yet. %2$s', 'ran-emailoctopus-jetpack-forms' ), $number + 1, $problem );
+		}
+		?>
+		<div class="notice notice-<?php echo esc_attr( $type ); ?> is-dismissible inline" <?php echo array() === $left && null === $rejected ? 'id="ran-next" tabindex="-1"' : 'id="ran-step-notice"'; ?>><p><?php echo esc_html( $message ); ?></p></div>
+		<?php
+	}
+
+	/**
+	 * Find why a finished profile still can't sign people up from every form.
+	 *
+	 * @param IntegrationProfile $profile Profile to check.
+	 * @return string Translated explanation, or an empty string if nothing is wrong.
+	 */
+	private static function get_health_problem( IntegrationProfile $profile ): string {
+		$summary = HealthCheck::get_profile_summary( $profile->get_id() );
+
+		if ( is_wp_error( $summary ) ) {
+			return $summary->get_error_message();
+		}
+
+		if ( 'healthy' === $summary['overall'] ) {
+			return '';
+		}
+
+		$failed = array_filter( $summary['checks'], static fn( $check ) => 'pass' !== $check['status'] );
+
+		return (string) ( reset( $failed )['message'] ?? __( 'Go back to the list and press Health to see why.', 'ran-emailoctopus-jetpack-forms' ) );
+	}
+
+	/**
+	 * Show the form for one step. Each has its own Save, and never changes the other two.
+	 *
+	 * @param 'forms'|'fields'|'outcome'                                                                $step Step from SetupSteps::STEPS.
+	 * @param array{state:string,missing:list<string>,problems:list<array{message:string,form_id:int}>} $check State of the step.
+	 * @param IntegrationProfile|null                                                                   $profile Profile, or null for a new one.
+	 * @param list<array{id:string,name:string}>|\WP_Error                                              $lists EmailOctopus lists, or why they couldn't be read.
+	 * @param list<array{tag:string,type:string,label:string}>|\WP_Error                                $custom_fields Fields in the profile's list, or why they couldn't be read.
+	 * @param array<int|string,mixed>|null                                                              $input Values that were just refused, not yet sanitized, or null.
+	 * @return void
+	 */
+	private static function render_step_form( string $step, array $check, ?IntegrationProfile $profile, array|\WP_Error $lists, array|\WP_Error $custom_fields, ?array $input ): void {
+		$values = null !== $profile ? $profile->get_stored_profile() : Settings::get_profile_defaults();
+		$button = 'outcome' === $step ? __( 'Save and turn on', 'ran-emailoctopus-jetpack-forms' ) : __( 'Save and continue', 'ran-emailoctopus-jetpack-forms' );
+		$action = null === $profile ? 'ran_emailoctopus_jetpack_forms_create_profile' : 'ran_emailoctopus_jetpack_forms_save_' . $step . '_step';
+
+		if ( null !== $input ) {
+			$values = array_replace( $values, 'forms' === $step ? self::forms_input( $input ) : $input );
+		}
+
+		if ( null !== $profile && array() === $check['missing'] ) {
+			$button = __( 'Save', 'ran-emailoctopus-jetpack-forms' );
+		}
+
+		self::render_fixes( $check['problems'] );
+		?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="<?php echo esc_attr( $action ); ?>" />
+			<?php
+			if ( null === $profile ) {
+				wp_nonce_field( $action );
+			} else {
+				?>
+				<input type="hidden" name="profile_id" value="<?php echo esc_attr( $profile->get_id() ); ?>" />
+				<input type="hidden" name="profile_revision" value="<?php echo esc_attr( (string) $profile->get_revision() ); ?>" />
+				<?php
+				wp_nonce_field( 'ran_emailoctopus_jetpack_forms_save_' . $step . '_' . $profile->get_id() );
+			}
+
+			if ( 'forms' === $step ) {
+				self::render_forms_step( null !== $profile ? $profile->get_id() : '', $values, $lists );
+			} elseif ( null !== $profile && 'fields' === $step ) {
+				self::render_fields_step( $profile, $values, $custom_fields, null === $input && 'next' === $check['state'] );
+			} else {
+				self::render_outcome_step( $values );
+			}
+
+			submit_button( $button, 'primary', 'submit', true, array( 'id' => 'ran-save-' . $step ) );
+			?>
+		</form>
+		<?php
+	}
+
+	/**
+	 * List things to fix, each with a link to the form it's in.
+	 *
+	 * @param list<array{message:string,form_id:int}> $items Lines from SetupSteps.
+	 * @return void
+	 */
+	private static function render_fixes( array $items ): void {
+		if ( array() === $items ) {
+			return;
+		}
+		?>
+		<div class="notice notice-warning inline"><?php self::render_fix_list( $items ); ?></div>
+		<?php
+	}
+
+	/**
+	 * Show lines from SetupSteps as a list.
+	 *
+	 * @param list<array{message:string,form_id:int}> $items Lines, each with the form to edit or 0.
+	 * @return void
+	 */
+	private static function render_fix_list( array $items ): void {
+		?>
+		<ul>
+			<?php foreach ( $items as $item ) : ?>
+				<?php $url = 0 < $item['form_id'] ? (string) get_edit_post_link( $item['form_id'], '' ) : ''; ?>
+				<li>
+					<?php echo esc_html( $item['message'] ); ?>
+					<?php if ( '' !== $url ) : ?>
+						<a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( sprintf( /* translators: %s: form name. */ __( 'Edit “%s”', 'ran-emailoctopus-jetpack-forms' ), SetupSteps::get_form_name( $item['form_id'] ) ) ); ?></a>
 					<?php endif; ?>
-					<p>
-						<label for="ran-profile-label"><strong><?php esc_html_e( 'Profile name', 'ran-emailoctopus-jetpack-forms' ); ?></strong></label><br />
-						<input class="regular-text" id="ran-profile-label" name="profile[label]" required type="text" value="<?php echo esc_attr( (string) ( $values['label'] ?? '' ) ); ?>" />
-					</p>
-					<?php self::render_saved_form_choices( $profile_id, $selected ); ?>
-					<?php self::render_destination_choice( $values['destination'] ?? array() ); ?>
-					<?php submit_button( __( 'Save and refresh field choices', 'ran-emailoctopus-jetpack-forms' ) ); ?>
-				</form>
-			</div>
-		</section>
+				</li>
+			<?php endforeach; ?>
+		</ul>
 		<?php
 	}
 
 	/**
-	 * Show step 2 of the editor, whose choices depend on the forms saved in step 1.
+	 * Show the page to land on, the messages and the shortcode that shows them.
 	 *
-	 * @param string              $profile_id Profile UUID.
-	 * @param array<string,mixed> $profile Saved profile.
+	 * @param array<string,mixed> $values Profile values being edited.
 	 * @return void
 	 */
-	private static function render_behaviour_editor( string $profile_id, array $profile ): void {
-		$input  = self::rejected_input( $profile_id, 'behaviour' );
-		$values = is_array( $input ) ? array_replace( $profile, $input ) : $profile;
-		$forms  = Settings::normalize_form_ids( $profile['form_ids'] ?? array() );
-		$all    = EmailOctopusFieldMapper::get_source_fields( $forms );
-		$email  = EmailOctopusFieldMapper::get_email_source_fields( $forms );
-		$optin  = EmailOctopusFieldMapper::get_newsletter_source_fields( $forms );
+	private static function render_outcome_step( array $values ): void {
+		$page_id = absint( $values['success_page_id'] ?? 0 );
+		$page    = 0 < $page_id ? get_post( $page_id ) : null;
+		$own     = self::has_own_messages( $values['messages'] ?? array() );
+		$menu    = wp_dropdown_pages(
+			array(
+				'name'              => 'profile[success_page_id]',
+				'id'                => 'ran-success-page',
+				'selected'          => absint( $page_id ),
+				'show_option_none'  => esc_html__( '— Choose a page —', 'ran-emailoctopus-jetpack-forms' ),
+				'option_none_value' => '0',
+				'post_status'       => 'publish',
+				'echo'              => false,
+			)
+		);
 		?>
-		<section class="ran-emailoctopus-ui-card ran-emailoctopus-ui-box-sizing" aria-labelledby="ran-behaviour-title">
-			<div class="ran-emailoctopus-ui-card__content">
-				<h2 id="ran-behaviour-title"><?php esc_html_e( 'Step 2 — Behavior', 'ran-emailoctopus-jetpack-forms' ); ?></h2>
-				<p><?php esc_html_e( 'These choices are derived from the forms persisted in Step 1. This save never changes form ownership or the EmailOctopus destination.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<input type="hidden" name="action" value="ran_emailoctopus_jetpack_forms_save_profile_behaviour" />
-					<input type="hidden" name="profile_id" value="<?php echo esc_attr( $profile_id ); ?>" />
-					<input type="hidden" name="profile_revision" value="<?php echo esc_attr( (string) (int) $profile['revision'] ); ?>" />
-					<?php wp_nonce_field( 'ran_emailoctopus_jetpack_forms_save_behaviour_' . $profile_id ); ?>
-					<?php self::render_source_select( 'email_source', __( 'Email source', 'ran-emailoctopus-jetpack-forms' ), $email, (string) ( $values['email_source'] ?? '' ) ); ?>
-					<?php self::render_source_select( 'consent_source', __( 'Newsletter consent source', 'ran-emailoctopus-jetpack-forms' ), $optin, (string) ( $values['consent_source'] ?? '' ) ); ?>
-					<?php self::render_field_mapping( $profile_id, $values, $all ); ?>
-					<p>
-						<label for="ran-success-page"><strong><?php esc_html_e( 'Success page', 'ran-emailoctopus-jetpack-forms' ); ?></strong></label><br />
-						<?php
-						wp_dropdown_pages(
-							array(
-								'name'              => 'profile[success_page_id]',
-								'id'                => 'ran-success-page',
-								'selected'          => absint( $values['success_page_id'] ?? 0 ),
-								'show_option_none'  => esc_html__( '— Select a published page —', 'ran-emailoctopus-jetpack-forms' ),
-								'option_none_value' => '0',
-								'post_status'       => 'publish',
-							)
-						);
-						?>
-					</p>
-					<?php self::render_message_fields( $values['messages'] ?? array() ); ?>
-					<p><label for="ran-success-page-shortcode"><strong><?php esc_html_e( 'Success-page shortcode', 'ran-emailoctopus-jetpack-forms' ); ?></strong></label><br /><input aria-describedby="ran-success-page-shortcode-description" class="large-text code" id="ran-success-page-shortcode" readonly type="text" value="[<?php echo esc_attr( SubmissionMessages::SHORTCODE ); ?>]" /></p>
-					<p class="description" id="ran-success-page-shortcode-description"><?php esc_html_e( 'This is the plugin\'s only success-page shortcode; every integration profile uses it. Each profile selects one success page, and every form assigned to it shares that page and its visitor messages. Use separate profiles for forms that need different success pages or messages. Multiple profiles may select the same success page because the one-time result token selects the correct profile message.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
-					<?php submit_button( __( 'Save profile behavior', 'ran-emailoctopus-jetpack-forms' ) ); ?>
-				</form>
-			</div>
-		</section>
-		<?php
+		<p>
+			<label for="ran-success-page"><strong><?php esc_html_e( 'Which page do they land on?', 'ran-emailoctopus-jetpack-forms' ); ?></strong></label><br />
+			<?php if ( '' !== $menu ) : ?>
+				<?php echo $menu; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress builds and escapes the menu. ?>
+			<?php else : ?>
+				<?php esc_html_e( 'You have no published pages yet.', 'ran-emailoctopus-jetpack-forms' ); ?>
+				<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=page' ) ); ?>"><?php esc_html_e( 'Make a page', 'ran-emailoctopus-jetpack-forms' ); ?></a>
+			<?php endif; ?>
+		</p>
+		<p>
+			<strong><?php esc_html_e( 'What does it say?', 'ran-emailoctopus-jetpack-forms' ); ?></strong><br />
+			<?php echo esc_html( $own ? __( 'You\'ve changed the standard messages.', 'ran-emailoctopus-jetpack-forms' ) : __( 'The standard messages are already written for you.', 'ran-emailoctopus-jetpack-forms' ) ); ?>
+		</p>
+		<details class="ran-more" <?php echo $own ? 'open' : ''; ?>>
+			<summary><?php esc_html_e( 'Change the wording', 'ran-emailoctopus-jetpack-forms' ); ?></summary>
+			<?php self::render_message_fields( $values['messages'] ?? array() ); ?>
+		</details>
+		<?php if ( $page instanceof \WP_Post && has_shortcode( $page->post_content, SubmissionMessages::SHORTCODE ) ) : ?>
+			<p><?php echo esc_html( sprintf( /* translators: %s: page title. */ __( 'The page %s already has the shortcode that shows the message.', 'ran-emailoctopus-jetpack-forms' ), get_the_title( $page ) ) ); ?></p>
+		<?php else : ?>
+			<p>
+				<label for="ran-success-page-shortcode"><strong><?php esc_html_e( 'Shortcode', 'ran-emailoctopus-jetpack-forms' ); ?></strong></label><br />
+				<input aria-describedby="ran-success-page-shortcode-description" class="large-text code" id="ran-success-page-shortcode" readonly type="text" value="[<?php echo esc_attr( SubmissionMessages::SHORTCODE ); ?>]" />
+			</p>
+			<p class="description" id="ran-success-page-shortcode-description"><?php esc_html_e( 'Put this in a Shortcode block on that page, so the message shows.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
+			<?php
+		endif;
+	}
+
+	/**
+	 * Whether an administrator has changed any of the standard messages.
+	 *
+	 * @param mixed $messages Messages keyed by signup result.
+	 * @return bool True if one is different. An empty message for people already on the list doesn't count.
+	 */
+	private static function has_own_messages( mixed $messages ): bool {
+		$messages = array_replace( Settings::get_profile_defaults()['messages'], is_array( $messages ) ? $messages : array() );
+
+		if ( '' === $messages['existing'] ) {
+			unset( $messages['existing'] );
+		}
+
+		return array() !== array_diff_assoc( $messages, Settings::get_profile_defaults()['messages'] );
 	}
 
 	/**
@@ -644,7 +936,7 @@ final class Admin {
 					<input type="hidden" name="profile_revision" value="<?php echo esc_attr( (string) $profile->get_revision() ); ?>" />
 					<?php wp_nonce_field( 'ran_emailoctopus_jetpack_forms_delete_profile_' . $profile_id ); ?>
 					<p class="ran-actions">
-						<?php submit_button( __( 'Delete profile', 'ran-emailoctopus-jetpack-forms' ), 'delete', 'submit', false ); ?>
+						<?php submit_button( __( 'Delete profile', 'ran-emailoctopus-jetpack-forms' ), 'delete', 'submit', false, array( 'id' => 'ran-delete-profile' ) ); ?>
 						<a href="<?php echo esc_url( self::page_url() ); ?>"><?php esc_html_e( 'Cancel', 'ran-emailoctopus-jetpack-forms' ); ?></a>
 					</p>
 				</form>
@@ -702,108 +994,138 @@ final class Admin {
 			<input type="hidden" name="profile_id" value="<?php echo esc_attr( $profile->get_id() ); ?>" />
 			<input type="hidden" name="profile_revision" value="<?php echo esc_attr( (string) $profile->get_revision() ); ?>" />
 			<?php wp_nonce_field( 'ran_emailoctopus_jetpack_forms_health_' . $profile->get_id() ); ?>
-			<button class="button button-small" type="submit"><?php esc_html_e( 'Health', 'ran-emailoctopus-jetpack-forms' ); ?></button>
+			<button class="button button-small" type="submit" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: profile name. */ __( 'Health of %s', 'ran-emailoctopus-jetpack-forms' ), $profile->get_label() ) ); ?>"><?php esc_html_e( 'Health', 'ran-emailoctopus-jetpack-forms' ); ?></button>
 		</form>
+		<?php
+	}
+
+	/**
+	 * Show the forms to choose from, the list people join and the profile's name.
+	 *
+	 * @param string                                       $profile_id Profile UUID, or an empty string for a new profile.
+	 * @param array<string,mixed>                          $values Profile values being edited.
+	 * @param list<array{id:string,name:string}>|\WP_Error $lists EmailOctopus lists, or why they couldn't be read.
+	 * @return void
+	 */
+	private static function render_forms_step( string $profile_id, array $values, array|\WP_Error $lists ): void {
+		self::render_saved_form_choices( $profile_id, Settings::normalize_form_ids( $values['form_ids'] ?? array() ) );
+		self::render_destination_choice( $values['destination'] ?? array(), $lists );
+		?>
+		<p>
+			<label for="ran-profile-label"><strong><?php esc_html_e( 'Profile name', 'ran-emailoctopus-jetpack-forms' ); ?></strong></label><br />
+			<input aria-describedby="ran-profile-label-description" class="regular-text" id="ran-profile-label" name="profile[label]" type="text" value="<?php echo esc_attr( (string) ( $values['label'] ?? '' ) ); ?>" />
+		</p>
+		<p class="description" id="ran-profile-label-description"><?php esc_html_e( 'Leave blank to use the form\'s name.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
 		<?php
 	}
 
 	/**
 	 * Show a checkbox for each published form, and for any chosen form that's no longer available.
 	 *
+	 * Forms that another profile has come last, because they can't be chosen.
+	 *
 	 * @param string         $profile_id Profile UUID, or an empty string for a new profile.
 	 * @param array<int,int> $selected Form IDs chosen in this profile.
 	 * @return void
 	 */
 	private static function render_saved_form_choices( string $profile_id, array $selected ): void {
-		$forms             = get_posts(
-			array(
-				'post_type'   => 'jetpack_form',
-				'post_status' => 'publish',
-				'numberposts' => -1,
-				'orderby'     => 'title',
-				'order'       => 'ASC',
-			)
+		$form_ids  = wp_list_pluck(
+			get_posts(
+				array(
+					'post_type'   => 'jetpack_form',
+					'post_status' => 'publish',
+					'numberposts' => -1,
+					'orderby'     => 'title',
+					'order'       => 'ASC',
+				)
+			),
+			'ID'
 		);
-		$owners            = array();
-		$seen              = array();
-		$locations_by_form = self::get_saved_form_locations( wp_list_pluck( $forms, 'ID' ) );
+		$locations = self::get_saved_form_locations( $form_ids );
+		$gone      = array_diff( $selected, $form_ids );
+		$names     = self::name_forms( array_merge( $form_ids, $gone ) );
+		$owners    = array();
 
-		foreach ( IntegrationResolver::get_profiles() as $other ) {
-			foreach ( $other->get_form_ids() as $form_id ) {
-				$owners[ $form_id ] = array(
-					'id'    => $other->get_id(),
-					'label' => $other->get_label(),
-				);
+		foreach ( Settings::get_profiles() as $other_id => $other ) {
+			if ( $other_id !== $profile_id ) {
+				$owners += array_fill_keys( $other['form_ids'], $other['label'] );
 			}
 		}
+
+		if ( array() === $names ) {
+			?>
+			<p>
+				<strong><?php esc_html_e( 'You have no saved Jetpack forms yet.', 'ran-emailoctopus-jetpack-forms' ); ?></strong>
+				<?php esc_html_e( 'In Jetpack → Forms, make a form with an email field and a checkbox, and publish it. Then come back here.', 'ran-emailoctopus-jetpack-forms' ); ?>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=jetpack-forms-admin' ) ); ?>"><?php esc_html_e( 'Open Jetpack → Forms', 'ran-emailoctopus-jetpack-forms' ); ?></a>
+			</p>
+			<?php
+			return;
+		}
+
+		$free  = array_diff( $form_ids, array_keys( $owners ) );
+		$order = array_merge( $free, $gone, array_diff( $form_ids, $free ) );
 		?>
 		<fieldset>
-			<legend><?php esc_html_e( 'Saved Jetpack forms', 'ran-emailoctopus-jetpack-forms' ); ?></legend>
-			<p class="description"><?php esc_html_e( 'One saved form can belong to only one profile. Clear every checkbox to leave this profile intentionally unassigned.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
-			<?php foreach ( $forms as $form ) : ?>
-				<?php
-				$form_id  = (int) $form->ID;
-				$seen[]   = $form_id;
-				$owner    = $owners[ $form_id ] ?? null;
-				$disabled = is_array( $owner ) && $owner['id'] !== $profile_id;
-				?>
-				<div class="ran-form-choice">
-					<label>
-					<input name="profile[form_ids][]" type="checkbox" value="<?php echo esc_attr( (string) $form_id ); ?>" <?php checked( in_array( $form_id, $selected, true ) ); ?> <?php disabled( $disabled ); ?> />
-					<?php echo esc_html( self::saved_form_label( $form ) ); ?>
-					<?php
-					if ( $disabled ) :
-						?>
-						<span class="description"><?php echo esc_html( sprintf( /* translators: %s: owning profile label. */ __( ' — assigned to %s', 'ran-emailoctopus-jetpack-forms' ), $owner['label'] ) ); ?></span><?php endif; ?>
-					</label>
-					<?php self::render_saved_form_locations( $locations_by_form[ $form_id ] ?? array() ); ?>
-				</div>
-			<?php endforeach; ?>
-			<?php foreach ( array_diff( $selected, $seen ) as $form_id ) : ?>
-				<label class="ran-form-choice"><input checked name="profile[form_ids][]" type="checkbox" value="<?php echo esc_attr( (string) $form_id ); ?>" /> <?php echo esc_html( sprintf( /* translators: %d: unavailable stored form ID. */ __( 'Unavailable selected form #%d — uncheck to remove', 'ran-emailoctopus-jetpack-forms' ), $form_id ) ); ?></label>
-			<?php endforeach; ?>
-			<?php
-			if ( empty( $forms ) && empty( $selected ) ) :
-				?>
-				<p><?php esc_html_e( 'No published saved Jetpack forms are available.', 'ran-emailoctopus-jetpack-forms' ); ?></p><?php endif; ?>
+			<legend><?php esc_html_e( 'Which forms?', 'ran-emailoctopus-jetpack-forms' ); ?></legend>
+			<p class="description"><?php esc_html_e( 'Each form can be in one profile.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
+			<ul class="ran-form-rows">
+				<?php foreach ( $order as $form_id ) : ?>
+					<li>
+						<label>
+							<input name="profile[form_ids][]" type="checkbox" value="<?php echo esc_attr( (string) $form_id ); ?>" <?php checked( in_array( $form_id, $selected, true ) ); ?> <?php disabled( isset( $owners[ $form_id ] ) ); ?> />
+							<span><?php echo esc_html( $names[ $form_id ] ); ?>
+							<?php if ( isset( $owners[ $form_id ] ) ) : ?>
+								<span class="ran-tag"><?php echo esc_html( sprintf( /* translators: %s: name of the profile that has the form. */ __( 'In %s', 'ran-emailoctopus-jetpack-forms' ), $owners[ $form_id ] ) ); ?></span>
+							<?php endif; ?></span>
+						</label>
+						<span class="description">
+							<?php
+							if ( in_array( $form_id, $gone, true ) ) {
+								esc_html_e( 'Not published any more. Untick it to remove it.', 'ran-emailoctopus-jetpack-forms' );
+							} else {
+								self::render_saved_form_locations( $locations[ $form_id ] ?? array() );
+							}
+							?>
+						</span>
+					</li>
+				<?php endforeach; ?>
+			</ul>
 		</fieldset>
 		<?php
 	}
 
 	/**
-	 * List the content that uses a form, with links to edit it.
+	 * Say where a form is used, with links to edit each place.
 	 *
-	 * @param list<array{label:string,url:string}> $locations Where the form is used.
+	 * @param list<array{label:string,url:string,is_page:bool}> $locations Where the form is used.
 	 * @return void
 	 */
 	private static function render_saved_form_locations( array $locations ): void {
 		if ( empty( $locations ) ) {
-			?>
-			<span class="description"><?php esc_html_e( ' — not currently used in published, scheduled, private, pending, or draft content.', 'ran-emailoctopus-jetpack-forms' ); ?></span>
-			<?php
+			esc_html_e( 'Not used anywhere yet.', 'ran-emailoctopus-jetpack-forms' );
 			return;
 		}
-		?>
-		<span class="description"><?php esc_html_e( 'Used on:', 'ran-emailoctopus-jetpack-forms' ); ?></span>
-		<ul class="ran-form-locations">
-			<?php foreach ( $locations as $location ) : ?>
-				<li>
-					<?php if ( '' !== $location['url'] ) : ?>
-						<a href="<?php echo esc_url( $location['url'] ); ?>"><?php echo esc_html( $location['label'] ); ?></a>
-					<?php else : ?>
-						<?php echo esc_html( $location['label'] ); ?>
-					<?php endif; ?>
-				</li>
-			<?php endforeach; ?>
-		</ul>
-		<?php
+
+		$links = array();
+		foreach ( $locations as $location ) {
+			$links[] = '' !== $location['url'] ? sprintf( '<a href="%s">%s</a>', esc_url( $location['url'] ), esc_html( $location['label'] ) ) : esc_html( $location['label'] );
+		}
+
+		$text = in_array( false, array_column( $locations, 'is_page' ), true )
+			/* translators: %s: titles of posts and pages. */
+			? __( 'On %s', 'ran-emailoctopus-jetpack-forms' )
+			/* translators: %s: page titles. */
+			: _n( 'On the page %s', 'On the pages %s', count( $locations ), 'ran-emailoctopus-jetpack-forms' );
+
+		echo wp_kses_post( sprintf( esc_html( $text ), implode( wp_get_list_item_separator(), $links ) ) );
 	}
 
 	/**
 	 * Find the content that uses each of these saved forms, as a block or a shortcode.
 	 *
 	 * @param array<int,int|string> $form_ids Saved form IDs.
-	 * @return array<int,list<array{label:string,url:string}>> Locations by saved form ID.
+	 * @return array<int,list<array{label:string,url:string,is_page:bool}>> Locations by saved form ID. `is_page` is true for a published page.
 	 */
 	private static function get_saved_form_locations( array $form_ids ): array {
 		$form_ids = Settings::normalize_form_ids( $form_ids );
@@ -845,7 +1167,8 @@ final class Admin {
 			$post_type = get_post_type_object( $post->post_type );
 			$status    = get_post_status_object( $post->post_status );
 			$title     = '' !== trim( (string) $post->post_title ) ? $post->post_title : __( 'Untitled content', 'ran-emailoctopus-jetpack-forms' );
-			$label     = sprintf(
+			$is_page   = 'page' === $post->post_type && 'publish' === $post->post_status;
+			$label     = $is_page ? $title : sprintf(
 				/* translators: 1: content title, 2: content type, 3: content status. */
 				__( '%1$s (%2$s, %3$s)', 'ran-emailoctopus-jetpack-forms' ),
 				$title,
@@ -855,8 +1178,9 @@ final class Admin {
 
 			foreach ( array_keys( $referenced ) as $form_id ) {
 				$found[ $form_id ][] = array(
-					'label' => $label,
-					'url'   => (string) get_edit_post_link( $post->ID, '' ),
+					'label'   => $label,
+					'url'     => (string) get_edit_post_link( $post->ID, '' ),
+					'is_page' => $is_page,
 				);
 			}
 		}
@@ -912,176 +1236,205 @@ final class Admin {
 	}
 
 	/**
-	 * Show the menu of EmailOctopus lists.
+	 * Show the menu of EmailOctopus lists. If they couldn't be read, the saved choice stays in it.
 	 *
-	 * It asks EmailOctopus for them. If that fails, the saved choice stays in the menu.
-	 *
-	 * @param mixed $destination Saved destination, with a `type` and `id`.
+	 * @param mixed                                        $destination Saved destination, with a `type` and `id`.
+	 * @param list<array{id:string,name:string}>|\WP_Error $lists EmailOctopus lists, or why they couldn't be read.
 	 * @return void
 	 */
-	private static function render_destination_choice( mixed $destination ): void {
-		$destination = is_array( $destination ) ? $destination : array();
-		$selected    = self::destination_value( $destination );
-		$lists       = EmailOctopusApi::get_lists();
-		$options     = array();
+	private static function render_destination_choice( mixed $destination, array|\WP_Error $lists ): void {
+		$selected = self::destination_value( $destination );
+		$names    = array();
 
-		/* translators: Shown in place of an EmailOctopus list name that is empty. */
-		$untitled = __( 'Untitled', 'ran-emailoctopus-jetpack-forms' );
-
-		if ( ! is_wp_error( $lists ) ) {
-			foreach ( $lists as $list ) {
-				$options[ 'list:' . $list['id'] ] = sprintf( /* translators: 1: list name, 2: list ID. */ __( 'List: %1$s (%2$s)', 'ran-emailoctopus-jetpack-forms' ), '' !== $list['name'] ? $list['name'] : $untitled, $list['id'] );
-			}
+		foreach ( is_wp_error( $lists ) ? array() : $lists as $list ) {
+			/* translators: Shown in place of an EmailOctopus list name that is empty. */
+			$names[ $list['id'] ] = '' !== $list['name'] ? $list['name'] : __( 'Untitled', 'ran-emailoctopus-jetpack-forms' );
 		}
 
-		if ( '' !== $selected && ! isset( $options[ $selected ] ) ) {
-			$options[ $selected ] = sprintf( /* translators: %s: stored destination value. */ __( 'Stored destination unavailable from API: %s', 'ran-emailoctopus-jetpack-forms' ), $selected );
+		$names = self::tell_apart( $names );
+		$id    = (string) preg_replace( '/^list:/', '', $selected );
+
+		if ( '' !== $id && ! isset( $names[ $id ] ) ) {
+			/* translators: %s: name of the saved EmailOctopus list, or its ID. */
+			$names[ $id ] = sprintf( __( '%s (not available now)', 'ran-emailoctopus-jetpack-forms' ), EmailOctopusApi::get_known_names()[ $id ] ?? $id );
 		}
 		?>
-		<p><label for="ran-profile-destination"><strong><?php esc_html_e( 'EmailOctopus destination', 'ran-emailoctopus-jetpack-forms' ); ?></strong></label><br />
+		<p><label for="ran-profile-destination"><strong><?php esc_html_e( 'Which EmailOctopus list?', 'ran-emailoctopus-jetpack-forms' ); ?></strong></label><br />
 		<select id="ran-profile-destination" name="profile[destination_value]">
-			<option value=""><?php esc_html_e( '— Not configured —', 'ran-emailoctopus-jetpack-forms' ); ?></option>
-			<?php
-			foreach ( $options as $value => $label ) :
-				?>
-				<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $selected, $value ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?>
+			<option value=""><?php esc_html_e( '— Choose a list —', 'ran-emailoctopus-jetpack-forms' ); ?></option>
+			<?php foreach ( $names as $list_id => $name ) : ?>
+				<option value="<?php echo esc_attr( 'list:' . $list_id ); ?>" <?php selected( $id, (string) $list_id ); ?>><?php echo esc_html( $name ); ?></option>
+			<?php endforeach; ?>
 		</select></p>
-		<?php
-		if ( is_wp_error( $lists ) ) :
-			?>
-			<p class="description"><?php echo esc_html( $lists->get_error_message() ); ?> <?php esc_html_e( 'The stored choice is preserved.', 'ran-emailoctopus-jetpack-forms' ); ?></p><?php endif; ?>
-		<?php
+		<?php if ( is_wp_error( $lists ) ) : ?>
+			<p class="description"><?php echo esc_html( $lists->get_error_message() ); ?></p>
+			<?php
+		endif;
 	}
 
 	/**
-	 * Show a menu of form fields. A saved field that's no longer available stays in the menu.
+	 * Show which form field goes to each EmailOctopus field, and the box that means yes.
 	 *
-	 * @param string                     $key Setting name.
-	 * @param string                     $label Translated label.
-	 * @param list<array<string,string>> $fields Fields to choose from.
-	 * @param string                     $selected Key of the chosen field.
+	 * The first time, the menus start on the plugin's suggestions. Those are only shown, and
+	 * nothing is stored until the administrator saves.
+	 *
+	 * @param IntegrationProfile                                         $profile Profile as saved.
+	 * @param array<string,mixed>                                        $values Profile values being edited.
+	 * @param list<array{tag:string,type:string,label:string}>|\WP_Error $custom_fields Fields in the list, or why they couldn't be read.
+	 * @param bool                                                       $is_waiting Whether the step still has to be filled in.
 	 * @return void
 	 */
-	private static function render_source_select( string $key, $label, array $fields, string $selected ): void {
-		$known = array_column( $fields, 'key' );
-		?>
-		<p><label for="ran-<?php echo esc_attr( $key ); ?>"><strong><?php echo esc_html( $label ); ?></strong></label><br />
-		<select id="ran-<?php echo esc_attr( $key ); ?>" name="profile[<?php echo esc_attr( $key ); ?>]">
-			<option value=""><?php esc_html_e( '— Not configured —', 'ran-emailoctopus-jetpack-forms' ); ?></option>
-			<?php
-			if ( '' !== $selected && ! in_array( $selected, $known, true ) ) :
-				?>
-				<option selected value="<?php echo esc_attr( $selected ); ?>"><?php echo esc_html( sprintf( /* translators: %s: stale source key. */ __( 'Stored unavailable source: %s', 'ran-emailoctopus-jetpack-forms' ), $selected ) ); ?></option><?php endif; ?>
-			<?php
-			foreach ( $fields as $field ) :
-				?>
-				<option value="<?php echo esc_attr( (string) $field['key'] ); ?>" <?php selected( $selected, (string) $field['key'] ); ?>><?php echo esc_html( self::field_label( $field ) ); ?></option><?php endforeach; ?>
-		</select></p>
-		<?php
-	}
+	private static function render_fields_step( IntegrationProfile $profile, array $values, array|\WP_Error $custom_fields, bool $is_waiting ): void {
+		$form_ids  = $profile->get_form_ids();
+		$emails    = EmailOctopusFieldMapper::get_email_source_fields( $form_ids );
+		$boxes     = EmailOctopusFieldMapper::get_newsletter_source_fields( $form_ids );
+		$sources   = EmailOctopusFieldMapper::get_source_fields( $form_ids );
+		$suggested = array();
 
-	/**
-	 * Show a pair of menus for each custom field in the EmailOctopus list.
-	 *
-	 * It asks EmailOctopus for them. Mappings already saved are shown even if that fails.
-	 *
-	 * @param string                     $profile_id Profile UUID.
-	 * @param array<string,mixed>        $values Profile values being edited.
-	 * @param list<array<string,string>> $source_fields Form fields to choose from.
-	 * @return void
-	 */
-	private static function render_field_mapping( string $profile_id, array $values, array $source_fields ): void {
-		$stored = is_array( $values['field_map'] ?? null ) ? $values['field_map'] : array();
-		$remote = self::get_remote_custom_fields( $profile_id );
-		$fields = is_wp_error( $remote ) ? array() : $remote;
-		$tags   = array();
-
-		foreach ( $fields as $field ) {
-			$tag = (string) ( $field['tag'] ?? '' );
-			if ( '' !== $tag ) {
-				$tags[ $tag ] = (string) ( $field['label'] ?? $tag );
-			}
+		if ( $is_waiting && ! SetupSteps::has_saved_values( 'fields', $profile->get_stored_profile() ) ) {
+			$suggested = array_filter( FieldSuggestions::get( $form_ids, is_wp_error( $custom_fields ) ? array() : $custom_fields ) );
+			$values    = array_replace( $values, $suggested );
 		}
-		foreach ( $stored as $tag => $mapping ) {
-			if ( is_array( $mapping ) ) {
-				$tags[ $tag ] = $tags[ $tag ] ?? $tag;
-			}
+
+		$map   = is_array( $values['field_map'] ?? null ) ? $values['field_map'] : array();
+		$email = (string) ( $values['email_source'] ?? '' );
+		$box   = (string) ( $values['consent_source'] ?? '' );
+		$names = SetupSteps::get_list_field_names( $custom_fields );
+
+		if ( is_wp_error( $custom_fields ) ) {
+			$names = array_combine( array_keys( $map ), array_map( 'strval', array_keys( $map ) ) );
+		}
+
+		if ( array() !== $suggested ) {
+			echo '<div class="notice notice-info inline"><p>' . esc_html__( 'We matched these from your form. Check them before you save.', 'ran-emailoctopus-jetpack-forms' ) . '</p></div>';
+		}
+
+		if ( is_wp_error( $custom_fields ) ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html( $custom_fields->get_error_message() ) . ' ' . esc_html__( 'Your saved matches haven\'t changed.', 'ran-emailoctopus-jetpack-forms' ) . '</p></div>';
+		}
+
+		if ( '' === $email ) {
+			self::render_fixes( SetupSteps::get_field_gaps( $form_ids, 'email' ) );
 		}
 		?>
-		<fieldset><legend><?php esc_html_e( 'Custom field mappings', 'ran-emailoctopus-jetpack-forms' ); ?></legend>
-		<?php
-		if ( is_wp_error( $remote ) ) :
-			?>
-			<p class="description"><?php echo esc_html( $remote->get_error_message() ); ?> <?php esc_html_e( 'Stored mappings remain available and will not be rewritten unless this stage is saved.', 'ran-emailoctopus-jetpack-forms' ); ?></p><?php endif; ?>
-		<?php
-		if ( empty( $tags ) ) :
-			?>
-			<p><?php esc_html_e( 'No custom EmailOctopus fields are available for this destination.', 'ran-emailoctopus-jetpack-forms' ); ?></p><?php endif; ?>
-		<?php foreach ( $tags as $tag => $label ) : ?>
-			<?php $mapping = is_array( $stored[ $tag ] ?? null ) ? $stored[ $tag ] : array(); ?>
-			<p><label for="ran-field-<?php echo esc_attr( $tag ); ?>"><strong><?php echo esc_html( sprintf( '%s (%s)', $label, $tag ) ); ?></strong></label><br />
-			<select id="ran-field-<?php echo esc_attr( $tag ); ?>" name="profile[field_map][<?php echo esc_attr( $tag ); ?>][source]">
-				<option value=""><?php esc_html_e( '— Do not send —', 'ran-emailoctopus-jetpack-forms' ); ?></option>
-				<?php $current = (string) ( $mapping['source'] ?? '' ); ?>
-				<?php
-				if ( '' !== $current && ! in_array( $current, array_column( $source_fields, 'key' ), true ) ) :
-					?>
-					<?php /* translators: %s: stale source key. */ ?>
-					<option selected value="<?php echo esc_attr( $current ); ?>"><?php echo esc_html( sprintf( __( 'Stored unavailable source: %s', 'ran-emailoctopus-jetpack-forms' ), $current ) ); ?></option><?php endif; ?>
-				<?php
-				foreach ( $source_fields as $field ) :
-					?>
-					<option value="<?php echo esc_attr( (string) $field['key'] ); ?>" <?php selected( $current, (string) $field['key'] ); ?>><?php echo esc_html( self::field_label( $field ) ); ?></option><?php endforeach; ?>
-			</select>
-			<select aria-label="<?php echo esc_attr( sprintf( /* translators: %s: EmailOctopus field tag. */ __( 'Transform for %s', 'ran-emailoctopus-jetpack-forms' ), $tag ) ); ?>" name="profile[field_map][<?php echo esc_attr( $tag ); ?>][transform]">
-				<?php
-				foreach ( EmailOctopusFieldMapper::get_transform_options() as $value => $option_label ) :
-					?>
-					<option value="<?php echo esc_attr( $value ); ?>" <?php selected( (string) ( $mapping['transform'] ?? 'as_is' ), $value ); ?>><?php echo esc_html( $option_label ); ?></option><?php endforeach; ?>
-			</select></p>
-		<?php endforeach; ?>
+		<fieldset class="ran-map">
+			<legend><?php esc_html_e( 'Which answers go to EmailOctopus?', 'ran-emailoctopus-jetpack-forms' ); ?></legend>
+			<?php if ( array() !== $names ) : ?>
+				<p class="description"><?php esc_html_e( 'The second menu chooses how much of an answer to send. If your form has one name field, send the first word as the first name, and everything after it as the last name.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
+			<?php endif; ?>
+			<div class="ran-map__row ran-map__head" aria-hidden="true"><span><?php esc_html_e( 'On your form', 'ran-emailoctopus-jetpack-forms' ); ?></span><span><?php esc_html_e( 'In EmailOctopus', 'ran-emailoctopus-jetpack-forms' ); ?></span></div>
+			<?php if ( array() !== $emails || '' !== $email ) : ?>
+				<div class="ran-map__row">
+					<span><?php self::render_source_select( 'ran-email_source', 'profile[email_source]', $emails, $email, __( '— Choose a field —', 'ran-emailoctopus-jetpack-forms' ), $form_ids ); ?></span>
+					<label for="ran-email_source"><?php esc_html_e( 'Email address', 'ran-emailoctopus-jetpack-forms' ); ?></label>
+				</div>
+			<?php endif; ?>
+			<?php foreach ( $names as $tag => $name ) : ?>
+				<?php $mapping = is_array( $map[ $tag ] ?? null ) ? $map[ $tag ] : array(); ?>
+				<div class="ran-map__row">
+					<span>
+						<?php self::render_source_select( 'ran-field-' . $tag, 'profile[field_map][' . $tag . '][source]', $sources, (string) ( $mapping['source'] ?? '' ), __( '— Don\'t send —', 'ran-emailoctopus-jetpack-forms' ), $form_ids ); ?>
+						<select aria-label="<?php echo esc_attr( sprintf( /* translators: %s: name of an EmailOctopus field. */ __( 'How much to send as %s', 'ran-emailoctopus-jetpack-forms' ), $name ) ); ?>" name="profile[field_map][<?php echo esc_attr( (string) $tag ); ?>][transform]">
+							<?php foreach ( EmailOctopusFieldMapper::get_transform_options() as $value => $option_label ) : ?>
+								<option value="<?php echo esc_attr( $value ); ?>" <?php selected( (string) ( $mapping['transform'] ?? 'as_is' ), $value ); ?>><?php echo esc_html( $option_label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</span>
+					<label for="ran-field-<?php echo esc_attr( (string) $tag ); ?>"><?php echo esc_html( $name ); ?></label>
+				</div>
+			<?php endforeach; ?>
 		</fieldset>
 		<?php
+		if ( array() === $boxes && '' === $box ) {
+			self::render_fixes( SetupSteps::get_field_gaps( $form_ids, 'newsletter' ) );
+			return;
+		}
+
+		$refusals = SetupSteps::get_refusals( $form_ids );
+		?>
+		<p>
+			<label for="ran-consent_source"><strong><?php esc_html_e( 'Which box do people tick to join?', 'ran-emailoctopus-jetpack-forms' ); ?></strong></label><br />
+			<?php self::render_source_select( 'ran-consent_source', 'profile[consent_source]', $boxes, $box, __( '— Choose a box —', 'ran-emailoctopus-jetpack-forms' ), $form_ids, isset( $suggested['consent_source'] ) ? 'ran-consent_source-description' : '' ); ?>
+		</p>
+		<?php if ( isset( $suggested['consent_source'] ) ) : ?>
+			<p class="description" id="ran-consent_source-description"><?php echo esc_html( sprintf( /* translators: %s: label of a checkbox. */ __( 'We picked “%s”. Make sure this is the box people tick to join your list.', 'ran-emailoctopus-jetpack-forms' ), EmailOctopusFieldMapper::get_source_label( $form_ids, $box ) ) ); ?></p>
+		<?php endif; ?>
+		<?php if ( array() !== $boxes && array() !== $refusals ) : ?>
+			<details class="ran-more"><summary><?php esc_html_e( 'Is your box missing?', 'ran-emailoctopus-jetpack-forms' ); ?></summary><?php self::render_fix_list( $refusals ); ?></details>
+			<?php
+		endif;
 	}
 
 	/**
-	 * Show a text box for each of the four visitor messages.
+	 * Show a menu of form fields. A saved field that can't be used any more stays in the menu.
+	 *
+	 * @param string                     $id Element ID.
+	 * @param string                     $name Field name.
+	 * @param list<array<string,string>> $fields Fields to choose from.
+	 * @param string                     $selected Key of the chosen field.
+	 * @param string                     $none Text for choosing nothing.
+	 * @param array<int,int>             $form_ids Forms the profile uses, to name a field that isn't in the menu.
+	 * @param string                     $description_id ID of the text that describes the menu, if any.
+	 * @return void
+	 */
+	private static function render_source_select( string $id, string $name, array $fields, string $selected, string $none, array $form_ids, string $description_id = '' ): void {
+		$options = array_column( $fields, 'label', 'key' );
+
+		if ( '' !== $selected && ! isset( $options[ $selected ] ) ) {
+			/* translators: %s: label of a form field. */
+			$options[ $selected ] = sprintf( __( '%s (can\'t be used now)', 'ran-emailoctopus-jetpack-forms' ), EmailOctopusFieldMapper::get_source_label( $form_ids, $selected ) );
+		}
+		?>
+		<select id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" <?php echo '' !== $description_id ? 'aria-describedby="' . esc_attr( $description_id ) . '"' : ''; ?>>
+			<option value=""><?php echo esc_html( $none ); ?></option>
+			<?php foreach ( $options as $key => $label ) : ?>
+				<option value="<?php echo esc_attr( (string) $key ); ?>" <?php selected( $selected, (string) $key ); ?>><?php echo esc_html( $label ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<?php
+	}
+
+	/**
+	 * Show a text box for each visitor message.
 	 *
 	 * @param mixed $messages Messages keyed by signup result.
 	 * @return void
 	 */
 	private static function render_message_fields( mixed $messages ): void {
-		$messages = is_array( $messages ) ? $messages : array();
-		$labels   = array(
+		$messages     = is_array( $messages ) ? $messages : array();
+		$labels       = array(
 			'pending'    => __( 'Pending confirmation message', 'ran-emailoctopus-jetpack-forms' ),
 			'subscribed' => __( 'Subscribed message', 'ran-emailoctopus-jetpack-forms' ),
 			'existing'   => __( 'Existing subscriber message', 'ran-emailoctopus-jetpack-forms' ),
 			'failed'     => __( 'Subscription failed message', 'ran-emailoctopus-jetpack-forms' ),
 		);
+		$descriptions = array(
+			'existing' => __( 'If you leave this empty, they see no message.', 'ran-emailoctopus-jetpack-forms' ),
+		);
 		foreach ( $labels as $key => $label ) {
+			$id = 'ran-message-' . $key;
 			?>
-			<p><label for="ran-message-<?php echo esc_attr( $key ); ?>"><strong><?php echo esc_html( $label ); ?></strong></label><br /><textarea class="large-text" id="ran-message-<?php echo esc_attr( $key ); ?>" name="profile[messages][<?php echo esc_attr( $key ); ?>]" rows="3"><?php echo esc_textarea( (string) ( $messages[ $key ] ?? '' ) ); ?></textarea></p>
-			<?php
+			<p><label for="<?php echo esc_attr( $id ); ?>"><strong><?php echo esc_html( $label ); ?></strong></label><br /><textarea <?php echo isset( $descriptions[ $key ] ) ? 'aria-describedby="' . esc_attr( $id . '-description' ) . '"' : ''; ?> class="large-text" id="<?php echo esc_attr( $id ); ?>" name="profile[messages][<?php echo esc_attr( $key ); ?>]" rows="3"><?php echo esc_textarea( (string) ( $messages[ $key ] ?? '' ) ); ?></textarea></p>
+			<?php if ( isset( $descriptions[ $key ] ) ) : ?>
+				<p class="description" id="<?php echo esc_attr( $id . '-description' ); ?>"><?php echo esc_html( $descriptions[ $key ] ); ?></p>
+				<?php
+			endif;
 		}
 	}
 
 	/**
-	 * Ask EmailOctopus for the custom fields in the profile's list.
+	 * Ask EmailOctopus for the custom fields in a profile's list.
 	 *
-	 * @param string $profile_id Profile UUID.
-	 * @return list<array{tag:string,type:string,label:string}>|\WP_Error Custom fields, or why they couldn't be read.
+	 * @param IntegrationProfile|null $profile Profile, or null for a new one.
+	 * @return list<array{tag:string,type:string,label:string}>|\WP_Error Custom fields, or why they couldn't be read. Empty if there is no list yet.
 	 */
-	private static function get_remote_custom_fields( string $profile_id ): array|\WP_Error {
-		$configuration = IntegrationResolver::get_profile( $profile_id );
-		if ( null === $configuration ) {
-			return array();
-		}
-		$config  = $configuration->get_configuration();
-		$list_id = trim( (string) ( $config['emailoctopus_list_id'] ?? '' ) );
+	private static function get_remote_custom_fields( ?IntegrationProfile $profile ): array|\WP_Error {
+		$list_id = null !== $profile ? trim( (string) $profile->get_configuration()['emailoctopus_list_id'] ) : '';
 
 		if ( '' === $list_id ) {
 			return array();
 		}
+
 		$list = EmailOctopusApi::get_list( $list_id );
 		return is_wp_error( $list ) ? $list : EmailOctopusFieldMapper::get_custom_fields( $list );
 	}
@@ -1092,7 +1445,7 @@ final class Admin {
 	 * @param array<int|string,mixed> $input Submitted profile values, not yet sanitized.
 	 * @return array{label:string,form_ids:mixed,destination:array{type:string,id:string}} Step 1 values.
 	 */
-	private static function identity_input( array $input ): array {
+	private static function forms_input( array $input ): array {
 		$value = sanitize_text_field( (string) ( $input['destination_value'] ?? self::destination_value( $input['destination'] ?? array() ) ) );
 		$type  = '';
 		$id    = '';
@@ -1121,35 +1474,29 @@ final class Admin {
 	}
 
 	/**
-	 * Read the saved error message, leaving the record for the editor that restores its input.
+	 * Get the record of the current user's rejected request.
 	 *
-	 * @return string Saved message, or a general one if there isn't one for this user.
+	 * @return array{profile_id:string,section:string,input:array<int|string,mixed>,message:string}|null Record, or null if there isn't one for this user.
 	 */
-	private static function rejected_message() {
-		$key     = self::rejected_state_key();
-		$state   = '' !== $key ? get_transient( $key ) : false;
-		$message = is_array( $state ) ? ( $state['message'] ?? '' ) : '';
-		return is_string( $message ) && '' !== $message ? $message : __( 'The change was not saved.', 'ran-emailoctopus-jetpack-forms' );
+	private static function rejected_state(): ?array {
+		$key   = self::rejected_state_key();
+		$state = '' !== $key ? get_transient( $key ) : false;
+		return is_array( $state ) && isset( $state['profile_id'], $state['section'], $state['message'] ) && is_array( $state['input'] ?? null ) ? $state : null;
 	}
 
 	/**
-	 * Get the values from a save that was refused, once, so they don't have to be typed again.
+	 * Get the step and values from a save that was refused, once, so they don't have to be typed again.
 	 *
 	 * @param string $profile_id Profile UUID, or an empty string for a new profile.
-	 * @param string $section Step they belong to: `identity` or `behaviour`.
-	 * @return array<int|string,mixed>|null Submitted values, not yet sanitized, or null if there are none.
+	 * @return array{profile_id:string,section:string,input:array<int|string,mixed>,message:string}|null Record with input that isn't sanitized yet, or null if there is none.
 	 */
-	private static function rejected_input( string $profile_id, string $section ): ?array {
-		$key = self::rejected_state_key();
-		if ( '' === $key ) {
+	private static function take_rejected_step( string $profile_id ): ?array {
+		$state = self::rejected_state();
+		if ( null === $state || $profile_id !== $state['profile_id'] || ! in_array( $state['section'], SetupSteps::STEPS, true ) ) {
 			return null;
 		}
-		$state = get_transient( $key );
-		if ( ! is_array( $state ) || ( $state['profile_id'] ?? '' ) !== $profile_id || ( $state['section'] ?? '' ) !== $section ) {
-			return null;
-		}
-		delete_transient( $key );
-		return is_array( $state['input'] ?? null ) ? $state['input'] : null;
+		delete_transient( self::rejected_state_key() );
+		return $state;
 	}
 
 	/**
@@ -1190,19 +1537,25 @@ final class Admin {
 	 * @return void
 	 */
 	private static function render_notice(): void {
-		$notice   = isset( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only admin notice.
+		$notice   = self::requested_notice();
 		$messages = array(
-			'created'         => __( 'Profile created. Dependent field choices have been refreshed from the saved forms.', 'ran-emailoctopus-jetpack-forms' ),
-			'identity_saved'  => __( 'Identity and assignment saved. Dependent field choices have been refreshed.', 'ran-emailoctopus-jetpack-forms' ),
-			'behaviour_saved' => __( 'Profile behavior saved.', 'ran-emailoctopus-jetpack-forms' ),
 			'deleted'         => __( 'Profile deleted.', 'ran-emailoctopus-jetpack-forms' ),
 			'health_complete' => __( 'Health check completed.', 'ran-emailoctopus-jetpack-forms' ),
 		);
 		if ( 'error' === $notice ) {
-			self::render_error_box( self::rejected_message() );
+			self::render_error_box( self::rejected_state()['message'] ?? __( 'The change was not saved.', 'ran-emailoctopus-jetpack-forms' ) );
 		} elseif ( isset( $messages[ $notice ] ) ) {
 			echo '<div class="notice notice-success is-dismissible inline"><p>' . esc_html( $messages[ $notice ] ) . '</p></div>';
 		}
+	}
+
+	/**
+	 * Read which result to show from the address.
+	 *
+	 * @return string Notice key, or an empty string.
+	 */
+	private static function requested_notice(): string {
+		return isset( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only admin notice.
 	}
 
 	/**
@@ -1253,11 +1606,14 @@ final class Admin {
 	/**
 	 * Go back to the settings page. This doesn't end the request, so callers must return next.
 	 *
+	 * In the editor, `#ran-next` is what the person should see and use next.
+	 *
 	 * @param array<string,string> $args Query arguments to add.
 	 * @return void
 	 */
 	private static function redirect( array $args = array() ): void {
-		wp_safe_redirect( self::page_url( $args ) );
+		$is_editor = in_array( $args['view'] ?? '', array( 'create', 'edit' ), true );
+		wp_safe_redirect( self::page_url( $args ) . ( $is_editor ? '#ran-next' : '' ) );
 	}
 
 	/**
@@ -1318,44 +1674,44 @@ final class Admin {
 	}
 
 	/**
-	 * Name every assigned form, marking any that the profile editor would call unavailable.
+	 * Name every assigned form, marking any that can't be used now.
 	 *
 	 * @param array<int,int> $form_ids Saved form IDs.
 	 * @return string Names separated by commas, or a translated "None".
 	 */
 	private static function saved_forms_label( array $form_ids ) {
 		$labels = array();
-		foreach ( Settings::normalize_form_ids( $form_ids ) as $form_id ) {
-			$form     = get_post( $form_id );
-			$labels[] = $form instanceof \WP_Post && 'jetpack_form' === $form->post_type && 'publish' === $form->post_status
-				? self::saved_form_label( $form )
+		foreach ( self::name_forms( Settings::normalize_form_ids( $form_ids ) ) as $form_id => $name ) {
+			$labels[] = Settings::is_valid_published_saved_form( $form_id )
+				? $name
 				/* translators: %d: ID of a saved form that is deleted, in the Trash or not published. */
 				: sprintf( __( 'Unavailable form (#%d)', 'ran-emailoctopus-jetpack-forms' ), $form_id );
 		}
-		return empty( $labels ) ? __( 'None', 'ran-emailoctopus-jetpack-forms' ) : implode( ', ', $labels );
+		return empty( $labels ) ? __( 'None', 'ran-emailoctopus-jetpack-forms' ) : implode( wp_get_list_item_separator(), $labels );
 	}
 
 	/**
-	 * Get a saved form's name and ID.
+	 * Name some saved forms, adding the ID only where two have the same name.
 	 *
-	 * @param \WP_Post $form Saved Jetpack form.
-	 * @return string Name, followed by the ID.
+	 * @param array<int,int> $form_ids Saved form IDs.
+	 * @return array<int,string> Names by form ID.
 	 */
-	private static function saved_form_label( \WP_Post $form ): string {
-		$name = '' !== trim( $form->post_title ) ? $form->post_title : __( 'Untitled saved form', 'ran-emailoctopus-jetpack-forms' );
-		return sprintf( '%s (#%d)', $name, $form->ID );
+	private static function name_forms( array $form_ids ): array {
+		return self::tell_apart( array_combine( $form_ids, array_map( array( SetupSteps::class, 'get_form_name' ), $form_ids ) ) );
 	}
 
 	/**
-	 * Get a form field's label, followed by its type.
+	 * Add the ID to each name that something else in the same menu or list also has.
 	 *
-	 * @param array<string,string> $field Field found on a form.
-	 * @return string Label for a menu.
+	 * @param array<int|string,string> $names Names by ID.
+	 * @return array<int|string,string> Names that can all be told apart.
 	 */
-	private static function field_label( array $field ): string {
-		$label = (string) ( $field['label'] ?? $field['key'] ?? '' );
-		$type  = (string) ( $field['type'] ?? '' );
-		return '' !== $type ? sprintf( '%s (%s)', $label, $type ) : $label;
+	private static function tell_apart( array $names ): array {
+		$counts = array_count_values( $names );
+		foreach ( $names as $id => $name ) {
+			$names[ $id ] = 1 < $counts[ $name ] ? sprintf( '%s (#%s)', $name, $id ) : $name;
+		}
+		return $names;
 	}
 
 	/**
