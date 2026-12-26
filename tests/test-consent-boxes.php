@@ -199,7 +199,9 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 
 		JetpackForms::before_render_block( null, $block );
 		$this->assertStringNotContainsString( 'checked', apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ) );
+		$this->assertStringNotContainsString( 'checked', apply_filters( 'grunion_contact_form_field_html', $ticked, '<strong>N&#101;ws</strong>', null ), 'The label has HTML in it.' );
 		$this->assertSame( $ticked, apply_filters( 'grunion_contact_form_field_html', $ticked, 'Brochure', null ), 'Another box on the form.' );
+		$this->assertFalse( EmailOctopusFieldMapper::is_source_label( '!', '' ), 'No box is chosen yet.' );
 
 		$_POST = $page;
 		$this->assertStringNotContainsString( 'checked', apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ), 'Sent without a tick.' );

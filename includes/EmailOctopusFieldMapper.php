@@ -820,12 +820,14 @@ final class EmailOctopusFieldMapper {
 	/**
 	 * Whether a label on a rendered form belongs to the field a profile uses.
 	 *
+	 * HTML is removed first, as it is when the settings read the saved form.
+	 *
 	 * @param string $label Field label.
 	 * @param string $source Key of the profile's field.
 	 * @return bool True if they're the same field.
 	 */
 	public static function is_source_label( string $label, string $source ): bool {
-		return '' !== $source && self::normalize_label( $label ) === self::normalize_source_key( $source );
+		return '' !== $source && self::normalize_label( sanitize_text_field( $label ) ) === self::normalize_source_key( $source );
 	}
 
 	/**
