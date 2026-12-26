@@ -80,12 +80,16 @@ WP_TESTS_DIR=/path/to/wordpress-tests-lib composer test:integration
 pnpm release:verify
 ```
 
-The committed generated asset is
-`languages/ran-emailoctopus-jetpack-forms.pot`. Rebuild it
+The translation template,
+`languages/ran-emailoctopus-jetpack-forms.pot`, is generated. Rebuild it
 with `pnpm make-pot` when relevant source changes require it, then review and
 stage the result. The pre-commit hook checks POT freshness for its configured
 source paths; tooling, documentation, and release-only changes must not cause
 an unnecessary regeneration.
+
+The card styles in `assets/ran-emailoctopus-ui.css`, and the `.json` file
+beside it, come from `@wordpress/ui`. Don't edit them. Run `pnpm run build:ui`
+and commit both files.
 
 ## Quality profile and ownership
 
@@ -114,7 +118,7 @@ This repository uses the RAN `wordpress-plugin` quality profile.
 Use Conventional Commits with one coherent change per commit. `feat:` and
 `fix:` are releasable; use `chore:`, `docs:`, `test:`, `build:`, or `ci:` for
 non-release work. Do not commit `vendor/`, `node_modules/`, `.dex`, test
-caches, editor-local files, or generated artifacts outside the tracked POT.
+caches, editor-local files, or generated files that aren't already tracked.
 
 ## Release automation
 

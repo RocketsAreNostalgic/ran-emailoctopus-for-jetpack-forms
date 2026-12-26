@@ -23,10 +23,14 @@
 
 @media (forced-colors: active) {
 	/* stylelint-disable-next-line rule-empty-line-before -- Prettier removes the empty line. */
-	.ran-admin-shell__logo,
-	.ran-emailoctopus-overview__mark {
+	.ran-admin-shell__logo {
 		background: #e8b1ac;
 		forced-color-adjust: none;
+	}
+
+	/* The other tabs have a transparent underline, which forced colors would show. */
+	.ran-admin-shell nav a:not([aria-current], :hover) {
+		border-color: Canvas;
 	}
 }
 
@@ -51,30 +55,57 @@
 	transform: scaleX(-1);
 }
 
-.ran-emailoctopus-jetpack-forms-footer {
-	margin-block: 20px;
-	margin-inline: 0;
+.ran-emailoctopus-jetpack-forms-admin {
 	max-width: 960px;
-	position: relative;
+}
+
+/* The list of profiles has six columns, so it gets more room. */
+.ran-emailoctopus-jetpack-forms-admin:has(table) {
+	max-width: 1200px;
+}
+
+.ran-emailoctopus-jetpack-forms-footer {
 	text-align: center;
 }
 
-.ran-emailoctopus-jetpack-forms-admin .ran-profile-panel {
-	background: #fff;
-	border: 1px solid #c3c4c7;
-	margin: 20px 0;
-	max-width: 1000px;
-	padding: 20px;
+.ran-emailoctopus-jetpack-forms-admin section {
+	margin-block-end: 20px;
+}
+
+.ran-emailoctopus-jetpack-forms-admin section > div > :first-child {
+	margin-block-start: 0;
+}
+
+.ran-emailoctopus-jetpack-forms-admin section > div > :last-child,
+.ran-emailoctopus-jetpack-forms-admin section > div > form > :last-child {
+	margin-block-end: 0;
+	padding-block-end: 0;
+}
+
+.ran-emailoctopus-jetpack-forms-admin section p {
+	max-width: 44rem;
+}
+
+/* A long list name would otherwise make its menu wider than a phone. */
+.ran-emailoctopus-jetpack-forms-admin select {
+	max-width: min(25rem, 100%);
 }
 
 .ran-emailoctopus-jetpack-forms-admin fieldset {
 	margin: 0 0 24px;
+	min-inline-size: 0;
+}
+
+/* Keeps the two menus for a field apart when they don't fit side by side. */
+.ran-emailoctopus-jetpack-forms-admin fieldset select {
+	margin-block-end: 4px;
 }
 
 .ran-emailoctopus-jetpack-forms-admin legend {
 	font-size: 14px;
 	font-weight: 600;
 	margin-bottom: 8px;
+	padding: 0;
 }
 
 .ran-emailoctopus-jetpack-forms-admin .ran-form-choice {
@@ -82,12 +113,24 @@
 	margin: 8px 0;
 }
 
+/* Lines the name up with "Used on:" beside it. */
+.ran-emailoctopus-jetpack-forms-admin .ran-form-choice label {
+	vertical-align: baseline;
+}
+
+.ran-emailoctopus-jetpack-forms-admin .ran-form-choice > .description {
+	color: #646970;
+	margin-inline-start: 4px;
+}
+
 .ran-emailoctopus-jetpack-forms-admin .ran-form-locations {
 	list-style: disc;
-	margin: 4px 0 8px 28px;
+	margin-block: 4px 8px;
+	margin-inline: 28px 0;
 }
 
 .ran-emailoctopus-jetpack-forms-admin .ran-actions {
+	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
@@ -109,82 +152,83 @@
 	color: #646970;
 }
 
-.ran-emailoctopus-overview {
-	display: grid;
-	gap: 20px;
-	max-width: 960px;
+.ran-emailoctopus-jetpack-forms-admin tbody :is(th, td) {
+	font-size: 13px;
+	font-weight: 400;
+	vertical-align: middle;
 }
 
-.ran-emailoctopus-overview__panel {
-	background: #fff;
-	border: 1px solid #c3c4c7;
-	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
-	padding: 24px;
+/* Too narrow for six columns: each profile becomes a block, with a label on every line. */
+@media (max-width: 782px) {
+	/* stylelint-disable-next-line rule-empty-line-before -- Prettier removes the empty line. */
+	.ran-emailoctopus-jetpack-forms-admin :is(table, tbody, tr, tbody th, td) {
+		display: block;
+	}
+
+	/* Hidden from view, but still there for screen readers. */
+	.ran-emailoctopus-jetpack-forms-admin thead {
+		block-size: 1px;
+		clip-path: inset(50%);
+		inline-size: 1px;
+		overflow: hidden;
+		position: absolute;
+	}
+
+	.ran-emailoctopus-jetpack-forms-admin tbody th {
+		font-weight: 600;
+	}
+
+	.ran-emailoctopus-jetpack-forms-admin td::before {
+		content: attr(data-colname);
+		display: block;
+		font-weight: 600;
+	}
 }
 
-.ran-emailoctopus-overview__panel > :first-child,
-.ran-emailoctopus-overview__resource-group h3 {
-	margin-top: 0;
-}
-
-.ran-emailoctopus-overview__panel > :last-child,
-.ran-emailoctopus-overview__resource-group ul {
-	margin-bottom: 0;
-}
-
-.ran-emailoctopus-overview__header {
+.ran-emailoctopus-overview header {
 	align-items: center;
 	border-block-end: 1px solid #dcdcde;
 	display: flex;
 	gap: 16px;
-	margin-block-end: 18px;
 	padding-block-end: 18px;
 }
 
-.ran-emailoctopus-overview__mark {
-	align-items: center;
+.ran-emailoctopus-overview header img {
 	background: #e8b1ac;
-	block-size: 48px;
 	border-radius: 2px;
-	display: flex;
-	flex: 0 0 auto;
-	inline-size: 48px;
-	justify-content: center;
+	flex: none;
+	forced-color-adjust: none;
+	padding: 8px;
 }
 
-.ran-emailoctopus-overview__heading {
+.ran-emailoctopus-overview h2 {
+	margin: 0;
+}
+
+/* The picture has its description beside it, or below it on a narrow screen. */
+.ran-emailoctopus-overview header + div {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 24px;
+	margin-block-start: 24px;
+}
+
+.ran-emailoctopus-overview header + div img {
+	block-size: auto;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	flex: 1 1 320px;
+	max-inline-size: min(580px, 100%);
 	min-inline-size: 0;
 }
 
-.ran-emailoctopus-overview__integration {
-	color: #7a3e3a;
-	font-weight: 600;
-	margin: 0 0 4px;
-}
-
-.ran-emailoctopus-overview__heading h2 {
+.ran-emailoctopus-overview header + div p {
+	flex: 1 1 220px;
 	margin: 0;
 }
 
-.ran-emailoctopus-overview__resources {
-	display: grid;
-	gap: 16px;
-	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
-
-.ran-emailoctopus-overview__resource-group {
-	background: #f6f7f7;
-	border: 1px solid #dcdcde;
-	padding: 18px;
-}
-
-.ran-emailoctopus-overview__resource-group ul {
-	display: grid;
-	gap: 10px;
+.ran-emailoctopus-overview ~ section ul {
 	list-style: disc;
 	padding-inline-start: 20px;
-}
-
-.ran-emailoctopus-overview__resource-group li {
-	margin: 0;
 }
