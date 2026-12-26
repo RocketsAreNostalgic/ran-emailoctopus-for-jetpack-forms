@@ -95,9 +95,11 @@ Someone who unsubscribed is added back if they tick the box again. If your list 
 
 = Does my site keep a record of who agreed to join? =
 
-Yes, with the response that Jetpack saves. It shows when someone sent the form, what they ticked, which list they asked to join and whether the signup worked.
+Yes, as long as **Save responses** is on for your Jetpack form, which it is unless you turn it off. With it off, Jetpack deletes each response after about a day.
 
-If you delete the response, you delete that record too, so keep it if you may need to show that someone agreed.
+The saved response shows when someone sent the form and what they ticked. The plugin saves the ID of the list they asked to join, and whether the signup worked, with that response in your site's database. Those two don't appear on Jetpack's screens.
+
+If you delete the response, you delete the whole record, so keep it if you may need to show that someone agreed.
 
 = Why isn't my form in the settings? =
 

@@ -487,6 +487,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 
 		$this->assertCount( 1, $api->contacts() );
 		$this->assertSame( '', get_post_meta( $broken_feedback, '_ran_emailoctopus_subscription_status', true ) );
+		$this->assertFalse( metadata_exists( 'post', $broken_feedback, '_ran_emailoctopus_subscription_list_id' ) );
 		$this->assertSame( 'subscribed', get_post_meta( $valid_feedback, '_ran_emailoctopus_subscription_status', true ) );
 	}
 
@@ -750,7 +751,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		};
 		add_filter( 'pre_http_request', $http_mock );
 
-		$this->submit(
+		$feedback = $this->submit(
 			self::PROFILE_A,
 			$form_id,
 			array(
@@ -762,6 +763,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 
 		remove_filter( 'pre_http_request', $http_mock );
 		$this->assertSame( 0, $request_count );
+		$this->assertFalse( metadata_exists( 'post', $feedback, '_ran_emailoctopus_subscription_list_id' ) );
 	}
 
 	/**
