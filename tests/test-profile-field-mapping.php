@@ -350,19 +350,36 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	}
 
 	/**
-	 * Someone already on the list is not an error.
+	 * Someone already on the list is not an error, and the result says what a new signup would get.
 	 *
+	 * @dataProvider data_opt_in_settings
+	 * @param bool   $double_opt_in Whether the list asks people to confirm.
+	 * @param string $outcome       Expected result.
 	 * @return void
 	 */
-	public function test_someone_already_on_the_list_is_reported_as_existing() {
+	public function test_someone_already_on_the_list_is_reported_as_existing( $double_opt_in, $outcome ) {
 		$this->store_profile( 'my-list' );
-		$api           = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
-		$api->existing = array( 'ada@example.com' );
+		$api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
+
+		$api->lists['my-list']['double_opt_in'] = $double_opt_in;
+		$api->existing                          = array( 'ada@example.com' );
 
 		$result = $this->subscribe();
 
 		$api->stop();
-		$this->assertSame( array( 'outcome' => 'existing' ), $result );
+		$this->assertSame( array( 'outcome' => $outcome ), $result );
+	}
+
+	/**
+	 * Both kinds of list.
+	 *
+	 * @return array<string,array{0:bool,1:string}>
+	 */
+	public static function data_opt_in_settings() {
+		return array(
+			'asks people to confirm' => array( true, 'existing_pending' ),
+			'adds people at once'    => array( false, 'existing_subscribed' ),
+		);
 	}
 
 	/**
@@ -460,6 +477,26 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 			),
 			$api->contacts()[1]['body']
 		);
+	}
+
+	/**
+	 * A refused field doesn't give away that someone is already on the list.
+	 *
+	 * @return void
+	 */
+	public function test_refused_field_for_someone_already_on_the_list_is_existing() {
+		$this->store_profile( 'my-list', array( 'Pets' ) );
+		$api           = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list', 'List', true, $this->typed_fields() );
+		$api->existing = array( 'ada@example.com' );
+		$refuse        = static fn( $response, $args ) => str_contains( (string) ( $args['body'] ?? '' ), '"fields"' ) ? RAN_EmailOctopus_Jetpack_Forms_Api_Double::problem( 422, 'Unprocessable content.', '/fields/Pets' ) : $response;
+		add_filter( 'pre_http_request', $refuse, 20, 2 );
+
+		$result = $this->subscribe( array( '1_Pets' => '2' ) );
+
+		remove_filter( 'pre_http_request', $refuse, 20 );
+		$api->stop();
+		$this->assertCount( 2, $api->contacts() );
+		$this->assertSame( array( 'outcome' => 'existing_pending' ), $result );
 	}
 
 	/**

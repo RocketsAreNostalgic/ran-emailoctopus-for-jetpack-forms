@@ -33,7 +33,7 @@ For each one, you can:
 * send signups to any of your EmailOctopus lists.
 * match the form's fields to the ones in your list, and split a full name into first and last.
 * choose the page people see after they press Send.
-* write your own messages for people who have joined, need to confirm by email, or were already on the list.
+* write your own messages for people who have joined or need to confirm by email.
 
 If several forms need the same settings, they can share them.
 
@@ -87,9 +87,9 @@ EmailOctopus then emails a link to each new person. They're on your list as "Pen
 
 = What if someone is already on my list? =
 
-They aren't added again, and their details in EmailOctopus don't change. Your thank-you page tells them they've already signed up.
+They aren't added again, and their details in EmailOctopus don't change. Your thank-you page shows them the same message as a new signup. If theirs were different, anyone could type in someone else's address and find out if that person is on your list. This is known as enumeration.
 
-That means anyone who types in another person's address can find out that it's on your list. If that worries you, rewrite the message for people who are already on the list so that it matches the one for new signups.
+You can write a different message for people who are already on the list, but it gives that away.
 
 Someone who has unsubscribed may still count as being on the list, so ticking the box may not bring them back.
 
@@ -124,7 +124,7 @@ This plugin sends newsletter signups to EmailOctopus.
 * **When someone ticks the box and sends the form,** your site asks EmailOctopus for your list's settings, then sends their email address, any other fields you've matched, and your API key. If they don't tick it, nothing is sent.
 * **When you add a profile, open its settings or run a health check,** your site sends EmailOctopus your API key and asks for the names and fields of your lists. It doesn't send anything about your visitors.
 
-You may need to mention this in your privacy policy. See EmailOctopus's [terms](https://emailoctopus.com/legal/terms) and [privacy policy](https://emailoctopus.com/legal/privacy).
+You may need to mention this in your privacy policy. **Settings → Privacy → Policy Guide** in WordPress has wording you can use. See EmailOctopus's [terms](https://emailoctopus.com/legal/terms) and [privacy policy](https://emailoctopus.com/legal/privacy).
 
 Jetpack handles the form itself under its own terms. See the [Jetpack Privacy Center](https://jetpack.com/support/privacy/) and [Automattic's Terms of Service](https://wordpress.com/tos/).
 
@@ -144,18 +144,19 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 
 = 2.4.0 =
 * The plugin now uses version 2 of EmailOctopus's API. If EmailOctopus labels your API key "legacy", create a new one there and save it in the EmailOctopus plugin. Until you do, nobody new is added to your list.
-* You can choose any list in your account, without making an EmailOctopus form for it first. If a profile uses an EmailOctopus form, choose a list for it before you update, or your profiles won't load.
+* You can choose any list in your account, without making an EmailOctopus form for it first.
 * A box only counts as a yes if people are free to leave it empty. If your form's box can't be used, the settings say what to change.
 * If a value doesn't fit its EmailOctopus field, such as a word in a number field, it's left out and the person is still added.
 * If someone ticks several choices in a field you've matched, all of them are sent, not only the first.
 * A ticked signup box now works on sites that aren't in English. Before, people who ticked it there may not have been added.
 * Fields are no longer missed because their label has a comma or other punctuation in it.
-* If the label of a field you chose contains &, < or >, check that the field is still chosen in the settings after you update. If it isn't, that form won't add anyone to your list until you choose it again.
 * Setting up a signup is now three short steps on one page. The plugin matches the fields it's sure of for you to check, and nobody is added to your list until you save the last step.
 * When you add a signup, a form that's already set up links to its settings.
 * If you change a form or list so that your choices no longer fit, the settings say what to fix. Your saved choices stay until you change them.
 * The list of profiles shows the names of your forms and lists, and an EmailOctopus list without a name appears as "Untitled".
 * Deleting the plugin now removes its settings, and its notes about who signed up, on every site if you use a network.
+* People already on your list see the same message as a new signup, so the message doesn't give away who's on it.
+* There's suggested wording for your privacy policy under Settings → Privacy → Policy Guide, and the ready-made form has a privacy note under its box.
 * The plugin has a new logo, and its settings page has a new header and colors.
 * Tested with WordPress 7.2.
 
@@ -164,4 +165,4 @@ See the [full history on GitHub](https://github.com/RocketsAreNostalgic/ran-emai
 == Upgrade Notice ==
 
 = 2.4.0 =
-Before you update: replace an EmailOctopus API key labeled as legacy, and choose a list for any profile that uses an EmailOctopus form, or your profiles won't load. Afterwards, check that your field choices are still set.
+Before you update, replace your EmailOctopus API key if EmailOctopus labels it "legacy".

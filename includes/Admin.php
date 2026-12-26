@@ -683,11 +683,9 @@ final class Admin {
 			return sprintf( __( '%1$s. They tick “%2$s”.', 'ran-emailoctopus-jetpack-forms' ), wp_sprintf( '%l', $sent ), EmailOctopusFieldMapper::get_source_label( $form_ids, $configuration['newsletter_source'] ) );
 		}
 
-		$page    = get_the_title( $profile->get_success_page_id() );
-		$changed = array_diff_assoc( $profile->get_stored_profile()['messages'], Settings::get_profile_defaults()['messages'] );
+		$page = get_the_title( $profile->get_success_page_id() );
 
-		// Leaving out the message for people already on the list doesn't count as writing your own.
-		return in_array( $changed, array( array(), array( 'existing' => '' ) ), true )
+		return Settings::get_profile_defaults()['messages'] === $profile->get_stored_profile()['messages']
 			/* translators: %s: page title. */
 			? sprintf( __( 'The page %s, with the standard messages.', 'ran-emailoctopus-jetpack-forms' ), $page )
 			/* translators: %s: page title. */
@@ -1426,24 +1424,20 @@ final class Admin {
 	 * @return void
 	 */
 	private static function render_message_fields( mixed $messages ): void {
-		$messages     = is_array( $messages ) ? $messages : array();
-		$labels       = array(
+		$messages = is_array( $messages ) ? $messages : array();
+		$labels   = array(
 			'pending'    => __( 'Pending confirmation message', 'ran-emailoctopus-jetpack-forms' ),
 			'subscribed' => __( 'Subscribed message', 'ran-emailoctopus-jetpack-forms' ),
 			'existing'   => __( 'Existing subscriber message', 'ran-emailoctopus-jetpack-forms' ),
 			'failed'     => __( 'Subscription failed message', 'ran-emailoctopus-jetpack-forms' ),
 		);
-		$descriptions = array(
-			'existing' => __( 'If you leave this empty, they see no message.', 'ran-emailoctopus-jetpack-forms' ),
-		);
 		foreach ( $labels as $key => $label ) {
-			$id = 'ran-message-' . $key;
 			?>
-			<p><label for="<?php echo esc_attr( $id ); ?>"><strong><?php echo esc_html( $label ); ?></strong></label><br /><textarea <?php echo isset( $descriptions[ $key ] ) ? 'aria-describedby="' . esc_attr( $id . '-description' ) . '"' : ''; ?> class="large-text" id="<?php echo esc_attr( $id ); ?>" name="profile[messages][<?php echo esc_attr( $key ); ?>]" rows="3"><?php echo esc_textarea( (string) ( $messages[ $key ] ?? '' ) ); ?></textarea></p>
-			<?php if ( isset( $descriptions[ $key ] ) ) : ?>
-				<p class="description" id="<?php echo esc_attr( $id . '-description' ); ?>"><?php echo esc_html( $descriptions[ $key ] ); ?></p>
-				<?php
-			endif;
+			<p><label for="ran-message-<?php echo esc_attr( $key ); ?>"><strong><?php echo esc_html( $label ); ?></strong></label><br /><textarea class="large-text" id="ran-message-<?php echo esc_attr( $key ); ?>" name="profile[messages][<?php echo esc_attr( $key ); ?>]" rows="3"<?php echo 'existing' === $key ? ' aria-describedby="ran-message-existing-description"' : ''; ?>><?php echo esc_textarea( (string) ( $messages[ $key ] ?? '' ) ); ?></textarea></p>
+			<?php if ( 'existing' === $key ) : ?>
+				<p class="description" id="ran-message-existing-description"><?php esc_html_e( 'Leave this empty to show people already on your list the same message as a new signup. If theirs is different, anyone can type in someone else’s address and find out if that person is on your list. This is known as enumeration.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
+			<?php endif; ?>
+			<?php
 		}
 	}
 

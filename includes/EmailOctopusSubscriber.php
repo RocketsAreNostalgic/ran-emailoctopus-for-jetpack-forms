@@ -35,11 +35,11 @@ final class EmailOctopusSubscriber {
 	 * Add one email address to the profile's EmailOctopus list.
 	 *
 	 * Callers must confirm consent first, because this method doesn't check it. An address
-	 * that is already on the list is reported as `existing`, not as an error.
+	 * that is already on the list isn't an error. Its result also says what a new signup would have got.
 	 *
 	 * @param string                  $email_address Email address the visitor submitted.
 	 * @param array<int|string,mixed> $all_values Submitted Jetpack values, used to fill in mapped fields.
-	 * @return array{outcome:string,fields_error?:\WP_Error}|\WP_Error Result `pending`, `subscribed` or `existing`, or why the signup failed.
+	 * @return array{outcome:string,fields_error?:\WP_Error}|\WP_Error Result `pending`, `subscribed`, `existing_pending` or `existing_subscribed`, or why the signup failed.
 	 *                                                               `fields_error` says why the person was added without the matched fields.
 	 */
 	public function subscribe( $email_address, $all_values = array() ): array|\WP_Error {
@@ -90,7 +90,7 @@ final class EmailOctopusSubscriber {
 		}
 
 		if ( is_wp_error( $saved ) ) {
-			return 409 === ( $saved->get_error_data()['status'] ?? 0 ) ? array( 'outcome' => 'existing' ) : $saved;
+			return 409 === ( $saved->get_error_data()['status'] ?? 0 ) ? array( 'outcome' => 'existing_' . $contact['status'] ) : $saved;
 		}
 
 		$status = $saved['status'] ?? '';

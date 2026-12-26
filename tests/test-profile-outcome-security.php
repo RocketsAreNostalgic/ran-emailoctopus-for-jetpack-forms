@@ -115,7 +115,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Outcome_Security_Test extends WP_Un
 		$feedback_id = self::factory()->post->create();
 
 		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', $page_id ) ) );
-		update_post_meta( $feedback_id, '_ran_emailoctopus_subscription_status', 'existing' );
+		update_post_meta( $feedback_id, '_ran_emailoctopus_subscription_status', 'existing_pending' );
 		$token = $this->token_from_redirect( SubmissionMessages::add_result_to_redirect( get_permalink( $page_id ), $feedback_id, IntegrationResolver::get_profile( self::PROFILE_A ) ) );
 		$this->store_profiles( array() );
 
@@ -123,6 +123,46 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Outcome_Security_Test extends WP_Un
 		$_GET[ SubmissionMessages::RESULT_QUERY_ARG ] = $token;
 
 		$this->assertSame( '', SubmissionMessages::render_shortcode() );
+	}
+
+	/**
+	 * With the messages a new profile starts with, nobody can tell who is already on the list.
+	 *
+	 * @return void
+	 */
+	public function test_default_messages_do_not_reveal_who_is_on_the_list() {
+		$profile             = $this->profile( 'Alpha', $this->create_success_page() );
+		$profile['messages'] = Settings::get_profile_defaults()['messages'];
+
+		$this->assertNotSame( '', $this->shown( $profile, 'pending' ) );
+		$this->assertNotSame( '', $this->shown( $profile, 'subscribed' ) );
+		$this->assertSame( $this->shown( $profile, 'pending' ), $this->shown( $profile, 'existing_pending' ) );
+		$this->assertSame( $this->shown( $profile, 'subscribed' ), $this->shown( $profile, 'existing_subscribed' ) );
+	}
+
+	/**
+	 * Rewriting the message for a new signup doesn't give people already on the list away.
+	 *
+	 * @return void
+	 */
+	public function test_rewritten_message_is_shown_to_people_already_on_the_list() {
+		$profile                         = $this->profile( 'Alpha', $this->create_success_page() );
+		$profile['messages']['existing'] = '';
+
+		$this->assertStringContainsString( 'Alpha pending', $this->shown( $profile, 'existing_pending' ) );
+		$this->assertStringContainsString( 'Alpha subscribed', $this->shown( $profile, 'existing_subscribed' ) );
+	}
+
+	/**
+	 * A profile can still have a message of its own for people already on the list.
+	 *
+	 * @return void
+	 */
+	public function test_custom_existing_message_is_kept() {
+		$profile = $this->profile( 'Alpha', $this->create_success_page() );
+
+		$this->assertStringContainsString( 'Alpha existing', $this->shown( $profile, 'existing_pending' ) );
+		$this->assertStringContainsString( 'Alpha existing', $this->shown( $profile, 'existing_subscribed' ) );
 	}
 
 	/**
@@ -190,6 +230,27 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Outcome_Security_Test extends WP_Un
 
 		$this->assertTrue( constant( 'DONOTCACHEPAGE' ) );
 		$this->assertNotFalse( get_transient( SubmissionMessages::RESULT_TRANSIENT_PREFIX . $token ) );
+	}
+
+	/**
+	 * Get what the success page shows for one result.
+	 *
+	 * @param array<string,mixed> $profile Stored profile.
+	 * @param string              $outcome Signup result.
+	 * @return string
+	 */
+	private function shown( $profile, $outcome ) {
+		$feedback_id = self::factory()->post->create();
+		$page        = get_permalink( $profile['success_page_id'] );
+
+		$this->store_profiles( array( self::PROFILE_A => $profile ) );
+		update_post_meta( $feedback_id, '_ran_emailoctopus_subscription_status', $outcome );
+		$token = $this->token_from_redirect( SubmissionMessages::add_result_to_redirect( $page, $feedback_id, IntegrationResolver::get_profile( self::PROFILE_A ) ) );
+
+		$this->go_to( $page );
+		$_GET[ SubmissionMessages::RESULT_QUERY_ARG ] = $token;
+
+		return SubmissionMessages::render_shortcode();
 	}
 
 	/**

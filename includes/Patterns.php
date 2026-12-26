@@ -74,6 +74,8 @@ final class Patterns {
 	/**
 	 * Build the starter form's block markup, with its labels in the site's language.
 	 *
+	 * The privacy note is a separate paragraph, because the checkbox's label is also its key.
+	 *
 	 * @return string Serialized Jetpack form block with name, email, message and newsletter fields.
 	 */
 	public static function get_contact_form_content(): string {
@@ -83,6 +85,12 @@ final class Patterns {
 		$newsletter_label  = wp_json_encode( __( 'Join our newsletter!', 'ran-emailoctopus-jetpack-forms' ) );
 		$label_placeholder = wp_json_encode( __( 'Add label...', 'ran-emailoctopus-jetpack-forms' ) );
 		$submit_label      = esc_html__( 'Contact us', 'ran-emailoctopus-jetpack-forms' );
+		$privacy_note      = esc_html__( 'We use EmailOctopus to send our newsletter. You can unsubscribe at any time.', 'ran-emailoctopus-jetpack-forms' );
+		$privacy_url       = get_privacy_policy_url();
+
+		if ( '' !== $privacy_url ) {
+			$privacy_note .= sprintf( ' <a href="%1$s">%2$s</a>', esc_url( $privacy_url ), esc_html__( 'Read our privacy policy', 'ran-emailoctopus-jetpack-forms' ) );
+		}
 
 		return trim(
 			sprintf(
@@ -109,6 +117,10 @@ final class Patterns {
 <div><!-- wp:jetpack/option {"placeholder":%4$s,"label":%5$s,"isStandalone":true} /--></div>
 <!-- /wp:jetpack/field-checkbox -->
 
+<!-- wp:paragraph {"fontSize":"small"} -->
+<p class="has-small-font-size">%7$s</p>
+<!-- /wp:paragraph -->
+
 <!-- wp:button {"tagName":"button","type":"submit"} -->
 <div class="wp-block-button"><button type="submit" class="wp-block-button__link wp-element-button">%6$s</button></div>
 <!-- /wp:button --></div>
@@ -118,7 +130,8 @@ final class Patterns {
 				$message_label,
 				$label_placeholder,
 				$newsletter_label,
-				$submit_label
+				$submit_label,
+				$privacy_note
 			)
 		);
 	}

@@ -377,7 +377,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * An empty message for people already on the list is a standard one.
+	 * The finished step says if any message has been changed.
 	 *
 	 * @return void
 	 */
@@ -385,13 +385,15 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$profile_id = $this->create_finished_profile( $this->create_form( $this->full_form() ) );
 		$input      = $this->outcome_choices();
 
-		$input['messages']['existing'] = '';
-		$markup                        = $this->submit( 'save_outcome_step', $input, $profile_id );
+		$this->assertSame( '', $input['messages']['existing'], 'It starts empty, and that still counts as standard.' );
+		$markup = $this->submit( 'save_outcome_step', $input, $profile_id );
 		$this->assertStringContainsString( 'with the standard messages.', $markup );
-		$this->assertStringContainsString( 'This signup is on.', $markup );
-		$this->assertStringContainsString( 'aria-describedby="ran-message-existing-description"', $markup );
 
-		$input['messages']['failed'] = 'Try again.';
+		// The message for people already on the list says why it's best left empty.
+		$this->assertMatchesRegularExpression( '#<textarea[^>]* id="ran-message-existing"[^>]* aria-describedby="ran-message-existing-description"></textarea>#', $markup );
+		$this->assertStringContainsString( 'id="ran-message-existing-description">Leave this empty', $markup );
+
+		$input['messages']['existing'] = 'You are already on the list.';
 		$this->assertStringContainsString( 'with your own messages.', $this->submit( 'save_outcome_step', $input, $profile_id ) );
 	}
 

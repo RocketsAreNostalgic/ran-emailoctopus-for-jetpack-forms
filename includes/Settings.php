@@ -814,9 +814,9 @@ final class Settings {
 	 */
 	private static function get_default_messages(): array {
 		return array(
-			'pending'    => __( 'There’s one more step: please confirm your subscription using the email we’ve just sent you.', 'ran-emailoctopus-jetpack-forms' ),
-			'subscribed' => __( 'You’re now subscribed to our newsletter.', 'ran-emailoctopus-jetpack-forms' ),
-			'existing'   => __( 'This email address has already been registered. If you have not yet confirmed your subscription, use the confirmation email you received earlier.', 'ran-emailoctopus-jetpack-forms' ),
+			'pending'    => __( 'Thanks for signing up. If you need to confirm, you’ll find an email from us in your inbox.', 'ran-emailoctopus-jetpack-forms' ),
+			'subscribed' => __( 'Thanks for signing up to our newsletter.', 'ran-emailoctopus-jetpack-forms' ),
+			'existing'   => '',
 			'failed'     => __( 'Your message has been sent, but we could not add you to the newsletter. Please try again later.', 'ran-emailoctopus-jetpack-forms' ),
 		);
 	}
