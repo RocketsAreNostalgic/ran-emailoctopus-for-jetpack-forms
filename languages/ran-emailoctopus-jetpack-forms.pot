@@ -18,9 +18,9 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: ran-emailoctopus-jetpack-forms.php
-#: includes/Admin.php:72
-#: includes/Admin.php:73
-#: includes/Admin.php:140
+#: includes/Admin.php:76
+#: includes/Admin.php:77
+#: includes/Admin.php:144
 msgid "RAN EmailOctopus for Jetpack Forms"
 msgstr ""
 
@@ -36,7 +36,7 @@ msgstr ""
 
 #. Author of the plugin
 #: ran-emailoctopus-jetpack-forms.php
-#: includes/Admin.php:142
+#: includes/Admin.php:146
 msgid "Rockets Are Nostalgic"
 msgstr ""
 
@@ -45,209 +45,180 @@ msgstr ""
 msgid "https://github.com/RocketsAreNostalgic"
 msgstr ""
 
-#: includes/Admin.php:91
-#: includes/Admin.php:161
+#: includes/Admin.php:95
+#: includes/Admin.php:166
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin.php:110
+#: includes/Admin.php:114
 msgid "RAN GitHub"
 msgstr ""
 
-#: includes/Admin.php:153
+#: includes/Admin.php:157
 msgid "RAN EmailOctopus"
 msgstr ""
 
-#: includes/Admin.php:156
+#: includes/Admin.php:161
 msgid "Overview"
 msgstr ""
 
 #. translators: %s: current year.
-#: includes/Admin.php:194
+#: includes/Admin.php:198
 #, php-format
 msgid "Copyright © %s"
 msgstr ""
 
-#: includes/Admin.php:237
-msgid "EmailOctopus + Jetpack Forms"
-msgstr ""
-
 #: includes/Admin.php:238
-msgid "EmailOctopus subscriptions for Jetpack Forms"
-msgstr ""
-
-#: includes/Admin.php:241
-msgid "RAN EmailOctopus for Jetpack Forms connects selected saved Jetpack forms to an EmailOctopus list while leaving Jetpack responsible for the form, notifications and feedback storage."
+msgid "Add a mailing list signup to your Jetpack forms"
 msgstr ""
 
 #: includes/Admin.php:242
-msgid "Each integration profile owns its assigned forms, destination, field mappings, success page and visitor messages. Unassigned forms continue through Jetpack without EmailOctopus subscription behavior."
+msgid "Put a box to tick on your Jetpack form, and anyone who ticks it is added to your EmailOctopus list when they press Send. Everyone else's message reaches you as usual, and their address stays out of your list."
 msgstr ""
 
-#: includes/Admin.php:246
+#: includes/Admin.php:248
 msgid "Documentation and support"
 msgstr ""
 
-#: includes/Admin.php:249
+#: includes/Admin.php:250
+msgid "Read the documentation"
+msgstr ""
+
 #: includes/Admin.php:251
-msgid "Jetpack Forms"
-msgstr ""
-
-#: includes/Admin.php:252
-msgid "How to create a WordPress contact form"
-msgstr ""
-
-#: includes/Admin.php:253
 msgid "Jetpack Form block support"
 msgstr ""
 
-#: includes/Admin.php:257
-msgid "EmailOctopus"
-msgstr ""
-
-#: includes/Admin.php:259
+#: includes/Admin.php:252
 msgid "Integrating EmailOctopus with WordPress"
 msgstr ""
 
-#: includes/Admin.php:260
-msgid "Creating and managing lists"
-msgstr ""
-
-#: includes/Admin.php:261
-msgid "EmailOctopus API documentation"
-msgstr ""
-
-#: includes/Admin.php:265
-msgid "Plugin support"
-msgstr ""
-
-#: includes/Admin.php:267
+#: includes/Admin.php:253
 msgid "Report an issue on GitHub"
 msgstr ""
 
-#: includes/Admin.php:268
-msgid "Plugin repository"
-msgstr ""
-
-#: includes/Admin.php:391
+#: includes/Admin.php:374
 msgid "This profile changed before the health check ran. Reload and try again."
 msgstr ""
 
-#: includes/Admin.php:425
+#: includes/Admin.php:412
+msgid "No integration profiles yet"
+msgstr ""
+
+#: includes/Admin.php:412
+msgid "Integration profiles"
+msgstr ""
+
+#: includes/Admin.php:413
 msgid "Each integration profile owns its saved Jetpack forms, EmailOctopus destination, mappings, success page and visitor messages."
 msgstr ""
 
-#: includes/Admin.php:426
+#: includes/Admin.php:415
+msgid "Create a profile to assign saved Jetpack forms and configure their EmailOctopus behavior."
+msgstr ""
+
+#: includes/Admin.php:417
 msgid "Add integration profile"
 msgstr ""
 
 #: includes/Admin.php:438
-msgid "No integration profiles yet"
+msgid "Assigned forms"
 msgstr ""
 
 #: includes/Admin.php:439
-msgid "Create a profile to assign saved Jetpack forms and configure their EmailOctopus behavior."
+#: includes/Admin.php:941
+#: includes/HealthCheck.php:288
+#: includes/HealthCheck.php:291
+msgid "EmailOctopus destination"
+msgstr ""
+
+#: includes/Admin.php:440
+msgid "Coverage"
+msgstr ""
+
+#: includes/Admin.php:441
+msgid "Last health result"
+msgstr ""
+
+#: includes/Admin.php:442
+msgid "Actions"
 msgstr ""
 
 #: includes/Admin.php:447
 msgid "Profile"
 msgstr ""
 
-#: includes/Admin.php:448
-msgid "Assigned forms"
-msgstr ""
-
-#: includes/Admin.php:449
-#: includes/Admin.php:933
-#: includes/HealthCheck.php:288
-#: includes/HealthCheck.php:291
-msgid "EmailOctopus destination"
-msgstr ""
-
-#: includes/Admin.php:450
-msgid "Coverage"
-msgstr ""
-
-#: includes/Admin.php:451
-msgid "Last health result"
-msgstr ""
-
-#: includes/Admin.php:452
-msgid "Actions"
-msgstr ""
-
 #. translators: 1: routing count, 2: selected count, 3: subscription count.
-#: includes/Admin.php:471
+#: includes/Admin.php:469
 #, php-format
 msgid "%1$d/%2$d routed; %3$d subscribed"
 msgstr ""
 
-#: includes/Admin.php:475
+#: includes/Admin.php:473
 msgid "Not checked"
 msgstr ""
 
-#: includes/Admin.php:475
+#: includes/Admin.php:473
 msgid "Stale"
 msgstr ""
 
-#: includes/Admin.php:488
+#: includes/Admin.php:486
 msgid "Edit"
 msgstr ""
 
-#: includes/Admin.php:501
+#: includes/Admin.php:499
 msgid "Delete"
 msgstr ""
 
-#: includes/Admin.php:520
-#: includes/Admin.php:627
-#: includes/Admin.php:659
+#: includes/Admin.php:518
+#: includes/Admin.php:629
+#: includes/Admin.php:665
 #: includes/Settings.php:832
 msgid "That integration profile no longer exists."
 msgstr ""
 
-#: includes/Admin.php:544
+#: includes/Admin.php:543
 msgid "Create integration profile"
 msgstr ""
 
-#: includes/Admin.php:544
+#: includes/Admin.php:543
 msgid "Step 1 — Identity and assignment"
 msgstr ""
 
-#: includes/Admin.php:545
-#: includes/Admin.php:679
+#: includes/Admin.php:544
+#: includes/Admin.php:686
 msgid "Back to integrations"
 msgstr ""
 
-#: includes/Admin.php:546
+#: includes/Admin.php:545
 msgid "Save this stage to refresh the field choices in Step 2. It never clears behavior saved below."
 msgstr ""
 
-#: includes/Admin.php:557
+#: includes/Admin.php:556
 msgid "Profile name"
 msgstr ""
 
-#: includes/Admin.php:562
+#: includes/Admin.php:561
 msgid "Save and refresh field choices"
 msgstr ""
 
-#: includes/Admin.php:584
+#: includes/Admin.php:585
 msgid "Step 2 — Behavior"
 msgstr ""
 
-#: includes/Admin.php:585
+#: includes/Admin.php:586
 msgid "These choices are derived from the forms persisted in Step 1. This save never changes form ownership or the EmailOctopus destination."
 msgstr ""
 
-#: includes/Admin.php:591
+#: includes/Admin.php:592
 #: includes/HealthCheck.php:361
 msgid "Email source"
 msgstr ""
 
-#: includes/Admin.php:592
+#: includes/Admin.php:593
 msgid "Newsletter consent source"
 msgstr ""
 
-#: includes/Admin.php:595
+#: includes/Admin.php:596
 #: includes/HealthCheck.php:262
 #: includes/HealthCheck.php:268
 #: includes/HealthCheck.php:272
@@ -255,225 +226,225 @@ msgstr ""
 msgid "Success page"
 msgstr ""
 
-#: includes/Admin.php:602
+#: includes/Admin.php:603
 msgid "— Select a published page —"
 msgstr ""
 
-#: includes/Admin.php:610
+#: includes/Admin.php:611
 msgid "Success-page shortcode"
 msgstr ""
 
-#: includes/Admin.php:611
+#: includes/Admin.php:612
 msgid "This is the plugin's only success-page shortcode; every integration profile uses it. Each profile selects one success page, and every form assigned to it shares that page and its visitor messages. Use separate profiles for forms that need different success pages or messages. Multiple profiles may select the same success page because the one-time result token selects the correct profile message."
 msgstr ""
 
-#: includes/Admin.php:612
+#: includes/Admin.php:613
 msgid "Save profile behavior"
 msgstr ""
 
-#: includes/Admin.php:634
+#: includes/Admin.php:637
 msgid "Delete integration profile"
 msgstr ""
 
 #. translators: %s: profile label.
-#: includes/Admin.php:635
+#: includes/Admin.php:638
 #, php-format
 msgid "Delete “%s”? Its assigned forms will return to native Jetpack handling."
 msgstr ""
 
 #. translators: %s: profile label.
-#: includes/Admin.php:636
+#: includes/Admin.php:639
 msgid "Assigned forms:"
 msgstr ""
 
-#: includes/Admin.php:637
+#: includes/Admin.php:640
 msgid "EmailOctopus destination:"
 msgstr ""
 
-#: includes/Admin.php:643
+#: includes/Admin.php:647
 msgid "Delete profile"
 msgstr ""
 
-#: includes/Admin.php:644
+#: includes/Admin.php:648
 msgid "Cancel"
 msgstr ""
 
 #. translators: %s: profile label.
-#: includes/Admin.php:667
+#: includes/Admin.php:674
 #, php-format
 msgid "Health — %s"
 msgstr ""
 
-#: includes/Admin.php:671
+#: includes/Admin.php:678
 msgid "State:"
 msgstr ""
 
-#: includes/Admin.php:697
+#: includes/Admin.php:705
 msgid "Health"
 msgstr ""
 
-#: includes/Admin.php:733
+#: includes/Admin.php:741
 msgid "Saved Jetpack forms"
 msgstr ""
 
-#: includes/Admin.php:734
+#: includes/Admin.php:742
 msgid "One saved form can belong to only one profile. Clear every checkbox to leave this profile intentionally unassigned."
 msgstr ""
 
 #. translators: %s: owning profile label.
-#: includes/Admin.php:749
+#: includes/Admin.php:757
 #, php-format
 msgid " — assigned to %s"
 msgstr ""
 
 #. translators: %d: unavailable stored form ID.
-#: includes/Admin.php:755
+#: includes/Admin.php:763
 #, php-format
 msgid "Unavailable selected form #%d — uncheck to remove"
 msgstr ""
 
-#: includes/Admin.php:760
+#: includes/Admin.php:768
 msgid "No published saved Jetpack forms are available."
 msgstr ""
 
-#: includes/Admin.php:774
+#: includes/Admin.php:782
 msgid " — not currently used in published, scheduled, private, pending, or draft content."
 msgstr ""
 
-#: includes/Admin.php:779
+#: includes/Admin.php:787
 msgid "Used on:"
 msgstr ""
 
-#: includes/Admin.php:839
+#: includes/Admin.php:847
 msgid "Untitled content"
 msgstr ""
 
 #. translators: 1: content title, 2: content type, 3: content status.
-#: includes/Admin.php:842
+#: includes/Admin.php:850
 #, php-format
 msgid "%1$s (%2$s, %3$s)"
 msgstr ""
 
 #. translators: Shown in place of an EmailOctopus list name that is empty.
-#: includes/Admin.php:921
+#: includes/Admin.php:929
 msgid "Untitled"
 msgstr ""
 
 #. translators: 1: list name, 2: list ID.
-#: includes/Admin.php:925
+#: includes/Admin.php:933
 #, php-format
 msgid "List: %1$s (%2$s)"
 msgstr ""
 
 #. translators: %s: stored destination value.
-#: includes/Admin.php:930
+#: includes/Admin.php:938
 #, php-format
 msgid "Stored destination unavailable from API: %s"
 msgstr ""
 
-#: includes/Admin.php:935
-#: includes/Admin.php:962
+#: includes/Admin.php:943
+#: includes/Admin.php:970
 msgid "— Not configured —"
 msgstr ""
 
-#: includes/Admin.php:944
+#: includes/Admin.php:952
 msgid "The stored choice is preserved."
 msgstr ""
 
 #. translators: %s: stale source key.
-#: includes/Admin.php:966
-#: includes/Admin.php:1022
+#: includes/Admin.php:974
+#: includes/Admin.php:1030
 #, php-format
 msgid "Stored unavailable source: %s"
 msgstr ""
 
-#: includes/Admin.php:1003
+#: includes/Admin.php:1011
 msgid "Custom field mappings"
 msgstr ""
 
-#: includes/Admin.php:1007
+#: includes/Admin.php:1015
 msgid "Stored mappings remain available and will not be rewritten unless this stage is saved."
 msgstr ""
 
-#: includes/Admin.php:1011
+#: includes/Admin.php:1019
 msgid "No custom EmailOctopus fields are available for this destination."
 msgstr ""
 
-#: includes/Admin.php:1016
+#: includes/Admin.php:1024
 msgid "— Do not send —"
 msgstr ""
 
 #. translators: %s: EmailOctopus field tag.
-#: includes/Admin.php:1028
+#: includes/Admin.php:1036
 #, php-format
 msgid "Transform for %s"
 msgstr ""
 
-#: includes/Admin.php:1048
+#: includes/Admin.php:1056
 msgid "Pending confirmation message"
 msgstr ""
 
-#: includes/Admin.php:1049
+#: includes/Admin.php:1057
 msgid "Subscribed message"
 msgstr ""
 
-#: includes/Admin.php:1050
+#: includes/Admin.php:1058
 msgid "Existing subscriber message"
 msgstr ""
 
-#: includes/Admin.php:1051
+#: includes/Admin.php:1059
 msgid "Subscription failed message"
 msgstr ""
 
-#: includes/Admin.php:1124
+#: includes/Admin.php:1132
 msgid "The change was not saved."
 msgstr ""
 
-#: includes/Admin.php:1187
+#: includes/Admin.php:1195
 msgid "Profile created. Dependent field choices have been refreshed from the saved forms."
 msgstr ""
 
-#: includes/Admin.php:1188
+#: includes/Admin.php:1196
 msgid "Identity and assignment saved. Dependent field choices have been refreshed."
 msgstr ""
 
-#: includes/Admin.php:1189
+#: includes/Admin.php:1197
 msgid "Profile behavior saved."
 msgstr ""
 
-#: includes/Admin.php:1190
+#: includes/Admin.php:1198
 msgid "Profile deleted."
 msgstr ""
 
-#: includes/Admin.php:1191
+#: includes/Admin.php:1199
 msgid "Health check completed."
 msgstr ""
 
-#: includes/Admin.php:1238
+#: includes/Admin.php:1246
 msgid "You are not allowed to manage integration profiles."
 msgstr ""
 
 #. translators: %s: EmailOctopus list name, or its ID when the name is not known.
-#: includes/Admin.php:1307
+#: includes/Admin.php:1315
 #, php-format
 msgid "List: %s"
 msgstr ""
 
-#: includes/Admin.php:1309
+#: includes/Admin.php:1317
 msgid "Not configured"
 msgstr ""
 
 #. translators: %d: ID of a saved form that is deleted, in the Trash or not published.
-#: includes/Admin.php:1325
+#: includes/Admin.php:1333
 #, php-format
 msgid "Unavailable form (#%d)"
 msgstr ""
 
-#: includes/Admin.php:1327
+#: includes/Admin.php:1335
 msgid "None"
 msgstr ""
 
-#: includes/Admin.php:1337
+#: includes/Admin.php:1345
 #: includes/HealthCheck.php:306
 msgid "Untitled saved form"
 msgstr ""

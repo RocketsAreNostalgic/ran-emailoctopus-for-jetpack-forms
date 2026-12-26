@@ -1,7 +1,12 @@
 export default {
 	extends: ['@rocketsarenostalgic/quality-config/stylelint/wordpress'],
-	// Generated from the immutable Admin Shell dependency; checked by Composer parity.
-	ignoreFiles: ['assets/ran-admin-shell.css', 'dist/**', 'vendor/**'],
+	// Generated files. Composer checks the Admin Shell one, and `build:ui --check` the card styles.
+	ignoreFiles: [
+		'assets/ran-admin-shell.css',
+		'assets/ran-emailoctopus-ui.css',
+		'dist/**',
+		'vendor/**',
+	],
 	rules: {
 		// The shared rule allows only kebab-case. The shipped class names use BEM
 		// elements (block__element), and renaming them would change the admin markup.

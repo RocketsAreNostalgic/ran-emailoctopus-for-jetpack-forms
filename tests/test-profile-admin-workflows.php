@@ -332,6 +332,20 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	}
 
 	/**
+	 * Without profiles, the index explains how to start and shows no table.
+	 *
+	 * @return void
+	 */
+	public function test_empty_index_explains_how_to_start() {
+		$markup = $this->render_view( array() );
+
+		$this->assertStringContainsString( 'No integration profiles yet</h2>', $markup );
+		$this->assertStringContainsString( 'Create a profile to assign saved Jetpack forms', $markup );
+		$this->assertStringContainsString( 'Add integration profile</a>', $markup );
+		$this->assertStringNotContainsString( '<table', $markup );
+	}
+
+	/**
 	 * The index names forms and destinations, using names seen when a profile was opened.
 	 *
 	 * @return void
@@ -346,7 +360,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 
 		$markup = $this->render_view( array() );
 		$this->assertStringContainsString( 'Newsletter signup (#' . $form_id . '), Unavailable form (#' . $gone_id . '), Unavailable form (#' . $trash_id . ')</td>', $markup );
-		$this->assertStringContainsString( '<td>List: list-one</td>', $markup );
+		$this->assertStringContainsString( '>List: list-one</td>', $markup );
 
 		$api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-one', 'Weekly <b>news</b>' );
 		$this->render_view(
@@ -355,17 +369,17 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 				'profile_id' => $id,
 			)
 		);
-		$this->assertStringContainsString( '<td>List: Weekly news</td>', $this->render_view( array() ) );
+		$this->assertStringContainsString( '>List: Weekly news</td>', $this->render_view( array() ) );
 
 		$api->with_list( 'list-one', 'Monthly news' );
 		$this->clear_response_cache();
 		EmailOctopusApi::get_list( 'list-one' );
-		$this->assertStringContainsString( '<td>List: Monthly news</td>', $this->render_view( array() ) );
+		$this->assertStringContainsString( '>List: Monthly news</td>', $this->render_view( array() ) );
 
 		$api->with_list( 'list-one', '' );
 		$this->clear_response_cache();
 		EmailOctopusApi::get_list( 'list-one' );
-		$this->assertStringContainsString( '<td>List: list-one</td>', $this->render_view( array() ) );
+		$this->assertStringContainsString( '>List: list-one</td>', $this->render_view( array() ) );
 		$api->stop();
 	}
 
@@ -412,10 +426,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			$this->assertSame( 1, substr_count( $markup, 'wp-header-end' ) );
 			$this->assertLessThan( strpos( $markup, 'class="ran-admin-shell"' ), strpos( $markup, 'wp-header-end' ) );
 			$this->assertMatchesRegularExpression( '#assets/ran-emailoctopus-mark\.svg[^"]*" width="40" height="40" alt=""#', $markup );
-			$this->assertStringContainsString( '>Settings</a>', $markup );
-			$this->assertStringContainsString( '>Overview</a>', $markup );
-			$overview_position = strpos( $markup, '>Overview</a>' );
-			$settings_position = strpos( $markup, '>Settings</a>' );
+			$this->assertStringContainsString( '>Settings<', $markup );
+			$this->assertStringContainsString( '>Overview<', $markup );
+			$overview_position = strpos( $markup, '>Overview<' );
+			$settings_position = strpos( $markup, '>Settings<' );
 			$this->assertNotFalse( $overview_position );
 			$this->assertNotFalse( $settings_position );
 			$this->assertLessThan( $settings_position, $overview_position );
@@ -424,7 +438,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			$this->assertStringContainsString( '>Rockets Are Nostalgic</a>', $markup );
 			$this->assertMatchesRegularExpression( '#assets/ran-emailoctopus-header\.svg[^"]*" width="1200" height="84"#', $markup );
 			$this->assertStringNotContainsString( 'ran-admin-shell__actions', $markup );
-			$this->assertStringNotContainsString( '<style>', $markup );
+			$this->assertStringContainsString( 'ran-section-navigation', $markup );
+			$this->assertStringContainsString( 'ran-emailoctopus-ui-card__content', $markup );
 			$this->assertLessThan( strpos( $markup, '<div class="wrap' ), strpos( $markup, 'class="ran-admin-shell' ) );
 		}
 	}
@@ -451,11 +466,11 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$this->assertSame( 0, $request_count );
 		$this->assertSame( 1, substr_count( $markup, '<h1 ' ) );
 		$this->assertSame( 1, substr_count( $markup, 'aria-current="page"' ) );
-		$this->assertStringContainsString( 'EmailOctopus subscriptions for Jetpack Forms', $markup );
-		$this->assertStringContainsString( 'EmailOctopus + Jetpack Forms', $markup );
-		$this->assertMatchesRegularExpression( '#assets/ran-emailoctopus-mark\.svg[^"]*" width="32" height="32" alt=""#', $markup );
+		$this->assertStringContainsString( 'Add a mailing list signup to your Jetpack forms', $markup );
+		$this->assertMatchesRegularExpression( '#assets/ran-emailoctopus-mark\.svg[^"]*" width="48" height="48" alt=""#', $markup );
+		$this->assertMatchesRegularExpression( '#assets/ran-emailoctopus-signup\.svg[^"]*" width="1200" height="676" alt=""#', $markup );
 		$this->assertDoesNotMatchRegularExpression( '#assets/(?!ran-emailoctopus-)[^"]+\.svg#', $markup );
-		$this->assertStringContainsString( 'https://jetpack.com/forms/', $markup );
+		$this->assertStringContainsString( 'https://jetpack.com/support/jetpack-blocks/contact-form/', $markup );
 		$this->assertStringContainsString( 'https://help.emailoctopus.com/article/92-integrating-with-wordpress', $markup );
 		$this->assertStringContainsString( 'https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms/issues', $markup );
 		$this->assertStringNotContainsString( 'ran_emailoctopus_jetpack_forms_create_profile', $markup );
@@ -483,14 +498,16 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	public function test_admin_styles_enqueue_only_on_exact_settings_screen() {
 		Admin::enqueue_assets( 'dashboard' );
 		$this->assertFalse( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
+		$this->assertFalse( wp_style_is( Admin::UI_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_style_is( Admin::ADMIN_STYLE_HANDLE, 'enqueued' ) );
 
 		Admin::enqueue_assets( 'settings_page_' . Admin::PAGE_SLUG );
 		$this->assertTrue( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
+		$this->assertTrue( wp_style_is( Admin::UI_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertTrue( wp_style_is( Admin::ADMIN_STYLE_HANDLE, 'enqueued' ) );
 
 		$styles = wp_styles();
-		$this->assertSame( array( Admin::SHELL_STYLE_HANDLE ), $styles->registered[ Admin::ADMIN_STYLE_HANDLE ]->deps );
+		$this->assertSame( array( Admin::SHELL_STYLE_HANDLE, Admin::UI_STYLE_HANDLE ), $styles->registered[ Admin::ADMIN_STYLE_HANDLE ]->deps );
 	}
 
 	/**
@@ -510,7 +527,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$markup = (string) ob_get_clean();
 
 		$this->assertStringNotContainsString( 'Create integration profile', $markup );
-		$this->assertStringContainsString( 'EmailOctopus subscriptions for Jetpack Forms', $markup );
+		$this->assertStringContainsString( 'Add a mailing list signup to your Jetpack forms', $markup );
 		$this->assertSame( 1, substr_count( $markup, 'aria-current="page"' ) );
 	}
 
@@ -543,8 +560,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			Admin::render_page();
 			$markup = (string) ob_get_clean();
 
-			$this->assertStringNotContainsString( 'EmailOctopus subscriptions for Jetpack Forms', $markup );
-			$this->assertStringContainsString( 'aria-current="page">Settings</a>', $markup );
+			$this->assertStringNotContainsString( 'Add a mailing list signup to your Jetpack forms', $markup );
+			$this->assertStringContainsString( 'aria-current="page">Settings<', $markup );
 		}
 	}
 
@@ -560,8 +577,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			Admin::render_page();
 			$markup = (string) ob_get_clean();
 
-			$this->assertStringContainsString( 'EmailOctopus subscriptions for Jetpack Forms', $markup );
-			$this->assertStringContainsString( 'aria-current="page">Overview</a>', $markup );
+			$this->assertStringContainsString( 'Add a mailing list signup to your Jetpack forms', $markup );
+			$this->assertStringContainsString( 'aria-current="page">Overview<', $markup );
 		}
 	}
 
@@ -580,8 +597,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		Admin::render_page();
 		$markup = (string) ob_get_clean();
 
-		$this->assertStringContainsString( 'EmailOctopus subscriptions for Jetpack Forms', $markup );
-		$this->assertStringContainsString( 'aria-current="page">Overview</a>', $markup );
+		$this->assertStringContainsString( 'Add a mailing list signup to your Jetpack forms', $markup );
+		$this->assertStringContainsString( 'aria-current="page">Overview<', $markup );
 		$this->assertStringNotContainsString( 'Create integration profile', $markup );
 	}
 

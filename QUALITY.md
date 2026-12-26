@@ -27,7 +27,7 @@ pnpm release:verify
 ```
 
 - `composer check` covers the shared page header, coding standards, PHP syntax, and PHPStan at level 5. It also tests the checks themselves, such as that every PHP file is included.
-- `pnpm check` covers `package.json`, JavaScript, styles, formatting and the release workflow.
+- `pnpm check` covers `package.json`, JavaScript, styles, formatting and the release workflow. It also checks that the card styles in `assets/` match `@wordpress/ui`. If they don't, run `pnpm run build:ui` and commit both files it writes.
 - `pnpm check:generated` updates the translation template, and fails if that changes it. The template records line numbers, so run this after any PHP change and commit the result.
 - `pnpm release:verify` builds the plugin ZIP twice in a temporary folder, and checks its contents and that both copies are identical.
 

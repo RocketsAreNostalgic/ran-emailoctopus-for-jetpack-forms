@@ -7,5 +7,6 @@ vendor/
 CHANGELOG.md
 pnpm-lock.yaml
 assets/ran-admin-shell.css
+assets/ran-emailoctopus-ui.*
 includes/generated/ran-admin-shell.php
 includes/generated/ran-admin-shell.provenance.json

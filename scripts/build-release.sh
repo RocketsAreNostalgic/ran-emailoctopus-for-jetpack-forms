@@ -42,6 +42,9 @@ while IFS= read -r release_path; do
 	esac
 done < release-contents.txt
 
+# This records where the card styles came from. Only the checks read it.
+rm "$stage/$slug/assets/ran-emailoctopus-ui.json"
+
 # Keep archive bytes stable across machines and repeated builds. ZIP stores
 # entry timestamps and filesystem metadata unless they are normalized first.
 find "$stage/$slug" -exec touch -t 200001010000 {} +
@@ -54,22 +57,24 @@ find "$stage/$slug" -exec touch -t 200001010000 {} +
 unzip -t "$archive" >/dev/null
 unzip -Z1 "$archive" | grep -qx "$slug/ran-emailoctopus-jetpack-forms.php"
 
-for shell_path in \
+for asset_path in \
 	"$slug/assets/admin.css" \
 	"$slug/assets/ran-admin-shell.css" \
 	"$slug/assets/ran-emailoctopus-header.svg" \
 	"$slug/assets/ran-emailoctopus-mark.svg" \
+	"$slug/assets/ran-emailoctopus-signup.svg" \
+	"$slug/assets/ran-emailoctopus-ui.css" \
 	"$slug/includes/generated/ran-admin-shell.php" \
 	"$slug/includes/generated/ran-admin-shell.provenance.json"
 do
-	if ! unzip -Z1 "$archive" | grep -qx "$shell_path"; then
-		echo "Release archive is missing synchronized admin-shell resource: $shell_path" >&2
+	if ! unzip -Z1 "$archive" | grep -qx "$asset_path"; then
+		echo "Release archive is missing a settings page file: $asset_path" >&2
 		exit 1
 	fi
 done
 
-if unzip -Z1 "$archive" | grep -Eq "^$slug/(vendor|ran-admin-shell.json)(/|$)"; then
-	echo 'Development-only admin-shell package files leaked into the release archive.' >&2
+if unzip -Z1 "$archive" | grep -Eq "^$slug/(vendor|ran-admin-shell.json|assets/ran-emailoctopus-ui.json)(/|$)"; then
+	echo 'Development-only package files leaked into the release archive.' >&2
 	exit 1
 fi
 
