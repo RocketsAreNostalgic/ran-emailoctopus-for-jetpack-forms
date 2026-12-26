@@ -38,7 +38,7 @@ The plugin doesn't update itself. To update, upload the ZIP from a newer release
 
 Nobody is added to your list until the email field, the checkbox and the success page are all set.
 
-To start from a ready-made form, add the **Contact Newsletter Form** pattern to a page. It's in the **RAN EmailOctopus Forms** category. Jetpack saves it as a form for you.
+To start from a ready-made form, add the **Contact Newsletter Form** pattern to a page. It's in the **RAN EmailOctopus Forms** category, and has a short privacy note under the box. Jetpack saves it as a form for you.
 
 ## Use
 
@@ -75,7 +75,7 @@ A field's key is its label in lowercase, with anything other than a to z and 0 t
 - **Only a checkbox or Jetpack's consent field counts as a yes:** you can't use a dropdown or a set of choices. The consent field can count sending the form as saying yes, so only choose that for a form that does nothing but sign people up, and says so.
 - **Field labels:** each field you use needs its own label, with at least one letter from a to z, or a number, in it. A label written entirely in another alphabet, such as "Новости", can't be chosen in the settings. Forms that share a profile need the same labels, on the same kinds of field.
 - **Fields with a set format:** a value that doesn't fit the field in EmailOctopus is left out, and the person is still added. A number field needs a whole number, and a choice has to match one of the choices in your list exactly. A date field needs a date like 2026-12-31, so set the date field on your Jetpack form to that format.
-- **People already on your list:** they aren't added again, and their details in EmailOctopus don't change. Someone who has unsubscribed may still count as being on the list.
+- **People already on your list:** they aren't added again, and their details in EmailOctopus don't change. By default they see the same message as a new signup. If theirs were different, anyone could type in someone else's address and find out if that person is on your list, which is known as enumeration. You can write a different message for them, but it gives that away. Someone who has unsubscribed may still count as being on the list.
 - **Page caching:** if a visitor sees a saved copy of the page that's more than about 12 hours old, their signup may be skipped. Leave pages with these forms out of your cache, or clear it more often than that.
 - **On multisite:** each site has its own profiles and its own EmailOctopus key. To activate the plugin for the whole network, activate Jetpack for the network first.
 - **Deleting the plugin:** this removes its profiles, the EmailOctopus names it saved, and its notes about who signed up from your saved responses, on every site if you use a network. The responses, your EmailOctopus key and the people on your list stay.
@@ -85,7 +85,7 @@ A field's key is its label in lowercase, with anything other than a to z and 0 t
 - **When someone ticks the box and sends the form,** your site asks EmailOctopus for your list's settings, then sends their email address, any other fields you've matched, and your API key. If they don't tick it, nothing is sent.
 - **When you add a profile, open its settings or run a health check,** your site sends your API key and asks for the names and fields of your lists. It doesn't send anything about your visitors.
 
-You're responsible for your own EmailOctopus and Jetpack accounts, and for telling your visitors about these services. See EmailOctopus's [privacy policy](https://emailoctopus.com/legal/privacy) and the [Jetpack Privacy Center](https://jetpack.com/support/privacy/).
+You're responsible for your own EmailOctopus and Jetpack accounts, and for telling your visitors about these services. **Settings → Privacy → Policy Guide** has suggested wording for your privacy policy. See EmailOctopus's [terms](https://emailoctopus.com/legal/terms) and [privacy policy](https://emailoctopus.com/legal/privacy), and the [Jetpack Privacy Center](https://jetpack.com/support/privacy/).
 
 ## Where next
 

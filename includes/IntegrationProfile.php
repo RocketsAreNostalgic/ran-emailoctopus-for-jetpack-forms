@@ -139,10 +139,10 @@ final class IntegrationProfile {
 	}
 
 	/**
-	 * Get the saved visitor message for one signup result.
+	 * Get one of the saved visitor messages.
 	 *
-	 * @param string $outcome Signup result: `pending`, `subscribed`, `existing` or `failed`.
-	 * @return string Message, or an empty string for any other result.
+	 * @param string $outcome Message key: `pending`, `subscribed`, `existing` or `failed`.
+	 * @return string Message, or an empty string for any other key.
 	 */
 	public function get_outcome_message( $outcome ) {
 		$outcome  = sanitize_key( $outcome );

@@ -33,5 +33,30 @@ final class Plugin {
 		Patterns::register();
 		JetpackForms::register();
 		Admin::register();
+		add_action( 'admin_init', array( __CLASS__, 'add_privacy_policy_content' ) );
+	}
+
+	/**
+	 * Suggest wording for the site's privacy policy, under Settings → Privacy → Policy Guide.
+	 *
+	 * @return void
+	 */
+	public static function add_privacy_policy_content(): void {
+		$content = '<p class="privacy-policy-tutorial">' .
+			esc_html__( 'This plugin adds people to your EmailOctopus list when they tick a box on your Jetpack form. Change the wording below to list the details you send, and leave out the part about confirming if your list doesn’t ask people to.', 'ran-emailoctopus-jetpack-forms' ) .
+			'</p><p><strong class="privacy-policy-tutorial">' .
+			esc_html__( 'Suggested text:', 'ran-emailoctopus-jetpack-forms' ) .
+			'</strong> ' .
+			esc_html__( 'If you tick the box to join our newsletter, we send your email address and name to EmailOctopus, the service that sends it for us. If you leave the box empty, nothing is sent to EmailOctopus. You may get an email asking you to confirm that you want to join. We keep a note of whether the signup worked with the message you sent us.', 'ran-emailoctopus-jetpack-forms' ) .
+			'</p><p>' .
+			sprintf(
+				/* translators: 1: EmailOctopus privacy policy address, 2: EmailOctopus terms address. */
+				wp_kses_post( __( 'You can unsubscribe at any time, using the link in any newsletter. See EmailOctopus’s <a href="%1$s">privacy policy</a> and <a href="%2$s">terms</a>.', 'ran-emailoctopus-jetpack-forms' ) ),
+				'https://emailoctopus.com/legal/privacy',
+				'https://emailoctopus.com/legal/terms'
+			) .
+			'</p>';
+
+		wp_add_privacy_policy_content( 'RAN EmailOctopus for Jetpack Forms', $content );
 	}
 }
