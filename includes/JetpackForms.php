@@ -46,6 +46,7 @@ final class JetpackForms {
 		add_filter( 'pre_render_block', array( __CLASS__, 'before_render_block' ), 10, 2 );
 		add_filter( 'render_block', array( __CLASS__, 'after_render_block' ), 10, 2 );
 		add_filter( 'jetpack_forms_enable_ajax_submission', array( __CLASS__, 'disable_ajax_for_contact_form' ) );
+		add_filter( 'grunion_contact_form_field_html', array( __CLASS__, 'untick_consent_box' ), 10, 2 );
 		add_filter( 'jetpack_contact_form_html', array( __CLASS__, 'mark_target_form_submission' ) );
 		add_filter( 'grunion_contact_form_redirect_url', array( __CLASS__, 'redirect_contact_form' ), 10, 3 );
 		add_action( 'grunion_after_message_sent', array( __CLASS__, 'subscribe_newsletter_opt_in' ), 10, 7 );
@@ -124,6 +125,36 @@ final class JetpackForms {
 		}
 
 		return $enabled;
+	}
+
+	/**
+	 * Show the consent box empty, even if a link to the page asks for it to be ticked.
+	 *
+	 * Filters `grunion_contact_form_field_html`. Jetpack fills in fields from the page's address,
+	 * so anyone's link could tick the box. A tick is kept only when a genuine submission comes
+	 * back with something to correct, because the visitor made that one.
+	 *
+	 * @param string $field_html Rendered field.
+	 * @param string $label Field label.
+	 * @return string Field HTML, unchanged unless it's the consent box of a form this plugin handles.
+	 */
+	public static function untick_consent_box( $field_html, $label ) {
+		$profile = null === self::$portable_render_context ? null : IntegrationResolver::get_profile_for_form_id( self::$portable_render_context['form_ref'] );
+
+		if ( null === $profile || ! EmailOctopusFieldMapper::is_source_label( (string) $label, (string) ( $profile->get_configuration()['newsletter_source'] ?? '' ) ) ) {
+			return $field_html;
+		}
+
+		$tags = new \WP_HTML_Tag_Processor( (string) $field_html );
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- is_target_submission() checks the nonce.
+		if ( ! $tags->next_tag( array( 'tag_name' => 'input' ) ) || ( isset( $_POST[ (string) $tags->get_attribute( 'name' ) ] ) && self::is_target_submission() ) ) {
+			return $field_html;
+		}
+
+		$tags->remove_attribute( 'checked' );
+
+		return $tags->get_updated_html();
 	}
 
 	/**

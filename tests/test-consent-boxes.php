@@ -179,6 +179,40 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 	}
 
 	/**
+	 * A link can't tick the box, but a visitor's own tick survives a form that needs correcting.
+	 *
+	 * Jetpack ticks a box when the page's address names it, whatever the saved form says.
+	 *
+	 * @return void
+	 */
+	public function test_box_is_ticked_only_by_the_visitor() {
+		$form_id = $this->create_form( 'checkbox', '' );
+		$this->store_profile( array( $form_id ) );
+		$ticked = "<input id='g1-news' type='checkbox' name='g1-news' value='Yes' checked='checked' />";
+		$block  = array(
+			'blockName' => 'jetpack/contact-form',
+			'attrs'     => array( 'ref' => $form_id ),
+		);
+		$page   = $this->context_from_html( $this->render_form_html( $form_id ) );
+
+		$this->assertSame( $ticked, apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ), 'A form the plugin does not handle.' );
+
+		JetpackForms::before_render_block( null, $block );
+		$this->assertStringNotContainsString( 'checked', apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ) );
+		$this->assertSame( $ticked, apply_filters( 'grunion_contact_form_field_html', $ticked, 'Brochure', null ), 'Another box on the form.' );
+
+		$_POST = $page;
+		$this->assertStringNotContainsString( 'checked', apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ), 'Sent without a tick.' );
+
+		$_POST = array( 'g1-news' => 'Yes' );
+		$this->assertStringNotContainsString( 'checked', apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ), 'Posted from another site.' );
+
+		$_POST = $page + array( 'g1-news' => 'Yes' );
+		$this->assertSame( $ticked, apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ), 'The visitor ticked it.' );
+		JetpackForms::after_render_block( '', $block );
+	}
+
+	/**
 	 * Send one form in which the box counts as ticked.
 	 *
 	 * @param int                       $form_id Saved form ID.
