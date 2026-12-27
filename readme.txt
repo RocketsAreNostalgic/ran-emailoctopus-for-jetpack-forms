@@ -173,6 +173,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * People already on your list see the same message as someone new, so the message doesn't give away who's on it.
 * There's suggested wording for your privacy policy under Settings → Privacy → Policy Guide, and the ready-made form has a privacy note under its box.
 * The plugin has a new logo, and its settings page has a new header and colors.
+* In high contrast mode, the settings page now shows which tab you're on.
 * Tested with WordPress 7.2.
 
 See the [full history on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms/blob/main/CHANGELOG.md).
