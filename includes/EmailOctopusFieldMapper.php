@@ -447,41 +447,31 @@ final class EmailOctopusFieldMapper {
 	}
 
 	/**
-	 * Whether the visitor ticked the configured checkbox or consent field.
+	 * Whether the visitor ticked the configured checkbox or consent field, as a free choice.
 	 *
 	 * Jetpack submits its translation of "Yes" for a ticked box and nothing for an
 	 * unticked one, so the answer can be in any language. That is only safe for these
 	 * field types: a "No" typed or chosen in another field must never count. The source
-	 * must therefore match exactly one submitted field, of a supported type.
+	 * must therefore match exactly one field on the form that was sent, and that field must
+	 * be one the settings would accept. Jetpack numbers the answers. The values it adds itself,
+	 * such as `email_marketing_consent`, have no number, so a field with the same label still works.
 	 *
-	 * @param array<int|string,mixed>  $all_values Submitted Jetpack values.
-	 * @param array<int|string,string> $field_types Submitted field types by the same keys.
-	 * @param string                   $source Key of the profile's consent field.
+	 * @param array<int|string,mixed>               $all_values Submitted Jetpack values.
+	 * @param array<int|string,array<string,mixed>> $fields Jetpack's settings for each field on the form that was sent.
+	 * @param string                                $source Key of the profile's consent field.
 	 * @return bool True only for a ticked box. Anything uncertain counts as no.
 	 */
-	public static function has_submitted_consent( $all_values, $field_types, $source ): bool {
+	public static function has_submitted_consent( $all_values, $fields, $source ): bool {
 		$source  = self::normalize_source_key( $source );
-		$types   = array();
-		$matches = array();
+		$boxes   = array_values( array_filter( $fields, static fn( $field ) => self::is_source_label( (string) ( $field['label'] ?? '' ), $source ) ) );
+		$answers = array_values( array_filter( $all_values, static fn( $key ) => 1 === preg_match( '/^\d+_/', (string) $key ) && self::normalize_submitted_key( $key ) === $source, ARRAY_FILTER_USE_KEY ) );
+		$type    = (string) ( $boxes[0]['type'] ?? '' );
 
-		// WordPress may encode the keys in the stored record, so compare them decoded.
-		foreach ( $field_types as $key => $type ) {
-			$types[ self::decode_label( (string) $key ) ] = $type;
-		}
-
-		foreach ( $all_values as $key => $value ) {
-			$type = $types[ self::decode_label( (string) $key ) ] ?? null;
-
-			if ( null !== $type && '' !== $source && self::normalize_submitted_key( $key ) === $source ) {
-				$matches[] = array( $type, $value );
-			}
-		}
-
-		if ( 1 !== count( $matches ) || ! in_array( $matches[0][0], self::NEWSLETTER_SOURCE_FIELD_TYPES, true ) ) {
+		if ( 1 !== count( $boxes ) || 1 !== count( $answers ) || ! in_array( $type, self::NEWSLETTER_SOURCE_FIELD_TYPES, true ) || '' !== self::get_consent_refusal( $type, $boxes[0] ) ) {
 			return false;
 		}
 
-		$value = $matches[0][1];
+		$value = $answers[0];
 
 		if ( is_array( $value ) ) {
 			$value = reset( $value );

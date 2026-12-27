@@ -16,26 +16,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class JetpackForms {
 	/**
-	 * Hidden field holding the nonce that signs the other two.
-	 */
-	const TARGET_FIELD = 'ran_emailoctopus_jetpack_forms_target';
-
-	/**
-	 * Hidden field naming the profile.
-	 */
-	const PROFILE_FIELD = 'ran_emailoctopus_jetpack_forms_profile';
-
-	/**
-	 * Hidden field naming the saved form.
-	 */
-	const FORM_REF_FIELD = 'ran_emailoctopus_jetpack_forms_form_ref';
-
-	/**
-	 * Profile and form being rendered now, or null outside a form this plugin handles.
+	 * Form being rendered now, or null outside a form this plugin handles.
 	 *
-	 * @var array{profile_id:string,form_ref:int,depth:int}|null
+	 * @var array{form_ref:int,depth:int}|null
 	 */
 	private static ?array $portable_render_context = null;
+
+	/**
+	 * Settings of the fields on the form that was sent, by feedback post ID.
+	 *
+	 * @var array<int,array<int|string,array<string,mixed>>>
+	 */
+	private static array $submitted_fields = array();
 
 	/**
 	 * Add the hooks that mark a form, redirect the visitor and send the signup.
@@ -44,17 +36,19 @@ final class JetpackForms {
 	 */
 	public static function register(): void {
 		add_filter( 'pre_render_block', array( __CLASS__, 'before_render_block' ), 10, 2 );
+		add_filter( 'pre_do_shortcode_tag', array( __CLASS__, 'before_shortcode' ), 10, 3 );
 		add_filter( 'render_block', array( __CLASS__, 'after_render_block' ), 10, 2 );
 		add_filter( 'jetpack_forms_enable_ajax_submission', array( __CLASS__, 'disable_ajax_for_contact_form' ) );
 		add_filter( 'grunion_contact_form_field_html', array( __CLASS__, 'untick_consent_box' ), 10, 2 );
-		add_filter( 'jetpack_contact_form_html', array( __CLASS__, 'mark_target_form_submission' ) );
+		add_filter( 'jetpack_contact_form_html', array( __CLASS__, 'finish_form' ) );
 		add_filter( 'grunion_contact_form_redirect_url', array( __CLASS__, 'redirect_contact_form' ), 10, 3 );
+		add_action( 'grunion_after_feedback_post_inserted', array( __CLASS__, 'remember_submitted_fields' ), 10, 2 );
 		add_action( 'grunion_after_message_sent', array( __CLASS__, 'subscribe_newsletter_opt_in' ), 10, 7 );
 		SubmissionMessages::register();
 	}
 
 	/**
-	 * Remember which profile owns the form that is about to be rendered.
+	 * Remember that a form a profile handles is about to be rendered.
 	 *
 	 * Filters `pre_render_block`. Parameters have no native types, because another plugin's
 	 * filter can pass on something unexpected. The content is never changed.
@@ -68,26 +62,52 @@ final class JetpackForms {
 			return $pre_render;
 		}
 
-		$form_ref = self::get_block_form_ref( $parsed_block );
-		$profile  = IntegrationResolver::get_profile_for_form_id( $form_ref );
+		self::start_form( self::get_block_form_ref( $parsed_block ) );
+
+		return $pre_render;
+	}
+
+	/**
+	 * Remember a form shown with Jetpack's shortcode, such as `[contact-form ref="12"]`.
+	 *
+	 * Filters `pre_do_shortcode_tag`, and leaves the output unchanged.
+	 *
+	 * @param string|false               $output Existing output.
+	 * @param string                     $tag Shortcode name.
+	 * @param array<string,string>|mixed $attributes Shortcode attributes. Older WordPress versions pass a string if there are none.
+	 * @return string|false The output it was given.
+	 */
+	public static function before_shortcode( $output, $tag, $attributes ) {
+		if ( 'contact-form' === $tag && is_array( $attributes ) ) {
+			self::start_form( absint( $attributes['ref'] ?? 0 ) );
+		}
+
+		return $output;
+	}
+
+	/**
+	 * Remember the form about to be rendered, if a profile handles it.
+	 *
+	 * @param int $form_ref Saved form ID, or 0 for none.
+	 * @return void
+	 */
+	private static function start_form( int $form_ref ): void {
+		$profile = IntegrationResolver::get_profile_for_form_id( $form_ref );
 
 		if ( 0 < $form_ref && null !== $profile && IntegrationResolver::is_routing_eligible_form_id( $form_ref, $profile->get_id() ) ) {
 			if ( null !== self::$portable_render_context && $form_ref === self::$portable_render_context['form_ref'] ) {
 				++self::$portable_render_context['depth'];
 			} else {
 				self::$portable_render_context = array(
-					'profile_id' => $profile->get_id(),
-					'form_ref'   => $form_ref,
-					'depth'      => 1,
+					'form_ref' => $form_ref,
+					'depth'    => 1,
 				);
 			}
 		}
-
-		return $pre_render;
 	}
 
 	/**
-	 * Forget the form again once it has been rendered, so the next form isn't marked as well.
+	 * Forget the form again once it has been rendered, so the next form isn't treated as the same one.
 	 *
 	 * Filters `render_block`, and leaves the content unchanged.
 	 *
@@ -120,7 +140,7 @@ final class JetpackForms {
 	 * @return bool False for a form this plugin handles, otherwise the value it was given.
 	 */
 	public static function disable_ajax_for_contact_form( $enabled ) {
-		if ( null !== self::$portable_render_context || self::is_target_submission() ) {
+		if ( null !== self::$portable_render_context ) {
 			return false;
 		}
 
@@ -131,8 +151,8 @@ final class JetpackForms {
 	 * Show the consent box empty, even if a link to the page asks for it to be ticked.
 	 *
 	 * Filters `grunion_contact_form_field_html`. Jetpack fills in fields from the page's address,
-	 * so anyone's link could tick the box. A tick is kept only when a genuine submission comes
-	 * back with something to correct, because the visitor made that one.
+	 * so anyone's link could tick the box. A tick is kept only when a submission comes back
+	 * with something to correct, because the visitor made that one.
 	 *
 	 * @param string $field_html Rendered field.
 	 * @param string $label Field label.
@@ -147,10 +167,13 @@ final class JetpackForms {
 
 		$tags = new \WP_HTML_Tag_Processor( (string) $field_html );
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- is_target_submission() checks the nonce.
-		if ( ! $tags->next_tag( array( 'tag_name' => 'input' ) ) || ( isset( $_POST[ (string) $tags->get_attribute( 'name' ) ] ) && self::is_target_submission() ) ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Jetpack has checked its own nonce by now if the visitor is logged in.
+		$is_submission = isset( $_POST['contact-form-id'], $_POST['action'] ) && 'grunion-contact-form' === $_POST['action'];
+
+		if ( ! $tags->next_tag( array( 'tag_name' => 'input' ) ) || ( $is_submission && isset( $_POST[ (string) $tags->get_attribute( 'name' ) ] ) ) ) {
 			return $field_html;
 		}
+		// phpcs:enable
 
 		$tags->remove_attribute( 'checked' );
 
@@ -158,75 +181,18 @@ final class JetpackForms {
 	}
 
 	/**
-	 * Add hidden fields to a form, saying which profile and saved form it belongs to.
+	 * Forget the form once Jetpack has built it, so the next form isn't treated as the same one.
 	 *
-	 * Filters `jetpack_contact_form_html`. The fields include a nonce, so the submission can
-	 * be checked before anyone is signed up.
+	 * Filters `jetpack_contact_form_html`, and leaves the HTML unchanged. Jetpack renders saved forms
+	 * by short-circuiting `pre_render_block`, so WordPress never runs `render_block` for them.
 	 *
 	 * @param string $form_html Rendered Jetpack form HTML.
-	 * @return string Form HTML, unchanged if no profile handles the form.
+	 * @return string Unchanged HTML.
 	 */
-	public static function mark_target_form_submission( $form_html ) {
-		if ( ! self::is_target_form_html( $form_html ) ) {
-			return $form_html;
-		}
-
-		$profile_id = self::$portable_render_context['profile_id'];
-		$form_ref   = self::$portable_render_context['form_ref'];
-
-		// Jetpack renders synced forms by short-circuiting pre_render_block, so
-		// WordPress never runs render_block for the outer reference. Consume the
-		// context at the HTML boundary to prevent an adjacent form inheriting it.
+	public static function finish_form( $form_html ) {
 		self::$portable_render_context = null;
 
-		$marker = sprintf(
-			'<input type="hidden" name="%1$s" value="%2$s" /><input type="hidden" name="%3$s" value="%4$d" /><input type="hidden" name="%5$s" value="%6$s" />',
-			esc_attr( self::PROFILE_FIELD ),
-			esc_attr( $profile_id ),
-			esc_attr( self::FORM_REF_FIELD ),
-			$form_ref,
-			esc_attr( self::TARGET_FIELD ),
-			esc_attr( wp_create_nonce( self::get_portable_nonce_action( $profile_id, $form_ref ) ) )
-		);
-
-		return str_replace( '</form>', $marker . '</form>', $form_html );
-	}
-
-	/**
-	 * Whether the form being rendered belongs to a profile.
-	 *
-	 * This depends on the block being rendered, not on the HTML.
-	 *
-	 * @param string $form_html Rendered Jetpack form HTML. Not used.
-	 * @return bool True if a profile handles the form.
-	 */
-	public static function is_target_form_html( $form_html ): bool {
-		unset( $form_html );
-
-		return null !== self::$portable_render_context;
-	}
-
-	/**
-	 * Whether the request is a signed submission from a form this plugin handles.
-	 *
-	 * Pass a feedback post ID to check it against the form Jetpack recorded as well. Do that
-	 * before anything is sent or redirected.
-	 *
-	 * @param int $feedback_id Optional Jetpack feedback post ID.
-	 * @return bool True if the submission is genuine.
-	 */
-	public static function is_target_submission( $feedback_id = 0 ): bool {
-		$context = self::get_submitted_context();
-
-		if ( null === $context ) {
-			return false;
-		}
-
-		if ( 0 >= absint( $feedback_id ) ) {
-			return true;
-		}
-
-		return self::feedback_matches_context( absint( $feedback_id ), $context );
+		return $form_html;
 	}
 
 	/**
@@ -243,13 +209,13 @@ final class JetpackForms {
 	public static function redirect_contact_form( $redirect, $id, $post_id ) {
 		unset( $id );
 
-		$context = self::get_submitted_context();
+		$form_ref = self::get_feedback_form_id( absint( $post_id ) );
+		$profile  = IntegrationResolver::get_profile_for_form_id( $form_ref );
 
-		if ( null === $context || ! self::feedback_matches_context( absint( $post_id ), $context ) ) {
+		if ( null === $profile || ! IntegrationResolver::is_routing_eligible_form_id( $form_ref, $profile->get_id() ) ) {
 			return $redirect;
 		}
 
-		$profile       = $context['profile'];
 		$configuration = $profile->get_configuration();
 		$success_url   = (string) ( $configuration['success_url'] ?? '' );
 
@@ -261,11 +227,25 @@ final class JetpackForms {
 	}
 
 	/**
+	 * Keep the settings of the fields that were sent, to judge the consent box by them.
+	 *
+	 * Runs on `grunion_after_feedback_post_inserted`, just before the signup. The page may be
+	 * older than the saved form, and Jetpack's own record leaves these settings out.
+	 *
+	 * @param int                            $post_id Feedback post ID.
+	 * @param array<int|string,object>|mixed $fields Jetpack's fields, without any its conditions hid.
+	 * @return void
+	 */
+	public static function remember_submitted_fields( $post_id, $fields ): void {
+		self::$submitted_fields = array( absint( $post_id ) => array_map( static fn( $field ) => (array) ( $field->attributes ?? array() ), (array) $fields ) );
+	}
+
+	/**
 	 * Add the visitor to EmailOctopus if they asked for it.
 	 *
-	 * Runs on `grunion_after_message_sent`. Nothing is sent unless the submission is signed, isn't
-	 * spam or in the Trash, and has the consent field ticked. The result is saved with the
-	 * feedback so the success page can show it. A failure never affects the message itself.
+	 * Runs on `grunion_after_message_sent`. Nothing is sent unless the form belongs to a profile, the
+	 * response isn't spam or in the Trash, and the consent field is ticked. The result is saved with
+	 * the feedback so the success page can show it. A failure never affects the message itself.
 	 *
 	 * @param int                     $post_id Feedback post ID.
 	 * @param string|string[]         $to Email recipients. Not used.
@@ -279,24 +259,20 @@ final class JetpackForms {
 	public static function subscribe_newsletter_opt_in( $post_id, $to, $subject, $message, $headers, $all_values, $extra_values ): void {
 		unset( $to, $subject, $message, $headers, $extra_values );
 
-		$context = self::get_submitted_context();
-
-		if ( null === $context || ! self::feedback_matches_context( absint( $post_id ), $context ) ) {
-			return;
-		}
-
 		if ( in_array( get_post_status( $post_id ), array( 'spam', 'trash' ), true ) ) {
 			return;
 		}
 
-		$profile       = $context['profile'];
-		$configuration = $profile->get_configuration();
+		$form_ref = self::get_feedback_form_id( absint( $post_id ) );
+		$profile  = IntegrationResolver::get_profile_for_form_id( $form_ref );
 
-		if ( ! IntegrationResolver::is_subscription_eligible_form_id( $context['form_ref'], $profile->get_id() ) ) {
+		if ( null === $profile || ! IntegrationResolver::is_subscription_eligible_form_id( $form_ref, $profile->get_id() ) ) {
 			return;
 		}
 
-		if ( ! self::has_newsletter_opt_in( absint( $post_id ), $all_values, (string) ( $configuration['newsletter_source'] ?? '' ) ) ) {
+		$configuration = $profile->get_configuration();
+
+		if ( ! EmailOctopusFieldMapper::has_submitted_consent( $all_values, self::$submitted_fields[ absint( $post_id ) ] ?? array(), (string) ( $configuration['newsletter_source'] ?? '' ) ) ) {
 			return;
 		}
 
@@ -329,107 +305,22 @@ final class JetpackForms {
 	}
 
 	/**
-	 * Read the hidden fields from the request, and check that they're genuine and still valid.
-	 *
-	 * The form must still belong to the same profile and be ready, even if the settings changed
-	 * after the visitor opened the page.
-	 *
-	 * @return array{profile_id:string,form_ref:int,profile:IntegrationProfile}|null Verified context, or null if this plugin shouldn't act.
-	 */
-	private static function get_submitted_context(): ?array {
-		if ( ! isset( $_POST[ self::TARGET_FIELD ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verification occurs below.
-			return null;
-		}
-
-		if ( ! isset( $_POST[ self::PROFILE_FIELD ], $_POST[ self::FORM_REF_FIELD ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- signed context is verified below.
-			return null;
-		}
-
-		$nonce      = sanitize_text_field( wp_unslash( $_POST[ self::TARGET_FIELD ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- this is the nonce being verified.
-		$profile_id = sanitize_key( wp_unslash( $_POST[ self::PROFILE_FIELD ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- signed context is verified below.
-		$form_ref   = absint( wp_unslash( $_POST[ self::FORM_REF_FIELD ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- signed context is verified below.
-		$profile    = IntegrationResolver::get_profile( $profile_id );
-
-		$owner = IntegrationResolver::get_profile_for_form_id( $form_ref );
-
-		if ( null === $profile || null === $owner || $owner->get_id() !== $profile->get_id() || ! in_array( $form_ref, $profile->get_form_ids(), true ) || ! IntegrationResolver::is_routing_eligible_form_id( $form_ref, $profile->get_id() ) ) {
-			return null;
-		}
-
-		if ( ! wp_verify_nonce( $nonce, self::get_portable_nonce_action( $profile_id, $form_ref ) ) ) {
-			return null;
-		}
-
-		return array(
-			'profile_id' => $profile_id,
-			'form_ref'   => $form_ref,
-			'profile'    => $profile,
-		);
-	}
-
-	/**
-	 * Check that Jetpack recorded the submission under the form named in the hidden fields.
-	 *
-	 * This stops fields copied from one form being used to act on another.
-	 *
-	 * @param int                                                              $feedback_id Feedback post ID.
-	 * @param array{profile_id:string,form_ref:int,profile:IntegrationProfile} $context Verified context.
-	 * @return bool True if both name the same form.
-	 */
-	private static function feedback_matches_context( int $feedback_id, array $context ): bool {
-		if ( 0 >= $feedback_id ) {
-			return false;
-		}
-
-		$feedback_form_id = self::get_feedback_form_id( $feedback_id );
-
-		if ( null === $feedback_form_id ) {
-			return false;
-		}
-
-		return $context['form_ref'] === $feedback_form_id;
-	}
-
-	/**
 	 * Read which saved form Jetpack recorded for a submission.
 	 *
+	 * Jetpack puts this in the form itself, and it doesn't run out. A page from a cache can be older
+	 * than the signup, so never look for anything this plugin added to the page.
+	 *
 	 * @param int $feedback_id Feedback post ID.
-	 * @return int|null Form ID, 0 if Jetpack recorded none, or null if Jetpack can't say.
+	 * @return int Form ID, or 0 if Jetpack recorded none, can't say, or the form was only tried out in its preview.
 	 */
-	private static function get_feedback_form_id( int $feedback_id ): ?int {
-		$feedback = self::get_feedback( $feedback_id );
+	private static function get_feedback_form_id( int $feedback_id ): int {
+		$feedback = 0 < $feedback_id ? self::get_feedback( $feedback_id ) : null;
 
-		if ( null === $feedback || ! method_exists( $feedback, 'get_form_id' ) ) {
-			return null;
+		if ( null === $feedback || ! method_exists( $feedback, 'get_form_id' ) || ( method_exists( $feedback, 'is_test' ) && $feedback->is_test() ) ) {
+			return 0;
 		}
 
 		return absint( $feedback->get_form_id() );
-	}
-
-	/**
-	 * Read the type of each submitted field from Jetpack's record of the submission.
-	 *
-	 * The visitor may have used an older copy of the form, so the saved form can't
-	 * say what kind of field they answered.
-	 *
-	 * @param int $feedback_id Feedback post ID.
-	 * @return array<int|string,string> Field types by submitted key. Empty if unavailable, which counts as no consent.
-	 */
-	private static function get_submitted_field_types( int $feedback_id ): array {
-		$feedback = self::get_feedback( $feedback_id );
-		$types    = array();
-
-		if ( null === $feedback || ! method_exists( $feedback, 'get_fields' ) ) {
-			return $types;
-		}
-
-		foreach ( (array) $feedback->get_fields() as $field ) {
-			if ( is_object( $field ) && method_exists( $field, 'get_key' ) && method_exists( $field, 'get_type' ) ) {
-				$types[ (string) $field->get_key() ] = (string) $field->get_type();
-			}
-		}
-
-		return $types;
 	}
 
 	/**
@@ -469,30 +360,5 @@ final class JetpackForms {
 		}
 
 		return absint( $parsed_block['attrs']['ref'] ?? 0 );
-	}
-
-	/**
-	 * Get the nonce action for one profile and form, so a nonce from another form isn't accepted.
-	 *
-	 * @param string $profile_id Profile UUID.
-	 * @param int    $form_ref Saved Jetpack form ID.
-	 * @return string Nonce action.
-	 */
-	private static function get_portable_nonce_action( string $profile_id, int $form_ref ): string {
-		return 'ran_emailoctopus_jetpack_forms_target_' . sanitize_key( $profile_id ) . '_' . absint( $form_ref );
-	}
-
-	/**
-	 * Whether the visitor ticked the field the profile uses for consent.
-	 *
-	 * The submitted values come straight from Jetpack's hook, so they have no native type.
-	 *
-	 * @param int                     $feedback_id Feedback post ID.
-	 * @param array<int|string,mixed> $all_values Submitted values.
-	 * @param string                  $source Key of the profile's consent field.
-	 * @return bool True only if the box was ticked.
-	 */
-	private static function has_newsletter_opt_in( int $feedback_id, $all_values, string $source ): bool {
-		return EmailOctopusFieldMapper::has_submitted_consent( $all_values, self::get_submitted_field_types( $feedback_id ), $source );
 	}
 }

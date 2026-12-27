@@ -109,6 +109,8 @@ It has to be listed in **Jetpack → Forms**, and published. If you built it int
 
 Press **Health** next to the signup. It checks your form, your thank-you page, your field choices and your connection to EmailOctopus, and doesn't add anyone to your list. A common cause is a missing thank-you page.
 
+If you've changed the form and your site uses a page cache, clear the cache. Visitors may still be using the old version of the form.
+
 = Does it add everyone who has already filled in my form? =
 
 No. It only works on messages sent after you've set it up.
@@ -158,6 +160,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * If a value doesn't fit its EmailOctopus field, such as a word in a number field, it's left out and the person is still added.
 * If someone ticks several choices in a field you've matched, all of them are sent, not only the first.
 * A ticked signup box now works on sites that aren't in English. Before, people who ticked it there may not have been added.
+* People are now added when they use an old, cached copy of your page. Before, they weren't after about a day, and nothing told you.
 * Fields are no longer missed because their label has a comma or other punctuation in it.
 * Setting up a signup is now three short steps on one page. The plugin matches the fields it's sure of for you to check, and nobody is added to your list until you save the last step.
 * When you add a signup, a form that's already set up links to its settings.

@@ -73,50 +73,65 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	}
 
 	/**
-	 * Only a ticked checkbox or consent field counts, in any language.
+	 * Only a ticked box counts, in any language, and only if the form that was sent left it to the visitor.
 	 *
 	 * @dataProvider provide_consent_values
 	 *
-	 * @param array<string,mixed>  $all_values  Submitted Jetpack values.
-	 * @param array<string,string> $field_types Submitted field types.
-	 * @param bool                 $expected    Whether the visitor opted in.
+	 * @param array<string,mixed>            $all_values Submitted Jetpack values.
+	 * @param array<int,array<string,mixed>> $fields     Settings of the fields on the form that was sent.
+	 * @param bool                           $expected   Whether the visitor opted in.
 	 * @return void
 	 */
-	public function test_only_a_ticked_box_is_consent( $all_values, $field_types, $expected ) {
-		$this->assertSame( $expected, EmailOctopusFieldMapper::has_submitted_consent( $all_values, $field_types, 'consent' ) );
+	public function test_only_a_ticked_box_is_consent( $all_values, $fields, $expected ) {
+		$this->assertSame( $expected, EmailOctopusFieldMapper::has_submitted_consent( $all_values, $fields, 'consent' ) );
 	}
 
 	/**
 	 * Submitted consent values.
 	 *
-	 * @return array<string,array{array<string,mixed>,array<string,string>,bool}>
+	 * @return array<string,array{array<string,mixed>,array<int,array<string,mixed>>,bool}>
 	 */
 	public function provide_consent_values() {
-		$box = array( '2_Consent' => 'checkbox' );
+		$box     = array(
+			'label' => 'Consent',
+			'type'  => 'checkbox',
+		);
+		$consent = array(
+			'label'       => 'Consent',
+			'type'        => 'consent',
+			'consenttype' => 'explicit',
+		);
 
 		return array(
-			'English'               => array( array( '2_Consent' => 'Yes' ), $box, true ),
-			'German'                => array( array( '2_Consent' => 'Ja' ), $box, true ),
-			'Japanese'              => array( array( '2_Consent' => 'はい' ), $box, true ),
-			'consent field'         => array( array( '2_Consent' => 'Ja' ), array( '2_Consent' => 'consent' ), true ),
-			'key encoded on saving' => array( array( '2_Consent &' => 'Yes' ), array( '2_Consent &amp;' => 'checkbox' ), true ),
-			'unticked'              => array( array( '2_Consent' => '' ), $box, false ),
-			'only spaces'           => array( array( '2_Consent' => '  ' ), $box, false ),
-			'empty list'            => array( array( '2_Consent' => array() ), $box, false ),
-			'zero'                  => array( array( '2_Consent' => '0' ), $box, false ),
-			'no'                    => array( array( '2_Consent' => 'No' ), $box, false ),
-			'not submitted'         => array( array( '1_Email' => 'reader@example.com' ), $box, false ),
-			'unknown type'          => array( array( '2_Consent' => 'Yes' ), array(), false ),
-			'radio answered no'     => array( array( '2_Consent' => 'Nein' ), array( '2_Consent' => 'radio' ), false ),
-			'text with same label'  => array(
+			'English'              => array( array( '2_Consent' => 'Yes' ), array( $box ), true ),
+			'German'               => array( array( '2_Consent' => 'Ja' ), array( $box ), true ),
+			'Japanese'             => array( array( '2_Consent' => 'はい' ), array( $box ), true ),
+			'consent field'        => array( array( '2_Consent' => 'Ja' ), array( $consent ), true ),
+			'label Jetpack uses'   => array(
+				array(
+					'2_Consent' => 'Yes',
+					'consent'   => false,
+				),
+				array( $box ),
+				true,
+			),
+			'unticked'             => array( array( '2_Consent' => '' ), array( $box ), false ),
+			'only spaces'          => array( array( '2_Consent' => '  ' ), array( $box ), false ),
+			'empty list'           => array( array( '2_Consent' => array() ), array( $box ), false ),
+			'zero'                 => array( array( '2_Consent' => '0' ), array( $box ), false ),
+			'no'                   => array( array( '2_Consent' => 'No' ), array( $box ), false ),
+			'not submitted'        => array( array( '1_Email' => 'reader@example.com' ), array( $box ), false ),
+			'unknown fields'       => array( array( '2_Consent' => 'Yes' ), array(), false ),
+			'radio answered no'    => array( array( '2_Consent' => 'Nein' ), array( array( 'type' => 'radio' ) + $box ), false ),
+			'was implicit'         => array( array( '2_Consent' => 'Yes' ), array( array( 'consenttype' => null ) + $consent ), false ),
+			'was required'         => array( array( '2_Consent' => 'Yes' ), array( array( 'required' => true ) + $box ), false ),
+			'was ticked for them'  => array( array( '2_Consent' => 'Yes' ), array( array( 'default' => 'true' ) + $box ), false ),
+			'text with same label' => array(
 				array(
 					'1_Consent' => 'no thanks',
 					'2_Consent' => '',
 				),
-				array(
-					'1_Consent' => 'text',
-					'2_Consent' => 'checkbox',
-				),
+				array( array( 'type' => 'text' ) + $box, $box ),
 				false,
 			),
 		);
@@ -142,9 +157,13 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 			)
 		);
 		$fields  = EmailOctopusFieldMapper::get_newsletter_source_fields( array( $form_id ) );
+		$box     = array(
+			'label' => $label,
+			'type'  => 'checkbox',
+		);
 
 		$this->assertCount( 1, $fields );
-		$this->assertTrue( EmailOctopusFieldMapper::has_submitted_consent( array( $submitted_key => 'Yes' ), array( $submitted_key => 'checkbox' ), $fields[0]['key'] ) );
+		$this->assertTrue( EmailOctopusFieldMapper::has_submitted_consent( array( $submitted_key => 'Yes' ), array( $box ), $fields[0]['key'] ) );
 	}
 
 	/**

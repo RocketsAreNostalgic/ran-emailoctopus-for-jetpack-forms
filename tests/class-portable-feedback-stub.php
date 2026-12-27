@@ -20,11 +20,11 @@ if ( ! class_exists( Feedback::class ) ) {
 		public static $form_ids = array();
 
 		/**
-		 * Submitted field types keyed by feedback post ID, then by submitted key.
+		 * Feedback post IDs sent from Jetpack's form preview.
 		 *
-		 * @var array<int,array<string,string>>
+		 * @var array<int,int>
 		 */
-		public static $field_types = array();
+		public static $tests = array();
 
 		/**
 		 * Feedback post ID.
@@ -62,61 +62,12 @@ if ( ! class_exists( Feedback::class ) ) {
 		}
 
 		/**
-		 * Get the submitted fields.
+		 * Whether the form was sent from its preview. Jetpack 15.5 has no preview, or this method.
 		 *
-		 * @return array<int,object> Fields, each with a key and a type.
+		 * @return bool
 		 */
-		public function get_fields() {
-			$fields = array();
-
-			foreach ( self::$field_types[ $this->post_id ] ?? array() as $key => $type ) {
-				$fields[] = new class( $key, $type ) {
-					/**
-					 * Submitted key.
-					 *
-					 * @var string
-					 */
-					private $key;
-
-					/**
-					 * Field type.
-					 *
-					 * @var string
-					 */
-					private $type;
-
-					/**
-					 * Build a submitted field.
-					 *
-					 * @param string $key  Submitted key.
-					 * @param string $type Field type.
-					 */
-					public function __construct( $key, $type ) {
-						$this->key  = $key;
-						$this->type = $type;
-					}
-
-					/**
-					 * Get the submitted key.
-					 *
-					 * @return string
-					 */
-					public function get_key() {
-						return $this->key;
-					}
-
-					/**
-					 * Get the field type.
-					 *
-					 * @return string
-					 */
-					public function get_type() {
-						return $this->type;
-					}
-				};
-			}
-
-			return $fields;
+		public function is_test() {
+			return in_array( $this->post_id, self::$tests, true );
 		}
 	}
 }

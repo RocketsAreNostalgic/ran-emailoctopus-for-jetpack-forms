@@ -1,6 +1,6 @@
 <?php
 /**
- * Hidden fields from a rendered form.
+ * Renders and sends a saved form the way Jetpack does.
  *
  * @package RAN_EmailOctopus_Jetpack_Forms
  */
@@ -8,42 +8,37 @@
 use RAN\EmailOctopusJetpackForms\JetpackForms;
 
 /**
- * Gets what a visitor's browser would send back, from the page and not from a copy of the signing code.
+ * Checks whether the plugin takes over a form, and sends one.
  */
 trait RAN_EmailOctopus_Jetpack_Forms_Rendered_Form {
 	/**
-	 * Render minimal form HTML inside one saved-form reference context.
+	 * Render one saved form, and see whether the plugin handles it.
 	 *
 	 * @param int $form_id Saved form ID.
-	 * @return string
+	 * @return bool True if the plugin turned off Jetpack's AJAX for the form.
 	 */
-	private function render_form_html( $form_id ) {
+	private function is_handled_when_rendered( $form_id ) {
 		$block = array(
 			'blockName' => 'jetpack/contact-form',
 			'attrs'     => array( 'ref' => $form_id ),
 		);
 
 		JetpackForms::before_render_block( null, $block );
-		$html = JetpackForms::mark_target_form_submission( '<form></form>' );
-		JetpackForms::after_render_block( '', $block );
+		$handled = ! JetpackForms::disable_ajax_for_contact_form( true );
+		$this->assertSame( '<form></form>', JetpackForms::finish_form( '<form></form>' ) );
+		$this->assertTrue( JetpackForms::disable_ajax_for_contact_form( true ), 'The next form is not affected.' );
 
-		return $html;
+		return $handled;
 	}
 
 	/**
-	 * Extract hidden fields from rendered form HTML.
+	 * Pass on the fields of a form that was sent, as Jetpack does before it sends the message.
 	 *
-	 * @param string $html Form HTML.
-	 * @return array<string,string>
+	 * @param int                            $feedback_id Feedback post ID.
+	 * @param array<int,array<string,mixed>> $fields Settings of each field.
+	 * @return void
 	 */
-	private function context_from_html( $html ) {
-		preg_match_all( '/name="([^"]+)" value="([^"]*)"/', $html, $matches, PREG_SET_ORDER );
-		$context = array();
-
-		foreach ( $matches as $match ) {
-			$context[ $match[1] ] = html_entity_decode( $match[2], ENT_QUOTES );
-		}
-
-		return $context;
+	private function send_fields( $feedback_id, $fields ) {
+		do_action( 'grunion_after_feedback_post_inserted', $feedback_id, array_map( static fn( $attributes ) => (object) array( 'attributes' => $attributes ), $fields ), false, array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Jetpack's own hook.
 	}
 }
