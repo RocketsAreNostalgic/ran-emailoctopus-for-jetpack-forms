@@ -199,6 +199,7 @@ final class Admin {
 				}
 			}
 			?>
+			<hr>
 			<div class="ran-emailoctopus-jetpack-forms-footer">
 				<p>
 					<?php
