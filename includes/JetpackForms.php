@@ -475,7 +475,7 @@ final class JetpackForms {
 	 * Sign one profile and form, so fields from another form aren't accepted.
 	 *
 	 * This isn't a nonce, because a nonce runs out within a day and a cached page can be older than
-	 * that. Jetpack checks its own nonce for logged-in visitors before this plugin does anything.
+	 * that. Jetpack checks its own nonce for logged-in visitors before anyone is signed up.
 	 *
 	 * @param string $profile_id Profile UUID.
 	 * @param int    $form_ref Saved Jetpack form ID.
