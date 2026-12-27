@@ -187,7 +187,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 			case 'missing_form':
 				unset( $context_a[ JetpackForms::FORM_REF_FIELD ] );
 				break;
-			case 'missing_nonce':
+			case 'missing_signature':
 				unset( $context_a[ JetpackForms::TARGET_FIELD ] );
 				break;
 			case 'changed_profile':
@@ -196,7 +196,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 			case 'changed_form':
 				$context_a[ JetpackForms::FORM_REF_FIELD ] = (string) $form_b;
 				break;
-			case 'changed_nonce':
+			case 'changed_signature':
 				$context_a[ JetpackForms::TARGET_FIELD ] = 'invalid';
 				break;
 			case 'whole_marker_swap':
@@ -212,6 +212,29 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 	}
 
 	/**
+	 * A form from a page that was cached for days still signs the visitor up.
+	 *
+	 * @return void
+	 */
+	public function test_form_from_an_old_cached_page_is_still_accepted() {
+		$form_id     = $this->create_saved_form();
+		$success     = $this->create_success_page();
+		$feedback_id = self::factory()->post->create( array( 'post_status' => 'publish' ) );
+
+		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $success, 'list-alpha' ) ) );
+		$_POST                              = $this->context_from_html( $this->render_form_html( $form_id ) );
+		Feedback::$form_ids[ $feedback_id ] = $form_id;
+
+		// A different lifetime makes every nonce created so far run out, as if days had passed.
+		$nonce = wp_create_nonce( 'old-page' );
+		add_filter( 'nonce_life', static fn() => 3600 );
+		$this->assertFalse( wp_verify_nonce( $nonce, 'old-page' ) );
+
+		$this->assertTrue( JetpackForms::is_target_submission( $feedback_id ) );
+		$this->assertStringStartsWith( get_permalink( $success ), JetpackForms::redirect_contact_form( 'https://example.org/native/', 0, $feedback_id ) );
+	}
+
+	/**
 	 * Marker mutations rejected by the runtime.
 	 *
 	 * @return array<string,array{string}>
@@ -220,10 +243,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		return array(
 			'missing profile'   => array( 'missing_profile' ),
 			'missing form'      => array( 'missing_form' ),
-			'missing nonce'     => array( 'missing_nonce' ),
+			'missing signature' => array( 'missing_signature' ),
 			'changed profile'   => array( 'changed_profile' ),
 			'changed form'      => array( 'changed_form' ),
-			'changed nonce'     => array( 'changed_nonce' ),
+			'changed signature' => array( 'changed_signature' ),
 			'whole marker swap' => array( 'whole_marker_swap' ),
 		);
 	}

@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class JetpackForms {
 	/**
-	 * Hidden field holding the nonce that signs the other two.
+	 * Hidden field holding the signature of the other two.
 	 */
 	const TARGET_FIELD = 'ran_emailoctopus_jetpack_forms_target';
 
@@ -147,7 +147,7 @@ final class JetpackForms {
 
 		$tags = new \WP_HTML_Tag_Processor( (string) $field_html );
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- is_target_submission() checks the nonce.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- is_target_submission() checks the signature.
 		if ( ! $tags->next_tag( array( 'tag_name' => 'input' ) ) || ( isset( $_POST[ (string) $tags->get_attribute( 'name' ) ] ) && self::is_target_submission() ) ) {
 			return $field_html;
 		}
@@ -160,7 +160,7 @@ final class JetpackForms {
 	/**
 	 * Add hidden fields to a form, saying which profile and saved form it belongs to.
 	 *
-	 * Filters `jetpack_contact_form_html`. The fields include a nonce, so the submission can
+	 * Filters `jetpack_contact_form_html`. The fields include a signature, so the submission can
 	 * be checked before anyone is signed up.
 	 *
 	 * @param string $form_html Rendered Jetpack form HTML.
@@ -186,7 +186,7 @@ final class JetpackForms {
 			esc_attr( self::FORM_REF_FIELD ),
 			$form_ref,
 			esc_attr( self::TARGET_FIELD ),
-			esc_attr( wp_create_nonce( self::get_portable_nonce_action( $profile_id, $form_ref ) ) )
+			esc_attr( self::get_signature( $profile_id, $form_ref ) )
 		);
 
 		return str_replace( '</form>', $marker . '</form>', $form_html );
@@ -345,7 +345,7 @@ final class JetpackForms {
 			return null;
 		}
 
-		$nonce      = sanitize_text_field( wp_unslash( $_POST[ self::TARGET_FIELD ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- this is the nonce being verified.
+		$signature  = sanitize_text_field( wp_unslash( $_POST[ self::TARGET_FIELD ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- this is the signature being verified.
 		$profile_id = sanitize_key( wp_unslash( $_POST[ self::PROFILE_FIELD ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- signed context is verified below.
 		$form_ref   = absint( wp_unslash( $_POST[ self::FORM_REF_FIELD ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- signed context is verified below.
 		$profile    = IntegrationResolver::get_profile( $profile_id );
@@ -356,7 +356,7 @@ final class JetpackForms {
 			return null;
 		}
 
-		if ( ! wp_verify_nonce( $nonce, self::get_portable_nonce_action( $profile_id, $form_ref ) ) ) {
+		if ( ! hash_equals( self::get_signature( $profile_id, $form_ref ), $signature ) ) {
 			return null;
 		}
 
@@ -472,14 +472,17 @@ final class JetpackForms {
 	}
 
 	/**
-	 * Get the nonce action for one profile and form, so a nonce from another form isn't accepted.
+	 * Sign one profile and form, so fields from another form aren't accepted.
+	 *
+	 * This isn't a nonce, because a nonce runs out within a day and a cached page can be older than
+	 * that. Jetpack checks its own nonce for logged-in visitors before this plugin does anything.
 	 *
 	 * @param string $profile_id Profile UUID.
 	 * @param int    $form_ref Saved Jetpack form ID.
-	 * @return string Nonce action.
+	 * @return string Signature.
 	 */
-	private static function get_portable_nonce_action( string $profile_id, int $form_ref ): string {
-		return 'ran_emailoctopus_jetpack_forms_target_' . sanitize_key( $profile_id ) . '_' . absint( $form_ref );
+	private static function get_signature( string $profile_id, int $form_ref ): string {
+		return wp_hash( 'ran_emailoctopus_jetpack_forms_target_' . sanitize_key( $profile_id ) . '_' . absint( $form_ref ), 'nonce' );
 	}
 
 	/**
