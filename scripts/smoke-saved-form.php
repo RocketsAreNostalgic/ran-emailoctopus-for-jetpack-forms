@@ -186,38 +186,31 @@ if ( 'Alpha pending' !== $profile_a->get_outcome_message( 'pending' ) || 'Bravo 
 }
 
 /**
- * Mark an empty form the way Jetpack would when it renders a saved form.
+ * See whether the plugin takes over a form while Jetpack builds it.
  *
  * @param int $form_id Saved form ID.
- * @return string Form markup, with hidden fields if a profile owns the form.
+ * @return bool True if a profile owns the form.
  */
-$render_context = static function ( $form_id ) {
-	$block = array(
-		'blockName' => 'jetpack/contact-form',
-		'attrs'     => array( 'ref' => $form_id ),
+$is_handled = static function ( $form_id ) {
+	JetpackForms::before_render_block(
+		null,
+		array(
+			'blockName' => 'jetpack/contact-form',
+			'attrs'     => array( 'ref' => $form_id ),
+		)
 	);
+	$handled = ! JetpackForms::disable_ajax_for_contact_form( true );
+	JetpackForms::finish_form( '<form></form>' );
 
-	JetpackForms::before_render_block( null, $block );
-	$markup = JetpackForms::mark_target_form_submission( '<form></form>' );
-	JetpackForms::after_render_block( '', $block );
-
-	return $markup;
+	return $handled;
 };
 
-$markup_a = $render_context( $form_a_id );
-$markup_b = $render_context( $form_b_id );
-$markup_u = $render_context( $unassigned_id );
-
-if ( false === strpos( $markup_a, 'value="' . $profile_a_id . '"' ) || false === strpos( $markup_a, 'value="' . $form_a_id . '"' ) ) {
-	WP_CLI::error( 'Alpha rendered context does not contain its exact profile and form reference.' );
+if ( ! $is_handled( $form_a_id ) || ! $is_handled( $form_b_id ) ) {
+	WP_CLI::error( 'A saved form with a profile was left to Jetpack.' );
 }
 
-if ( false === strpos( $markup_b, 'value="' . $profile_b_id . '"' ) || false === strpos( $markup_b, 'value="' . $form_b_id . '"' ) ) {
-	WP_CLI::error( 'Bravo rendered context does not contain its exact profile and form reference.' );
-}
-
-if ( '<form></form>' !== $markup_u ) {
-	WP_CLI::error( 'The unassigned saved form received integration context.' );
+if ( $is_handled( $unassigned_id ) ) {
+	WP_CLI::error( 'The unassigned saved form was taken over.' );
 }
 
 remove_filter( 'pre_http_request', $http_guard, 10 );

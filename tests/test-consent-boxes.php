@@ -144,7 +144,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 			'blockName' => 'jetpack/contact-form',
 			'attrs'     => array( 'ref' => $form_id ),
 		);
-		$page   = $this->context_from_html( $this->render_form_html( $form_id ) );
+		$page   = array(
+			'action'          => 'grunion-contact-form',
+			'contact-form-id' => '1',
+		);
 
 		$this->assertSame( $ticked, apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ), 'A form the plugin does not handle.' );
 
@@ -158,7 +161,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 		$this->assertStringNotContainsString( 'checked', apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ), 'Sent without a tick.' );
 
 		$_POST = array( 'g1-news' => 'Yes' );
-		$this->assertStringNotContainsString( 'checked', apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ), 'Posted from another site.' );
+		$this->assertStringNotContainsString( 'checked', apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ), 'Not sent to Jetpack.' );
 
 		$_POST = $page + array( 'g1-news' => 'Yes' );
 		$this->assertSame( $ticked, apply_filters( 'grunion_contact_form_field_html', $ticked, 'News', null ), 'The visitor ticked it.' );
@@ -174,7 +177,6 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 	 */
 	private function submit( $form_id, $type ) {
 		$feedback_id = self::factory()->post->create();
-		$_POST       = $this->context_from_html( $this->render_form_html( $form_id ) );
 
 		Feedback::$form_ids[ $feedback_id ]    = $form_id;
 		Feedback::$field_types[ $feedback_id ] = array(

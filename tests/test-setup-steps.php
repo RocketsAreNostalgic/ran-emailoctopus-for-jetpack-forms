@@ -746,9 +746,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 	 * @return void
 	 */
 	private function assert_signups( $form_id, $expected ) {
-		$feedback_id = self::factory()->post->create();
-		$_POST       = $this->context_from_html( $this->render_form_html( $form_id ) );
-
+		$feedback_id                           = self::factory()->post->create();
 		$this->api->requests                   = array();
 		Feedback::$form_ids[ $feedback_id ]    = $form_id;
 		Feedback::$field_types[ $feedback_id ] = array(

@@ -27,6 +27,11 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 	const PROFILE_B = '22222222-2222-4222-8222-222222222222';
 
 	/**
+	 * Where Jetpack sends the visitor if the plugin leaves the form alone.
+	 */
+	const NATIVE_URL = 'https://example.org/native/';
+
+	/**
 	 * Reset integration and request state.
 	 *
 	 * @return void
@@ -42,82 +47,6 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 	}
 
 	/**
-	 * Distinct profiles render their own signed identities on the same route.
-	 *
-	 * @return void
-	 */
-	public function test_two_profiles_on_one_route_receive_distinct_signed_contexts() {
-		$form_a   = $this->create_saved_form();
-		$form_b   = $this->create_saved_form();
-		$success  = $this->create_success_page();
-		$route_id = self::factory()->post->create( array( 'post_status' => 'publish' ) );
-
-		$this->store_profiles(
-			array(
-				self::PROFILE_A => $this->profile( 'Alpha', array( $form_a ), $success, 'list-alpha' ),
-				self::PROFILE_B => $this->profile( 'Bravo', array( $form_b ), $success, 'list-bravo' ),
-			)
-		);
-		$this->go_to( get_permalink( $route_id ) );
-
-		$context_a = $this->context_from_html( $this->render_form_html( $form_a ) );
-		$context_b = $this->context_from_html( $this->render_form_html( $form_b ) );
-
-		$this->assertSame( self::PROFILE_A, $context_a[ JetpackForms::PROFILE_FIELD ] );
-		$this->assertSame( (string) $form_a, $context_a[ JetpackForms::FORM_REF_FIELD ] );
-		$this->assertSame( self::PROFILE_B, $context_b[ JetpackForms::PROFILE_FIELD ] );
-		$this->assertSame( (string) $form_b, $context_b[ JetpackForms::FORM_REF_FIELD ] );
-		$this->assertNotSame( $context_a[ JetpackForms::TARGET_FIELD ], $context_b[ JetpackForms::TARGET_FIELD ] );
-	}
-
-	/**
-	 * One profile's saved form remains portable from different singular routes.
-	 *
-	 * @return void
-	 */
-	public function test_profile_form_is_signed_identically_on_page_and_post_routes() {
-		$form_id = $this->create_saved_form();
-		$success = $this->create_success_page();
-
-		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $success, 'list-alpha' ) ) );
-
-		foreach ( array( 'page', 'post' ) as $post_type ) {
-			$route_id = self::factory()->post->create(
-				array(
-					'post_status' => 'publish',
-					'post_type'   => $post_type,
-				)
-			);
-			$this->go_to( get_permalink( $route_id ) );
-			$context = $this->context_from_html( $this->render_form_html( $form_id ) );
-
-			$this->assertSame( self::PROFILE_A, $context[ JetpackForms::PROFILE_FIELD ] );
-			$this->assertSame( (string) $form_id, $context[ JetpackForms::FORM_REF_FIELD ] );
-		}
-	}
-
-	/**
-	 * Several forms in one profile keep the shared profile and exact form reference.
-	 *
-	 * @return void
-	 */
-	public function test_multiple_forms_in_one_profile_share_identity_but_not_reference() {
-		$form_a  = $this->create_saved_form();
-		$form_b  = $this->create_saved_form();
-		$success = $this->create_success_page();
-
-		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_a, $form_b ), $success, 'list-alpha' ) ) );
-		$context_a = $this->context_from_html( $this->render_form_html( $form_a ) );
-		$context_b = $this->context_from_html( $this->render_form_html( $form_b ) );
-
-		$this->assertSame( self::PROFILE_A, $context_a[ JetpackForms::PROFILE_FIELD ] );
-		$this->assertSame( self::PROFILE_A, $context_b[ JetpackForms::PROFILE_FIELD ] );
-		$this->assertSame( (string) $form_a, $context_a[ JetpackForms::FORM_REF_FIELD ] );
-		$this->assertSame( (string) $form_b, $context_b[ JetpackForms::FORM_REF_FIELD ] );
-		$this->assertNotSame( $context_a[ JetpackForms::TARGET_FIELD ], $context_b[ JetpackForms::TARGET_FIELD ] );
-	}
-
-	/**
 	 * Unassigned forms retain native Jetpack markup and AJAX behavior.
 	 *
 	 * @return void
@@ -129,9 +58,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 
 		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $success, 'list-alpha' ) ) );
 
-		$this->assertNotSame( '<form></form>', $this->render_form_html( $form_id ) );
-		$this->assertSame( '<form></form>', $this->render_form_html( $unassigned ) );
-		$this->assertTrue( JetpackForms::disable_ajax_for_contact_form( true ) );
+		$this->assertTrue( $this->is_handled_when_rendered( $form_id ) );
+		$this->assertFalse( $this->is_handled_when_rendered( $unassigned ) );
 	}
 
 	/**
@@ -152,154 +80,81 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 			)
 		);
 
-		$this->assertSame( '<form></form>', $this->render_form_html( $shared_form ) );
-		$this->assertSame( self::PROFILE_A, $this->context_from_html( $this->render_form_html( $form_a ) )[ JetpackForms::PROFILE_FIELD ] );
-		$this->assertSame( self::PROFILE_B, $this->context_from_html( $this->render_form_html( $form_b ) )[ JetpackForms::PROFILE_FIELD ] );
+		$this->assertFalse( $this->is_handled_when_rendered( $shared_form ) );
+		$this->assertSame( self::NATIVE_URL, $this->redirect( $shared_form ) );
+
+		foreach ( array( $form_a, $form_b ) as $form_id ) {
+			$this->assertTrue( $this->is_handled_when_rendered( $form_id ) );
+			$this->assertStringStartsWith( get_permalink( $success ), $this->redirect( $form_id ) );
+		}
 	}
 
 	/**
-	 * Missing, changed, and cross-profile marker components fail closed.
+	 * A form from a page saved before the signup existed still signs the visitor up.
 	 *
-	 * @dataProvider tampered_context_provider
+	 * The visitor's copy can come from a page cache, so it has nothing from this plugin in it.
 	 *
-	 * @param string $mutation Marker mutation.
 	 * @return void
 	 */
-	public function test_tampered_or_swapped_profile_context_fails_closed( $mutation ) {
-		$form_a      = $this->create_saved_form();
-		$form_b      = $this->create_saved_form();
-		$success     = $this->create_success_page();
-		$feedback_id = self::factory()->post->create( array( 'post_status' => 'publish' ) );
+	public function test_form_from_a_page_older_than_the_signup_is_accepted() {
+		$form_id = $this->create_saved_form();
+		$this->assertFalse( $this->is_handled_when_rendered( $form_id ), 'The visitor opens the page.' );
 
-		$this->store_profiles(
+		$success = $this->create_success_page();
+		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $success, 'list-alpha' ) ) );
+		$api      = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-alpha' );
+		$feedback = $this->submit(
+			$form_id,
 			array(
-				self::PROFILE_A => $this->profile( 'Alpha', array( $form_a ), $success, 'list-alpha' ),
-				self::PROFILE_B => $this->profile( 'Bravo', array( $form_b ), $success, 'list-bravo' ),
+				'1_Email'   => 'reader@example.com',
+				'2_Consent' => 'Yes',
 			)
 		);
-		$context_a = $this->context_from_html( $this->render_form_html( $form_a ) );
-		$context_b = $this->context_from_html( $this->render_form_html( $form_b ) );
+		$api->stop();
 
-		switch ( $mutation ) {
-			case 'missing_profile':
-				unset( $context_a[ JetpackForms::PROFILE_FIELD ] );
-				break;
-			case 'missing_form':
-				unset( $context_a[ JetpackForms::FORM_REF_FIELD ] );
-				break;
-			case 'missing_signature':
-				unset( $context_a[ JetpackForms::TARGET_FIELD ] );
-				break;
-			case 'changed_profile':
-				$context_a[ JetpackForms::PROFILE_FIELD ] = self::PROFILE_B;
-				break;
-			case 'changed_form':
-				$context_a[ JetpackForms::FORM_REF_FIELD ] = (string) $form_b;
-				break;
-			case 'changed_signature':
-				$context_a[ JetpackForms::TARGET_FIELD ] = 'invalid';
-				break;
-			case 'whole_marker_swap':
-				$context_a = $context_b;
-				break;
-		}
-
-		$_POST                              = $context_a;
-		Feedback::$form_ids[ $feedback_id ] = $form_a;
-
-		$this->assertFalse( JetpackForms::is_target_submission( $feedback_id ) );
-		$this->assertSame( 'https://example.org/native/', JetpackForms::redirect_contact_form( 'https://example.org/native/', 0, $feedback_id ) );
+		$this->assertCount( 1, $api->contacts() );
+		$this->assertSame( 'subscribed', get_post_meta( $feedback, '_ran_emailoctopus_subscription_status', true ) );
+		$this->assertStringStartsWith( get_permalink( $success ), JetpackForms::redirect_contact_form( self::NATIVE_URL, 0, $feedback ) );
 	}
 
 	/**
-	 * A form from a page that was cached for days still signs the visitor up.
+	 * Only Jetpack's record says which form was sent, whatever else is in the request.
 	 *
 	 * @return void
 	 */
-	public function test_form_from_an_old_cached_page_is_still_accepted() {
-		$form_id     = $this->create_saved_form();
-		$success     = $this->create_success_page();
-		$feedback_id = self::factory()->post->create( array( 'post_status' => 'publish' ) );
-
-		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $success, 'list-alpha' ) ) );
-		$_POST                              = $this->context_from_html( $this->render_form_html( $form_id ) );
-		Feedback::$form_ids[ $feedback_id ] = $form_id;
-
-		// A different lifetime makes every nonce created so far run out, as if days had passed.
-		$nonce = wp_create_nonce( 'old-page' );
-		add_filter( 'nonce_life', static fn() => 3600 );
-		$this->assertFalse( wp_verify_nonce( $nonce, 'old-page' ) );
-
-		$this->assertTrue( JetpackForms::is_target_submission( $feedback_id ) );
-		$this->assertStringStartsWith( get_permalink( $success ), JetpackForms::redirect_contact_form( 'https://example.org/native/', 0, $feedback_id ) );
-	}
-
-	/**
-	 * Marker mutations rejected by the runtime.
-	 *
-	 * @return array<string,array{string}>
-	 */
-	public function tampered_context_provider() {
-		return array(
-			'missing profile'   => array( 'missing_profile' ),
-			'missing form'      => array( 'missing_form' ),
-			'missing signature' => array( 'missing_signature' ),
-			'changed profile'   => array( 'changed_profile' ),
-			'changed form'      => array( 'changed_form' ),
-			'changed signature' => array( 'changed_signature' ),
-			'whole marker swap' => array( 'whole_marker_swap' ),
+	public function test_response_without_a_saved_form_is_left_to_jetpack() {
+		$form_id = $this->create_saved_form();
+		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $this->create_success_page(), 'list-alpha' ) ) );
+		$_POST = array(
+			'ran_emailoctopus_jetpack_forms_profile'  => self::PROFILE_A,
+			'ran_emailoctopus_jetpack_forms_form_ref' => (string) $form_id,
 		);
+
+		$this->assertSame( self::NATIVE_URL, $this->redirect( 0 ) );
+		$this->assertSame( self::NATIVE_URL, JetpackForms::redirect_contact_form( self::NATIVE_URL, 0, 0 ) );
 	}
 
 	/**
-	 * Jetpack's authoritative form ID must exactly match the signed reference.
-	 *
-	 * @return void
-	 */
-	public function test_authoritative_feedback_identity_mismatch_fails_closed() {
-		$form_a      = $this->create_saved_form();
-		$form_b      = $this->create_saved_form();
-		$success     = $this->create_success_page();
-		$feedback_id = self::factory()->post->create( array( 'post_status' => 'publish' ) );
-
-		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_a, $form_b ), $success, 'list-alpha' ) ) );
-		$_POST                              = $this->context_from_html( $this->render_form_html( $form_a ) );
-		Feedback::$form_ids[ $feedback_id ] = $form_b;
-
-		$this->assertTrue( JetpackForms::is_target_submission() );
-		$this->assertFalse( JetpackForms::is_target_submission( $feedback_id ) );
-		$this->assertSame( 'https://example.org/native/', JetpackForms::redirect_contact_form( 'https://example.org/native/', 0, $feedback_id ) );
-	}
-
-	/**
-	 * Markers become stale when their profile, ownership, or target disappears.
+	 * A form is left to Jetpack once its profile, ownership or target disappears.
 	 *
 	 * @dataProvider stale_context_provider
 	 *
 	 * @param string $mutation Stored state mutation.
 	 * @return void
 	 */
-	public function test_deleted_removed_or_invalidated_profile_context_fails_closed( $mutation ) {
+	public function test_form_without_a_working_signup_is_left_to_jetpack( $mutation ) {
 		$form_id = $this->create_saved_form();
 		$success = $this->create_success_page();
 		$profile = $this->profile( 'Alpha', array( $form_id ), $success, 'list-alpha' );
 
 		$this->store_profiles( array( self::PROFILE_A => $profile ) );
-		$_POST = $this->context_from_html( $this->render_form_html( $form_id ) );
+		$this->assertStringStartsWith( get_permalink( $success ), $this->redirect( $form_id ) );
 
 		if ( 'deleted_profile' === $mutation ) {
 			$this->store_profiles( array() );
 		} elseif ( 'removed_form' === $mutation ) {
 			$profile['form_ids'] = array();
 			$this->store_profiles( array( self::PROFILE_A => $profile ) );
-		} elseif ( 'reassigned_form' === $mutation ) {
-			$profile['form_ids'] = array();
-			$this->store_profiles(
-				array(
-					self::PROFILE_A => $profile,
-					self::PROFILE_B => $this->profile( 'Bravo', array( $form_id ), $success, 'list-bravo' ),
-				)
-			);
 		} elseif ( 'draft_form' === $mutation ) {
 			wp_update_post(
 				array(
@@ -316,7 +171,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 			);
 		}
 
-		$this->assertFalse( JetpackForms::is_target_submission() );
+		$this->assertSame( self::NATIVE_URL, $this->redirect( $form_id ) );
 	}
 
 	/**
@@ -328,7 +183,6 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		return array(
 			'deleted profile' => array( 'deleted_profile' ),
 			'removed form'    => array( 'removed_form' ),
-			'reassigned form' => array( 'reassigned_form' ),
 			'draft form'      => array( 'draft_form' ),
 			'malformed form'  => array( 'malformed_form' ),
 		);
@@ -378,7 +232,6 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		);
 
 		$feedback_a = $this->submit(
-			self::PROFILE_A,
 			$form_a,
 			array(
 				'1_Email Alpha'   => 'alpha@example.com',
@@ -387,7 +240,6 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 			)
 		);
 		$feedback_b = $this->submit(
-			self::PROFILE_B,
 			$form_b,
 			array(
 				'1_Email Bravo'   => 'bravo@example.com',
@@ -407,11 +259,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		$this->assertSame( 'bravo@example.com', $requests[1]['body']['email_address'] );
 		$this->assertSame( array( 'BravoName' => 'Bob Bravo' ), $requests[1]['body']['fields'] );
 
-		$_POST = $this->context_from_html( $this->render_form_html( $form_a ) );
-		$this->assertStringStartsWith( get_permalink( $success_a ), JetpackForms::redirect_contact_form( 'https://example.org/native/', 0, $feedback_a ) );
-
-		$_POST = $this->context_from_html( $this->render_form_html( $form_b ) );
-		$this->assertStringStartsWith( get_permalink( $success_b ), JetpackForms::redirect_contact_form( 'https://example.org/native/', 0, $feedback_b ) );
+		$this->assertStringStartsWith( get_permalink( $success_a ), JetpackForms::redirect_contact_form( self::NATIVE_URL, 0, $feedback_a ) );
+		$this->assertStringStartsWith( get_permalink( $success_b ), JetpackForms::redirect_contact_form( self::NATIVE_URL, 0, $feedback_b ) );
 	}
 
 	/**
@@ -431,12 +280,12 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		$api->with_list( 'list-bravo' );
 
 		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $success, 'list-alpha' ) ) );
-		$first    = $this->submit( self::PROFILE_A, $form_id, $values );
-		$no_email = $this->submit( self::PROFILE_A, $form_id, array( '2_Consent' => 'Yes' ) );
-		$unticked = $this->submit( self::PROFILE_A, $form_id, array( '1_Email' => 'reader@example.com' ) );
+		$first    = $this->submit( $form_id, $values );
+		$no_email = $this->submit( $form_id, array( '2_Consent' => 'Yes' ) );
+		$unticked = $this->submit( $form_id, array( '1_Email' => 'reader@example.com' ) );
 
 		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $success, 'list-bravo' ) ) );
-		$second = $this->submit( self::PROFILE_A, $form_id, $values );
+		$second = $this->submit( $form_id, $values );
 		$api->stop();
 
 		$this->assertSame( 'list-alpha', get_post_meta( $first, '_ran_emailoctopus_subscription_list_id', true ) );
@@ -488,7 +337,6 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		);
 
 		$broken_feedback = $this->submit(
-			self::PROFILE_A,
 			$broken_form,
 			array(
 				'1_Email'      => 'broken@example.com',
@@ -497,7 +345,6 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 			)
 		);
 		$valid_feedback  = $this->submit(
-			self::PROFILE_B,
 			$valid_form,
 			array(
 				'1_Email'   => 'valid@example.com',
@@ -540,7 +387,6 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		);
 
 		$broken_feedback = $this->submit(
-			self::PROFILE_A,
 			$broken_form,
 			array(
 				'1_Email'      => 'broken@example.com',
@@ -549,7 +395,6 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 			)
 		);
 		$valid_feedback  = $this->submit(
-			self::PROFILE_A,
 			$valid_form,
 			array(
 				'1_Email'   => 'valid@example.com',
@@ -589,7 +434,6 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 			)
 		);
 		$this->submit(
-			self::PROFILE_A,
 			$form_id,
 			array(
 				'1_Email'   => 'reader@example.com',
@@ -623,7 +467,6 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		add_filter( 'pre_http_request', $refuse, 20, 2 );
 
 		$feedback = $this->submit(
-			self::PROFILE_A,
 			$form_id,
 			array(
 				'1_Email'   => 'reader@example.com',
@@ -662,7 +505,6 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		add_filter( 'pre_http_request', $http_mock );
 
 		$feedback_id = $this->submit(
-			self::PROFILE_A,
 			$form_id,
 			array(
 				'1_Email'   => 'reader@example.com',
@@ -706,8 +548,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 
 		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Invalid success', array( $form_id ), $success_id, 'list-alpha' ) ) );
 
-		$this->assertSame( '<form></form>', $this->render_form_html( $form_id ) );
-		$this->assertTrue( JetpackForms::disable_ajax_for_contact_form( true ) );
+		$this->assertFalse( $this->is_handled_when_rendered( $form_id ) );
+		$this->assertSame( self::NATIVE_URL, $this->redirect( $form_id ) );
 	}
 
 	/**
@@ -745,10 +587,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 			'1_Email'   => 'reader@example.com',
 			'2_Consent' => 'Nein',
 		);
-		$this->submit( self::PROFILE_A, $form_id, $values, 'publish', 'radio' );
+		$this->submit( $form_id, $values, 'publish', 'radio' );
 		$this->assertSame( 0, $request_count );
 
-		$this->submit( self::PROFILE_A, $form_id, array_merge( $values, array( '2_Consent' => 'Ja' ) ) );
+		$this->submit( $form_id, array_merge( $values, array( '2_Consent' => 'Ja' ) ) );
 		$this->assertSame( 1, $request_count );
 		remove_filter( 'pre_http_request', $http_mock );
 	}
@@ -775,7 +617,6 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		add_filter( 'pre_http_request', $http_mock );
 
 		$feedback = $this->submit(
-			self::PROFILE_A,
 			$form_id,
 			array(
 				'1_Email'   => 'reader@example.com',
@@ -895,21 +736,30 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 	}
 
 	/**
-	 * Submit one signed form through the post-send hook.
+	 * Get the address a visitor is sent to after sending a form.
 	 *
-	 * @param string              $profile_id   Profile UUID.
+	 * @param int $form_id Saved form ID that Jetpack recorded.
+	 * @return string
+	 */
+	private function redirect( $form_id ) {
+		$feedback_id                        = self::factory()->post->create( array( 'post_status' => 'publish' ) );
+		Feedback::$form_ids[ $feedback_id ] = $form_id;
+
+		return JetpackForms::redirect_contact_form( self::NATIVE_URL, 0, $feedback_id );
+	}
+
+	/**
+	 * Submit one form through the post-send hook.
+	 *
 	 * @param int                 $form_id      Saved form ID.
 	 * @param array<string,mixed> $values       Submitted values.
 	 * @param string              $status       Feedback status.
 	 * @param string              $consent_type Type of the submitted consent field.
 	 * @return int
 	 */
-	private function submit( $profile_id, $form_id, $values, $status = 'publish', $consent_type = 'checkbox' ) {
+	private function submit( $form_id, $values, $status = 'publish', $consent_type = 'checkbox' ) {
 		$feedback_id = self::factory()->post->create( array( 'post_status' => $status ) );
-		$context     = $this->context_from_html( $this->render_form_html( $form_id ) );
 
-		$this->assertSame( $profile_id, $context[ JetpackForms::PROFILE_FIELD ] );
-		$_POST                              = $context;
 		Feedback::$form_ids[ $feedback_id ] = $form_id;
 		foreach ( array_keys( $values ) as $key ) {
 			Feedback::$field_types[ $feedback_id ][ $key ] = 0 === strpos( $key, '2_' ) ? $consent_type : 'text';
