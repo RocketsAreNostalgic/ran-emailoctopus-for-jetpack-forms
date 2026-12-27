@@ -31,7 +31,7 @@ The plugin doesn't update itself. To update, upload the ZIP from a newer release
 
 1. In **Jetpack → Forms**, choose or make a form with an email field and a checkbox. Publish it, and add it to a page.
 2. Make a page to thank people after they send the form. Add a Shortcode block with `[ran_emailoctopus_jetpack_forms_subscription_message]` in it, so that they can see if they've joined.
-3. Open **Settings → RAN EmailOctopus for Jetpack Forms**, go to the **Settings** tab and choose **Add a signup**. The three steps are on one page, and each has its own save button:
+3. Open **Settings → RAN EmailOctopus for Jetpack Forms**, or **RAN Apps → EmailOctopus** if you use more than one of our plugins. Go to the **Settings** tab and choose **Add a signup**. The three steps are on one page, and each has its own save button:
     1. **Form and list:** tick your form, and choose the list people join. The signup gets the form's name unless you enter another.
     2. **Match the fields:** check which fields go to EmailOctopus, and which box people tick to join. The plugin fills in the matches it's sure of, but doesn't use them until you save.
     3. **After they sign up:** choose your thank-you page. The messages are already written, and you can change them. Then choose **Save and turn on**.

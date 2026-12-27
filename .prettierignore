@@ -11,4 +11,6 @@ assets/ran-emailoctopus-ui.*
 assets/ran-collapsible-card.js
 assets/ran-collapsible-card.licenses.txt
 includes/generated/ran-admin-shell.php
+includes/generated/ran-admin-shell-footer.php
+includes/generated/ran-admin-shell-menu.php
 includes/generated/ran-admin-shell.provenance.json

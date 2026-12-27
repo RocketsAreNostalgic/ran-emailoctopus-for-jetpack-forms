@@ -269,7 +269,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		);
 
 		foreach ( array( '', 'not-a-token', str_repeat( 'a', 32 ) ) as $state ) {
-			$markup = $this->render_redirect( add_query_arg( array_merge( $address, array( 'state' => $state ) ), admin_url( 'options-general.php' ) ) );
+			$markup = $this->render_redirect( add_query_arg( array_merge( $address, array( 'state' => $state ) ), admin_url( 'admin.php' ) ) );
 			$this->assertStringNotContainsString( 'Call this number now', $markup );
 			$this->assertStringContainsString( '<div class="notice notice-error inline"><p>The change was not saved.', $markup, 'WordPress moves notices without the inline class above the header.' );
 		}
@@ -436,9 +436,9 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			$this->assertNotFalse( $overview_position );
 			$this->assertNotFalse( $settings_position );
 			$this->assertLessThan( $settings_position, $overview_position );
-			$this->assertStringContainsString( 'Copyright © ' . wp_date( 'Y' ), $markup );
-			$this->assertStringContainsString( 'href="https://github.com/RocketsAreNostalgic"', $markup );
-			$this->assertStringContainsString( '>Rockets Are Nostalgic</a>', $markup );
+			$this->assertStringNotContainsString( 'Copyright', $markup );
+			$this->assertStringContainsString( 'href="https://github.com/RocketsAreNostalgic" dir="ltr"', $markup );
+			$this->assertStringContainsString( '>EmailOctopus for Jetpack Forms ' . RAN_EMAILOCTOPUS_JETPACK_FORMS_VERSION . '</p>', $markup );
 			$this->assertMatchesRegularExpression( '#assets/ran-emailoctopus-header\.svg[^"]*" width="1200" height="84"#', $markup );
 			$this->assertStringNotContainsString( 'ran-admin-shell__actions', $markup );
 			$this->assertStringContainsString( 'ran-section-navigation', $markup );
@@ -610,6 +610,25 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	}
 
 	/**
+	 * The shared menu can move the page, so its styles load wherever it is.
+	 *
+	 * @return void
+	 */
+	public function test_page_works_wherever_the_menu_puts_it() {
+		unset( $GLOBALS['ran_apps_menu'] );
+		Admin::add_page();
+		$page = $GLOBALS['ran_apps_menu']['pages'][ Admin::PAGE_SLUG ];
+		unset( $GLOBALS['ran_apps_menu'] );
+		$this->assertSame( array( 'options-general.php', 'manage_options' ), array( $page['parent'], $page['capability'] ) );
+
+		foreach ( array( 'settings', 'ran-apps' ) as $parent ) {
+			wp_dequeue_style( Admin::SHELL_STYLE_HANDLE );
+			Admin::enqueue_assets( $parent . '_page_' . Admin::PAGE_SLUG );
+			$this->assertTrue( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
+		}
+	}
+
+	/**
 	 * Create and edit views provide a route back to the integrations index.
 	 *
 	 * @return void
@@ -622,7 +641,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 					'page' => Admin::PAGE_SLUG,
 					'tab'  => 'settings',
 				),
-				admin_url( 'options-general.php' )
+				admin_url( 'admin.php' )
 			)
 		);
 		$views      = array(

@@ -40,7 +40,7 @@
 	<rule ref="Generic.CodeAnalysis.UnusedFunctionParameter"/>
 	<!-- The generated Admin Shell view keeps its own prefix, and admin-shell:check proves its bytes. WP-CLI runs the smoke script inside a method, so its variables aren't global. -->
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound">
-		<exclude-pattern >*/includes/generated/ran-admin-shell\.php</exclude-pattern>
+		<exclude-pattern >*/includes/generated/ran-admin-shell(-footer|-menu)?\.php</exclude-pattern>
 		<exclude-pattern >*/scripts/smoke-saved-form\.php</exclude-pattern>
 	</rule>
 	<!-- WordPress chooses the constant names in its test configuration. -->

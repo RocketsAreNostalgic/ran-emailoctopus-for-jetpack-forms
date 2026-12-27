@@ -68,6 +68,8 @@ for asset_path in \
 	"$slug/assets/ran-emailoctopus-signup.svg" \
 	"$slug/assets/ran-emailoctopus-ui.css" \
 	"$slug/includes/generated/ran-admin-shell.php" \
+	"$slug/includes/generated/ran-admin-shell-footer.php" \
+	"$slug/includes/generated/ran-admin-shell-menu.php" \
 	"$slug/includes/generated/ran-admin-shell.provenance.json"
 do
 	if ! unzip -Z1 "$archive" | grep -qx "$asset_path"; then
