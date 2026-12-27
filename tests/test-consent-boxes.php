@@ -29,9 +29,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 	 * @return void
 	 */
 	public function tear_down() {
-		$_POST                 = array();
-		Feedback::$form_ids    = array();
-		Feedback::$field_types = array();
+		$_POST              = array();
+		Feedback::$form_ids = array();
 		parent::tear_down();
 	}
 
@@ -169,6 +168,26 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 	}
 
 	/**
+	 * A form shown with Jetpack's shortcode is treated the same as one shown with its block.
+	 *
+	 * @return void
+	 */
+	public function test_shortcode_form_is_handled() {
+		$form_id = $this->create_form( 'checkbox', '' );
+		$this->store_profile( array( $form_id ) );
+
+		foreach ( array( '', array(), array( 'ref' => $form_id + 1 ) ) as $attributes ) {
+			$this->assertFalse( apply_filters( 'pre_do_shortcode_tag', false, 'contact-form', $attributes, array() ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own hook.
+			$this->assertTrue( JetpackForms::disable_ajax_for_contact_form( true ) );
+		}
+
+		JetpackForms::before_shortcode( false, 'contact-form', array( 'ref' => (string) $form_id ) );
+		$this->assertFalse( JetpackForms::disable_ajax_for_contact_form( true ) );
+		$this->assertStringNotContainsString( 'checked', JetpackForms::untick_consent_box( "<input type='checkbox' name='g1-news' checked='checked' />", 'News' ) );
+		JetpackForms::finish_form( '' );
+	}
+
+	/**
 	 * Send one form in which the box counts as ticked.
 	 *
 	 * @param int    $form_id Saved form ID.
@@ -178,10 +197,16 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 	private function submit( $form_id, $type ) {
 		$feedback_id = self::factory()->post->create();
 
-		Feedback::$form_ids[ $feedback_id ]    = $form_id;
-		Feedback::$field_types[ $feedback_id ] = array(
-			'1_Email' => 'email',
-			'2_News'  => $type,
+		Feedback::$form_ids[ $feedback_id ] = $form_id;
+		$this->send_fields(
+			$feedback_id,
+			array(
+				array(
+					'label'       => 'News',
+					'type'        => $type,
+					'consenttype' => 'explicit',
+				),
+			)
 		);
 		JetpackForms::subscribe_newsletter_opt_in(
 			$feedback_id,

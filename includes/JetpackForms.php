@@ -23,17 +23,26 @@ final class JetpackForms {
 	private static ?array $portable_render_context = null;
 
 	/**
+	 * Settings of the fields on the form that was sent, by feedback post ID.
+	 *
+	 * @var array<int,array<int|string,array<string,mixed>>>
+	 */
+	private static array $submitted_fields = array();
+
+	/**
 	 * Add the hooks that mark a form, redirect the visitor and send the signup.
 	 *
 	 * @return void
 	 */
 	public static function register(): void {
 		add_filter( 'pre_render_block', array( __CLASS__, 'before_render_block' ), 10, 2 );
+		add_filter( 'pre_do_shortcode_tag', array( __CLASS__, 'before_shortcode' ), 10, 3 );
 		add_filter( 'render_block', array( __CLASS__, 'after_render_block' ), 10, 2 );
 		add_filter( 'jetpack_forms_enable_ajax_submission', array( __CLASS__, 'disable_ajax_for_contact_form' ) );
 		add_filter( 'grunion_contact_form_field_html', array( __CLASS__, 'untick_consent_box' ), 10, 2 );
 		add_filter( 'jetpack_contact_form_html', array( __CLASS__, 'finish_form' ) );
 		add_filter( 'grunion_contact_form_redirect_url', array( __CLASS__, 'redirect_contact_form' ), 10, 3 );
+		add_action( 'grunion_after_feedback_post_inserted', array( __CLASS__, 'remember_submitted_fields' ), 10, 2 );
 		add_action( 'grunion_after_message_sent', array( __CLASS__, 'subscribe_newsletter_opt_in' ), 10, 7 );
 		SubmissionMessages::register();
 	}
@@ -53,8 +62,37 @@ final class JetpackForms {
 			return $pre_render;
 		}
 
-		$form_ref = self::get_block_form_ref( $parsed_block );
-		$profile  = IntegrationResolver::get_profile_for_form_id( $form_ref );
+		self::start_form( self::get_block_form_ref( $parsed_block ) );
+
+		return $pre_render;
+	}
+
+	/**
+	 * Remember a form shown with Jetpack's shortcode, such as `[contact-form ref="12"]`.
+	 *
+	 * Filters `pre_do_shortcode_tag`, and leaves the output unchanged.
+	 *
+	 * @param string|false               $output Existing output.
+	 * @param string                     $tag Shortcode name.
+	 * @param array<string,string>|mixed $attributes Shortcode attributes. Older WordPress versions pass a string if there are none.
+	 * @return string|false The output it was given.
+	 */
+	public static function before_shortcode( $output, $tag, $attributes ) {
+		if ( 'contact-form' === $tag && is_array( $attributes ) ) {
+			self::start_form( absint( $attributes['ref'] ?? 0 ) );
+		}
+
+		return $output;
+	}
+
+	/**
+	 * Remember the form about to be rendered, if a profile handles it.
+	 *
+	 * @param int $form_ref Saved form ID, or 0 for none.
+	 * @return void
+	 */
+	private static function start_form( int $form_ref ): void {
+		$profile = IntegrationResolver::get_profile_for_form_id( $form_ref );
 
 		if ( 0 < $form_ref && null !== $profile && IntegrationResolver::is_routing_eligible_form_id( $form_ref, $profile->get_id() ) ) {
 			if ( null !== self::$portable_render_context && $form_ref === self::$portable_render_context['form_ref'] ) {
@@ -66,8 +104,6 @@ final class JetpackForms {
 				);
 			}
 		}
-
-		return $pre_render;
 	}
 
 	/**
@@ -191,6 +227,20 @@ final class JetpackForms {
 	}
 
 	/**
+	 * Keep the settings of the fields that were sent, to judge the consent box by them.
+	 *
+	 * Runs on `grunion_after_feedback_post_inserted`, just before the signup. The page may be
+	 * older than the saved form, and Jetpack's own record leaves these settings out.
+	 *
+	 * @param int                            $post_id Feedback post ID.
+	 * @param array<int|string,object>|mixed $fields Jetpack's fields, without any its conditions hid.
+	 * @return void
+	 */
+	public static function remember_submitted_fields( $post_id, $fields ): void {
+		self::$submitted_fields = array( absint( $post_id ) => array_map( static fn( $field ) => (array) ( $field->attributes ?? array() ), (array) $fields ) );
+	}
+
+	/**
 	 * Add the visitor to EmailOctopus if they asked for it.
 	 *
 	 * Runs on `grunion_after_message_sent`. Nothing is sent unless the form belongs to a profile, the
@@ -222,7 +272,7 @@ final class JetpackForms {
 
 		$configuration = $profile->get_configuration();
 
-		if ( ! self::has_newsletter_opt_in( absint( $post_id ), $all_values, (string) ( $configuration['newsletter_source'] ?? '' ) ) ) {
+		if ( ! EmailOctopusFieldMapper::has_submitted_consent( $all_values, self::$submitted_fields[ absint( $post_id ) ] ?? array(), (string) ( $configuration['newsletter_source'] ?? '' ) ) ) {
 			return;
 		}
 
@@ -257,42 +307,20 @@ final class JetpackForms {
 	/**
 	 * Read which saved form Jetpack recorded for a submission.
 	 *
-	 * Jetpack signs this into the form, and it doesn't run out. A page from a cache can be older than
-	 * the signup, so never look for anything this plugin added to the page.
+	 * Jetpack puts this in the form itself, and it doesn't run out. A page from a cache can be older
+	 * than the signup, so never look for anything this plugin added to the page.
 	 *
 	 * @param int $feedback_id Feedback post ID.
-	 * @return int Form ID, or 0 if Jetpack recorded none or can't say.
+	 * @return int Form ID, or 0 if Jetpack recorded none, can't say, or the form was only tried out in its preview.
 	 */
 	private static function get_feedback_form_id( int $feedback_id ): int {
 		$feedback = 0 < $feedback_id ? self::get_feedback( $feedback_id ) : null;
 
-		return null !== $feedback && method_exists( $feedback, 'get_form_id' ) ? absint( $feedback->get_form_id() ) : 0;
-	}
-
-	/**
-	 * Read the type of each submitted field from Jetpack's record of the submission.
-	 *
-	 * The visitor may have used an older copy of the form, so the saved form can't
-	 * say what kind of field they answered.
-	 *
-	 * @param int $feedback_id Feedback post ID.
-	 * @return array<int|string,string> Field types by submitted key. Empty if unavailable, which counts as no consent.
-	 */
-	private static function get_submitted_field_types( int $feedback_id ): array {
-		$feedback = self::get_feedback( $feedback_id );
-		$types    = array();
-
-		if ( null === $feedback || ! method_exists( $feedback, 'get_fields' ) ) {
-			return $types;
+		if ( null === $feedback || ! method_exists( $feedback, 'get_form_id' ) || ( method_exists( $feedback, 'is_test' ) && $feedback->is_test() ) ) {
+			return 0;
 		}
 
-		foreach ( (array) $feedback->get_fields() as $field ) {
-			if ( is_object( $field ) && method_exists( $field, 'get_key' ) && method_exists( $field, 'get_type' ) ) {
-				$types[ (string) $field->get_key() ] = (string) $field->get_type();
-			}
-		}
-
-		return $types;
+		return absint( $feedback->get_form_id() );
 	}
 
 	/**
@@ -332,19 +360,5 @@ final class JetpackForms {
 		}
 
 		return absint( $parsed_block['attrs']['ref'] ?? 0 );
-	}
-
-	/**
-	 * Whether the visitor ticked the field the profile uses for consent.
-	 *
-	 * The submitted values come straight from Jetpack's hook, so they have no native type.
-	 *
-	 * @param int                     $feedback_id Feedback post ID.
-	 * @param array<int|string,mixed> $all_values Submitted values.
-	 * @param string                  $source Key of the profile's consent field.
-	 * @return bool True only if the box was ticked.
-	 */
-	private static function has_newsletter_opt_in( int $feedback_id, $all_values, string $source ): bool {
-		return EmailOctopusFieldMapper::has_submitted_consent( $all_values, self::get_submitted_field_types( $feedback_id ), $source );
 	}
 }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Renders a saved form the way WordPress does.
+ * Renders and sends a saved form the way Jetpack does.
  *
  * @package RAN_EmailOctopus_Jetpack_Forms
  */
@@ -8,7 +8,7 @@
 use RAN\EmailOctopusJetpackForms\JetpackForms;
 
 /**
- * Checks whether the plugin takes over a form while Jetpack builds it.
+ * Checks whether the plugin takes over a form, and sends one.
  */
 trait RAN_EmailOctopus_Jetpack_Forms_Rendered_Form {
 	/**
@@ -29,5 +29,16 @@ trait RAN_EmailOctopus_Jetpack_Forms_Rendered_Form {
 		$this->assertTrue( JetpackForms::disable_ajax_for_contact_form( true ), 'The next form is not affected.' );
 
 		return $handled;
+	}
+
+	/**
+	 * Pass on the fields of a form that was sent, as Jetpack does before it sends the message.
+	 *
+	 * @param int                            $feedback_id Feedback post ID.
+	 * @param array<int,array<string,mixed>> $fields Settings of each field.
+	 * @return void
+	 */
+	private function send_fields( $feedback_id, $fields ) {
+		JetpackForms::remember_submitted_fields( $feedback_id, array_map( static fn( $attributes ) => (object) array( 'attributes' => $attributes ), $fields ) );
 	}
 }

@@ -40,10 +40,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		parent::set_up();
 		delete_option( Settings::OPTION_NAME );
 		delete_option( 'emailoctopus_api_key' );
-		Feedback::$form_ids    = array();
-		Feedback::$field_types = array();
-		$_GET                  = array();
-		$_POST                 = array();
+		Feedback::$form_ids = array();
+		Feedback::$tests    = array();
+		$_GET               = array();
+		$_POST              = array();
 	}
 
 	/**
@@ -115,6 +115,46 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		$this->assertCount( 1, $api->contacts() );
 		$this->assertSame( 'subscribed', get_post_meta( $feedback, '_ran_emailoctopus_subscription_status', true ) );
 		$this->assertStringStartsWith( get_permalink( $success ), JetpackForms::redirect_contact_form( self::NATIVE_URL, 0, $feedback ) );
+	}
+
+	/**
+	 * Trying out a form in Jetpack's preview adds nobody, and stays on Jetpack's own page.
+	 *
+	 * @return void
+	 */
+	public function test_form_preview_signs_nobody_up() {
+		$form_id = $this->create_saved_form();
+		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $this->create_success_page(), 'list-alpha' ) ) );
+		$api         = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-alpha' );
+		$feedback_id = self::factory()->post->create();
+
+		Feedback::$form_ids[ $feedback_id ] = $form_id;
+		Feedback::$tests                    = array( $feedback_id );
+		$this->send_fields(
+			$feedback_id,
+			array(
+				array(
+					'label' => 'Consent',
+					'type'  => 'checkbox',
+				),
+			)
+		);
+		JetpackForms::subscribe_newsletter_opt_in(
+			$feedback_id,
+			array(),
+			'',
+			'',
+			array(),
+			array(
+				'1_Email'   => 'reader@example.com',
+				'2_Consent' => 'Yes',
+			),
+			array()
+		);
+		$api->stop();
+
+		$this->assertSame( array(), $api->contacts() );
+		$this->assertSame( self::NATIVE_URL, JetpackForms::redirect_contact_form( self::NATIVE_URL, 0, $feedback_id ) );
 	}
 
 	/**
@@ -761,9 +801,16 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		$feedback_id = self::factory()->post->create( array( 'post_status' => $status ) );
 
 		Feedback::$form_ids[ $feedback_id ] = $form_id;
-		foreach ( array_keys( $values ) as $key ) {
-			Feedback::$field_types[ $feedback_id ][ $key ] = 0 === strpos( $key, '2_' ) ? $consent_type : 'text';
-		}
+		$this->send_fields(
+			$feedback_id,
+			array_map(
+				static fn( $key ) => array(
+					'label' => substr( $key, 2 ),
+					'type'  => 0 === strpos( $key, '2_' ) ? $consent_type : 'text',
+				),
+				array_keys( $values )
+			)
+		);
 		JetpackForms::subscribe_newsletter_opt_in( $feedback_id, array(), '', '', array(), $values, array() );
 
 		return $feedback_id;

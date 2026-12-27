@@ -60,11 +60,10 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 	 */
 	public function tear_down() {
 		$this->api->stop();
-		$_GET                  = array();
-		$_POST                 = array();
-		$_REQUEST              = array();
-		Feedback::$form_ids    = array();
-		Feedback::$field_types = array();
+		$_GET               = array();
+		$_POST              = array();
+		$_REQUEST           = array();
+		Feedback::$form_ids = array();
 		parent::tear_down();
 	}
 
@@ -746,13 +745,17 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 	 * @return void
 	 */
 	private function assert_signups( $form_id, $expected ) {
-		$feedback_id                           = self::factory()->post->create();
-		$this->api->requests                   = array();
-		Feedback::$form_ids[ $feedback_id ]    = $form_id;
-		Feedback::$field_types[ $feedback_id ] = array(
-			'1_Your name'    => 'name',
-			'2_Email'        => 'email',
-			'3_Send me news' => 'checkbox',
+		$feedback_id                        = self::factory()->post->create();
+		$this->api->requests                = array();
+		Feedback::$form_ids[ $feedback_id ] = $form_id;
+		$this->send_fields(
+			$feedback_id,
+			array(
+				array(
+					'label' => 'Send me news',
+					'type'  => 'checkbox',
+				),
+			)
 		);
 		JetpackForms::subscribe_newsletter_opt_in(
 			$feedback_id,
