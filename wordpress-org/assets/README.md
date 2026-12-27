@@ -21,11 +21,10 @@ The captions are in `readme.txt`, under **Screenshots**, in the same order. The 
 
 The banner and icon are part of a set for RAN plugins, numbered by volume. This one is `0200-04`. The background is rose (`#e8b1ac`) and the ink is dark brown (`#3b2322`). The lettering is Public Sans, which has an open license (SIL OFL 1.1). It's part of the image, so the plugin doesn't load a font. The volume number isn't a font. We drew it.
 
-The artwork is our own, and doesn't use the EmailOctopus or Jetpack logos. Keep it that way if you replace it. Don't overwrite older artwork in `drafts/`. Add a new dated folder instead.
+The artwork is our own, and doesn't use the EmailOctopus or Jetpack logos. Keep it that way if you replace it.
 
 On WordPress.org the images belong in the `assets` folder, never in `trunk` or a tag.
 
 ## Where next
 
-- [Earlier artwork](drafts/2026-07-19-ran-forms-concepts/README.md): the directions tried before this set.
 - [WordPress.org deployment](../DEPLOYMENT.md): how the artwork is sent to WordPress.org.

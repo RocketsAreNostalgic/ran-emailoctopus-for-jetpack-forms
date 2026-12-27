@@ -8,7 +8,7 @@ X-Release-Please-Start-Version: x-release-please-start-version
 Stable tag: 2.3.4
 X-Release-Please-End: x-release-please-end
 License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Add a mailing list signup to your Jetpack forms. People tick a box to join your EmailOctopus list.
 

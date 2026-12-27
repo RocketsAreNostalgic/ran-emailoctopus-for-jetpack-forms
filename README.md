@@ -1,3 +1,5 @@
+![RAN EmailOctopus for Jetpack Forms. Add a mailing list signup to your Jetpack forms.](https://raw.githubusercontent.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms/main/wordpress-org/assets/banner-1544x500.png)
+
 # RAN EmailOctopus for Jetpack Forms
 
 **Overview** · Rockets Are Nostalgic
