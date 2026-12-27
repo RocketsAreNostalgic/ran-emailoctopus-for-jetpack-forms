@@ -59,7 +59,7 @@ final class Admin {
 	 * @return void
 	 */
 	public static function enqueue_assets( $hook_suffix ): void {
-		if ( 'settings_page_' . self::PAGE_SLUG !== $hook_suffix ) {
+		if ( ! str_ends_with( (string) $hook_suffix, '_page_' . self::PAGE_SLUG ) ) {
 			return;
 		}
 
@@ -71,18 +71,20 @@ final class Admin {
 	}
 
 	/**
-	 * Add the page under Settings, for administrators only.
+	 * Add the page under Settings, or under RAN Apps for people with other RAN pages. It's for administrators only.
 	 *
 	 * @return void
 	 */
 	public static function add_page(): void {
-		add_options_page(
-			__( 'RAN EmailOctopus for Jetpack Forms', 'ran-emailoctopus-jetpack-forms' ),
-			__( 'RAN EmailOctopus for Jetpack Forms', 'ran-emailoctopus-jetpack-forms' ),
-			'manage_options',
-			self::PAGE_SLUG,
-			array( __CLASS__, 'render_page' )
+		$ran_admin_shell_menu_page = array(
+			'slug'        => self::PAGE_SLUG,
+			'title'       => __( 'RAN EmailOctopus for Jetpack Forms', 'ran-emailoctopus-jetpack-forms' ),
+			'short_title' => __( 'EmailOctopus', 'ran-emailoctopus-jetpack-forms' ),
+			'capability'  => 'manage_options',
+			'callback'    => array( __CLASS__, 'render_page' ),
+			'parent'      => 'options-general.php',
 		);
+		include RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_DIR . 'includes/generated/ran-admin-shell-menu.php';
 	}
 
 	/**
@@ -129,22 +131,12 @@ final class Admin {
 	public static function render_page(): void {
 		self::require_capability();
 
-		$view              = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : 'index'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin view routing.
-		$active_tab        = self::get_active_tab( $view );
-		$profile_id        = self::request_profile_id( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin view routing.
-		$overview_url      = self::page_url( array( 'tab' => 'overview' ) );
-		$settings_url      = self::page_url( array( 'tab' => 'settings' ) );
-		$plugin_headers    = get_file_data(
-			RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_FILE,
-			array(
-				'author'     => 'Author',
-				'author_uri' => 'Author URI',
-			),
-			'plugin'
-		);
-		$plugin_author     = is_string( $plugin_headers['author'] ?? null ) ? trim( $plugin_headers['author'] ) : '';
-		$plugin_author_url = is_string( $plugin_headers['author_uri'] ?? null ) ? trim( $plugin_headers['author_uri'] ) : '';
-		$ran_admin_shell   = array(
+		$view            = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : 'index'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin view routing.
+		$active_tab      = self::get_active_tab( $view );
+		$profile_id      = self::request_profile_id( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin view routing.
+		$overview_url    = self::page_url( array( 'tab' => 'overview' ) );
+		$settings_url    = self::page_url( array( 'tab' => 'settings' ) );
+		$ran_admin_shell = array(
 			'name'               => __( 'RAN EmailOctopus for Jetpack Forms', 'ran-emailoctopus-jetpack-forms' ),
 			'home_url'           => $overview_url,
 			'strapline'          => __( 'Rockets Are Nostalgic', 'ran-emailoctopus-jetpack-forms' ),
@@ -198,21 +190,13 @@ final class Admin {
 					self::render_index();
 				}
 			}
+
+			$ran_admin_shell_footer = array(
+				'name'    => __( 'EmailOctopus for Jetpack Forms', 'ran-emailoctopus-jetpack-forms' ),
+				'version' => RAN_EMAILOCTOPUS_JETPACK_FORMS_VERSION,
+			);
+			include RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_DIR . 'includes/generated/ran-admin-shell-footer.php';
 			?>
-			<hr>
-			<div class="ran-emailoctopus-jetpack-forms-footer">
-				<p>
-					<?php
-					/* translators: %s: current year. */
-					echo esc_html( sprintf( __( 'Copyright © %s', 'ran-emailoctopus-jetpack-forms' ), wp_date( 'Y' ) ) );
-					?>
-					<?php if ( '' !== $plugin_author && '' !== $plugin_author_url ) : ?>
-						<a href="<?php echo esc_url( $plugin_author_url ); ?>"><?php echo esc_html( $plugin_author ); ?></a>
-					<?php else : ?>
-						<?php echo esc_html( $plugin_author ); ?>
-					<?php endif; ?>
-				</p>
-			</div>
 		</div>
 		<?php
 	}
@@ -1631,7 +1615,7 @@ final class Admin {
 				),
 				$args
 			),
-			admin_url( 'options-general.php' )
+			admin_url( 'admin.php' )
 		);
 	}
 

@@ -8,7 +8,7 @@ X-Release-Please-Start-Version: x-release-please-start-version
 Stable tag: 2.3.4
 X-Release-Please-End: x-release-please-end
 License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Add a mailing list signup to your Jetpack forms. People tick a box to join your EmailOctopus list.
 
@@ -64,7 +64,7 @@ Your form also has to be listed in **Jetpack → Forms**. Jetpack now puts new f
 3. In **Plugins → Add Plugin**, search for "RAN EmailOctopus for Jetpack Forms", then install and activate it.
 4. In **Jetpack → Forms**, choose or make a form with an email field and a checkbox. Publish it, and add it to a page.
 5. Make a page to thank people after they send the form. Add a Shortcode block with `[ran_emailoctopus_jetpack_forms_subscription_message]` in it, so that they can see if they've joined.
-6. Open **Settings → RAN EmailOctopus for Jetpack Forms**, go to the plugin's own **Settings** tab and choose **Add a signup**. Tick your form, choose the list people join, and save.
+6. Open **Settings → RAN EmailOctopus for Jetpack Forms**, or **RAN Apps → EmailOctopus** if you have that menu. Go to the plugin's own **Settings** tab and choose **Add a signup**. Tick your form, choose the list people join, and save.
 7. Check which fields go to EmailOctopus and which box people tick to join, then save. The plugin fills in the matches it's sure of, but doesn't use them until you save.
 8. Choose your thank-you page, then choose **Save and turn on**. Nobody is added to your list before this.
 9. Choose **Back to signups** and press **Health** to check the settings, then fill in the form yourself with the box ticked.
@@ -174,6 +174,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * There's suggested wording for your privacy policy under Settings → Privacy → Policy Guide, and the ready-made form has a privacy note under its box.
 * The plugin has a new logo, and its settings page has a new header and colors.
 * In high contrast mode, the settings page now shows which tab you're on.
+* If you can open settings for more than one of our plugins, they're now together under RAN Apps in the sidebar.
 * Tested with WordPress 7.2.
 
 See the [full history on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms/blob/main/CHANGELOG.md).
