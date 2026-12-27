@@ -1138,7 +1138,7 @@ msgid "Saved form #%1$d is already assigned to “%2$s”. Remove it there befor
 msgstr ""
 
 #: includes/Settings.php:849
-msgid "Thanks for signing up. If you need to confirm, you’ll find an email from us in your inbox."
+msgid "Thanks for signing up. If you need to confirm, we’ve sent you an email. If you can’t see it, check your spam folder."
 msgstr ""
 
 #: includes/Settings.php:850
