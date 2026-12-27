@@ -622,7 +622,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$this->assertSame( array( 'options-general.php', 'manage_options' ), array( $page['parent'], $page['capability'] ) );
 
 		foreach ( array( 'settings', 'ran-apps' ) as $parent ) {
-			wp_dequeue_style( Admin::SHELL_STYLE_HANDLE );
+			wp_styles()->queue = array();
 			Admin::enqueue_assets( $parent . '_page_' . Admin::PAGE_SLUG );
 			$this->assertTrue( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
 		}
