@@ -107,6 +107,14 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 			'German'               => array( array( '2_Consent' => 'Ja' ), array( $box ), true ),
 			'Japanese'             => array( array( '2_Consent' => 'はい' ), array( $box ), true ),
 			'consent field'        => array( array( '2_Consent' => 'Ja' ), array( $consent ), true ),
+			'label Jetpack uses'   => array(
+				array(
+					'2_Consent' => 'Yes',
+					'consent'   => false,
+				),
+				array( $box ),
+				true,
+			),
 			'unticked'             => array( array( '2_Consent' => '' ), array( $box ), false ),
 			'only spaces'          => array( array( '2_Consent' => '  ' ), array( $box ), false ),
 			'empty list'           => array( array( '2_Consent' => array() ), array( $box ), false ),

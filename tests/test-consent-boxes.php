@@ -181,7 +181,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 			$this->assertTrue( JetpackForms::disable_ajax_for_contact_form( true ) );
 		}
 
-		JetpackForms::before_shortcode( false, 'contact-form', array( 'ref' => (string) $form_id ) );
+		apply_filters( 'pre_do_shortcode_tag', false, 'contact-form', array( 'ref' => (string) $form_id ), array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own hook.
 		$this->assertFalse( JetpackForms::disable_ajax_for_contact_form( true ) );
 		$this->assertStringNotContainsString( 'checked', JetpackForms::untick_consent_box( "<input type='checkbox' name='g1-news' checked='checked' />", 'News' ) );
 		JetpackForms::finish_form( '' );

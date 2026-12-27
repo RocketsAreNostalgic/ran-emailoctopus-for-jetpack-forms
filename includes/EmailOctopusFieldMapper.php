@@ -453,7 +453,8 @@ final class EmailOctopusFieldMapper {
 	 * unticked one, so the answer can be in any language. That is only safe for these
 	 * field types: a "No" typed or chosen in another field must never count. The source
 	 * must therefore match exactly one field on the form that was sent, and that field must
-	 * be one the settings would accept.
+	 * be one the settings would accept. Jetpack numbers the answers. The values it adds itself,
+	 * such as `email_marketing_consent`, have no number, so a field with the same label still works.
 	 *
 	 * @param array<int|string,mixed>               $all_values Submitted Jetpack values.
 	 * @param array<int|string,array<string,mixed>> $fields Jetpack's settings for each field on the form that was sent.
@@ -463,7 +464,7 @@ final class EmailOctopusFieldMapper {
 	public static function has_submitted_consent( $all_values, $fields, $source ): bool {
 		$source  = self::normalize_source_key( $source );
 		$boxes   = array_values( array_filter( $fields, static fn( $field ) => self::is_source_label( (string) ( $field['label'] ?? '' ), $source ) ) );
-		$answers = array_values( array_filter( $all_values, static fn( $key ) => self::normalize_submitted_key( $key ) === $source, ARRAY_FILTER_USE_KEY ) );
+		$answers = array_values( array_filter( $all_values, static fn( $key ) => 1 === preg_match( '/^\d+_/', (string) $key ) && self::normalize_submitted_key( $key ) === $source, ARRAY_FILTER_USE_KEY ) );
 		$type    = (string) ( $boxes[0]['type'] ?? '' );
 
 		if ( 1 !== count( $boxes ) || 1 !== count( $answers ) || ! in_array( $type, self::NEWSLETTER_SOURCE_FIELD_TYPES, true ) || '' !== self::get_consent_refusal( $type, $boxes[0] ) ) {

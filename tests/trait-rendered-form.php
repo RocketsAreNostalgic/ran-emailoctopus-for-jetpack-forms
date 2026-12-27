@@ -39,6 +39,6 @@ trait RAN_EmailOctopus_Jetpack_Forms_Rendered_Form {
 	 * @return void
 	 */
 	private function send_fields( $feedback_id, $fields ) {
-		JetpackForms::remember_submitted_fields( $feedback_id, array_map( static fn( $attributes ) => (object) array( 'attributes' => $attributes ), $fields ) );
+		do_action( 'grunion_after_feedback_post_inserted', $feedback_id, array_map( static fn( $attributes ) => (object) array( 'attributes' => $attributes ), $fields ), false, array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Jetpack's own hook.
 	}
 }
