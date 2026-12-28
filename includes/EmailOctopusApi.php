@@ -204,7 +204,7 @@ final class EmailOctopusApi {
 				'Accept'        => 'application/json',
 				'Authorization' => 'Bearer ' . $api_key,
 			),
-			'timeout'     => 10,
+			'timeout'     => 5,
 			'redirection' => 0,
 		);
 

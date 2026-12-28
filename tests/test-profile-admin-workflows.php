@@ -770,7 +770,7 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP
 	}
 
 	/**
-	 * Saved-form choices identify the current page and draft post placements.
+	 * Saved-form choices identify the current page and draft post placements, without reading posts that have only a synced pattern.
 	 *
 	 * @return void
 	 */
@@ -794,6 +794,8 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP
 				'post_content' => '[contact-form ref="' . $form_id . '"]',
 			)
 		);
+		$pattern_only = self::factory()->post->create( array( 'post_content' => '<!-- wp:block {"ref":' . $form_id . '} /-->' ) );
+		clean_post_cache( $pattern_only );
 		$_GET = array(
 			'page' => Admin::PAGE_SLUG,
 			'tab'  => 'settings',
@@ -808,6 +810,7 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP
 		$this->assertStringContainsString( 'Newsletter draft (Post, Draft)', $markup );
 		$this->assertStringContainsString( 'value="' . $unused_form_id . '"', $markup );
 		$this->assertStringContainsString( 'Not used anywhere yet.', $markup );
+		$this->assertFalse( wp_cache_get( $pattern_only, 'posts' ) );
 	}
 
 	/**
