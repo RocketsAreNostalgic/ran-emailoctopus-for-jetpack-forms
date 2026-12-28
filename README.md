@@ -34,35 +34,33 @@ The plugin doesn't update itself. To update, upload the ZIP from a newer release
 The plugin's folder, shortcode and filters have new names, so a newer version installs beside the old one instead of replacing it. These steps move your settings across, and need [WP-CLI](https://wp-cli.org/). Back up your database first.
 
 1. Make sure the official EmailOctopus plugin is active, and that your API key in it isn't labeled "legacy" in EmailOctopus.
-2. Deactivate the old plugin, but don't delete it from the **Plugins** screen. If your copy was built from this repository after 2.3.4, that deletes its settings, and the signup results saved with your form responses. Nobody is added to your list until step 6.
-3. Copy the settings:
+2. In the old plugin, open each signup, which it calls an integration profile. If its EmailOctopus destination starts with "Form:", choose the list instead, then **Save and refresh field choices**. The new version only adds people to lists. If one signup still uses a form, none of them will work.
+3. Deactivate the old plugin, but don't delete it from the **Plugins** screen. If your copy was built from this repository after 2.3.4, that deletes its settings, and the signup results saved with your form responses. Nobody is added to your list until step 6.
+4. Copy the settings:
 
     ```sh
     wp option get ran_emailoctopus_jetpack_forms_settings --format=json | wp option update ran_emailoctopus_for_jetpack_forms_settings --format=json --autoload=no
     ```
 
-4. Change the shortcode on your success pages:
+5. Change the shortcode on your success pages:
 
     ```sh
     wp search-replace ran_emailoctopus_jetpack_forms_subscription_message ran_emailoctopus_for_jetpack_forms_subscription_message
     ```
 
-    If your theme or custom code uses the plugin's filters or CSS classes, change `emailoctopus_jetpack_forms` to `emailoctopus_for_jetpack_forms` there, and `emailoctopus-jetpack-forms` to `emailoctopus-for-jetpack-forms`.
+    If your theme or custom code uses the shortcode, or the plugin's filters or CSS classes, change `emailoctopus_jetpack_forms` to `emailoctopus_for_jetpack_forms` there, and `emailoctopus-jetpack-forms` to `emailoctopus-for-jetpack-forms`.
 
-5. Delete the old plugin's files, which leaves its settings alone:
+6. Install and activate the new version, and open its **Settings** tab. If your signups aren't there, don't add new ones, even if the screen says to, because that replaces the settings you copied. Deactivate the new version and activate the old one. Repeat steps 2 to 4, then activate the new version again.
+7. Clear any page cache, then fill in your form with the box ticked.
+8. Open each signup. Under **After they sign up**, empty **Existing subscriber message**, then save. Version 2.3.4 saved a message there that says when an address is already registered, so a stranger can find out who's on your list by entering their address. With the box empty, people already on your list see the same message as someone new.
+9. When everything works, delete the old plugin's files, then its settings:
 
     ```sh
     wp plugin delete ran-emailoctopus-jetpack-forms
-    ```
-
-6. Install and activate the new version. Check your signups, clear any page cache, then fill in your form with the box ticked.
-7. When everything works, delete the old settings:
-
-    ```sh
     wp option delete ran_emailoctopus_jetpack_forms_settings
     ```
 
-Don't have both versions active. Each would try to add the same person, and your success page would show the wrong message, or none. On a multisite network, run steps 3, 4 and 7 for each site, with `--url=` and the site's address.
+Don't have both versions active. Each would try to add the same person, and your success page would show the wrong message, or none. On a multisite network, work through steps 2, 4, 5 and 8 on each site, and delete the old settings on each. Add `--url=` and the site's address to the commands.
 
 ## Set up a form
 
