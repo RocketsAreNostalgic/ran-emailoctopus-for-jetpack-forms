@@ -117,12 +117,12 @@ The plugin removes its settings, and its notes about who signed up from your sav
 
 == External services ==
 
-This plugin sends the details of people who join your newsletter to EmailOctopus.
+This plugin sends the details of people who join your newsletter to your EmailOctopus account, at `api.emailoctopus.com`.
 
 * **When someone ticks the box and sends the form,** your site asks EmailOctopus for your list's settings, then sends their email address, any other fields you've matched, and your API key. If EmailOctopus already has their address, your site also checks whether they'd unsubscribed, and adds them back if so. If they don't tick it, nothing is sent.
-* **When you add a signup, open its settings or run a health check,** your site sends EmailOctopus your API key and asks for the names and fields of your lists. It doesn't send anything about your visitors.
+* **When you add a signup, open its settings or run a health check,** your site sends your API key and asks for your lists' names and fields. It sends nothing about your visitors.
 
-You may need to mention this in your privacy policy. **Settings → Privacy → Policy Guide** in WordPress has wording you can use. See EmailOctopus's [terms](https://emailoctopus.com/legal/terms) and [privacy policy](https://emailoctopus.com/legal/privacy).
+If your privacy policy needs to mention this, **Settings → Privacy → Policy Guide** has wording you can use. See EmailOctopus's [terms](https://emailoctopus.com/legal/terms) and [privacy policy](https://emailoctopus.com/legal/privacy).
 
 Jetpack handles the form itself under its own terms. See the [Jetpack Privacy Center](https://jetpack.com/support/privacy/) and [Automattic's Terms of Service](https://wordpress.com/tos/).
 
@@ -130,7 +130,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 
 == Source code ==
 
-`assets/ran-collapsible-card.js` is minified. Its source and build command are [on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms).
+`assets/ran-collapsible-card.js` is minified. Its source, its build command and our full changelog are [on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms).
 
 == Screenshots ==
 
@@ -141,18 +141,16 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 == Changelog ==
 
 = 2.4.0 =
-* The plugin needs a new API key if EmailOctopus labels yours "legacy". Until you replace it, nobody new is added to your list.
-* Setup is now three short steps on one page.
-* A box only counts as a yes if people are free to leave it empty.
-* People are no longer missed on sites that aren't in English, or when your page is cached.
-* Field labels can be in any alphabet.
+* Replace your API key if EmailOctopus labels it "legacy". Until you do, nobody new is added to your list.
+* Setup is three short steps on one page.
+* A box only counts if people are free to leave it empty.
+* People are no longer missed if your site isn't in English, your field labels use another alphabet or your page is cached.
 * Someone who unsubscribed can join again by ticking the box.
 * You now need Jetpack 15.7.1 or newer, and the official EmailOctopus plugin.
-* File and image choice fields aren't sent any more.
+* File and image choice fields are no longer sent.
 * **Health** shows recent failed signups, and why.
-* The plugin's folder, shortcode and filters have new names. See [Moving from 2.3.4 or older](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms#moving-from-234-or-older).
-
-See the [full history on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/blob/main/CHANGELOG.md).
+* Visitors wait less when EmailOctopus is slow, and settings open faster on sites with many synced patterns.
+* The folder, shortcode and filters have new names. See [Moving from 2.3.4 or older](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms#moving-from-234-or-older).
 
 == Upgrade Notice ==
 

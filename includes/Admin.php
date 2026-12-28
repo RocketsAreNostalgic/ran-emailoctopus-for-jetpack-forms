@@ -1137,7 +1137,7 @@ final class Admin {
 			$wpdb->prepare(
 				"SELECT ID FROM {$wpdb->posts} WHERE post_type != %s AND post_status IN ('publish', 'future', 'draft', 'pending', 'private') AND ( post_content LIKE %s OR post_content LIKE %s ) ORDER BY post_type ASC, post_title ASC, ID ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core posts table name is trusted.
 				'jetpack_form',
-				'%' . $wpdb->esc_like( '"ref":' ) . '%',
+				'%' . $wpdb->esc_like( 'wp:jetpack/contact-form' ) . '%',
 				'%' . $wpdb->esc_like( '[contact-form' ) . '%'
 			)
 		);

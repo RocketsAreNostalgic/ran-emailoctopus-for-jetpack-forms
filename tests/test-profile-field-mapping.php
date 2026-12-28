@@ -669,11 +669,16 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_U
 		$this->assertSame( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_not_found', $result->get_error_code() );
 		$this->assertCount( 1, $api->requests );
 
-		$fail   = static fn() => new WP_Error( 'provider_unavailable', 'Provider unavailable.' );
-		add_filter( 'pre_http_request', $fail );
+		$timeout = 0;
+		$fail    = static function ( $preempt, $args ) use ( &$timeout ) {
+			$timeout = $args['timeout'];
+			return new WP_Error( 'provider_unavailable', 'Provider unavailable.' );
+		};
+		add_filter( 'pre_http_request', $fail, 10, 2 );
 		$result = $this->subscribe();
 		remove_filter( 'pre_http_request', $fail );
 		$this->assertSame( 'provider_unavailable', $result->get_error_code() );
+		$this->assertSame( 5, $timeout, 'The visitor waits for this request.' );
 	}
 
 	/**
