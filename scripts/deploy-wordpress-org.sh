@@ -99,6 +99,10 @@ svn add --force "${WORK_DIRECTORY}/svn/trunk" --parents
 if [[ "${SYNC_ASSETS}" == true ]]; then
 	rsync -a --delete --exclude='README.md' --exclude='drafts/' --exclude='.svn' \
 		"${PLUGIN_ROOT}/${ASSETS_DIRECTORY}/" "${WORK_DIRECTORY}/svn/assets/"
+	while IFS= read -r missing_path; do
+		[[ -n "${missing_path}" ]] || continue
+		svn rm --force "${missing_path}"
+	done < <(svn status "${WORK_DIRECTORY}/svn/assets" | sed -n 's/^!.......//p')
 	svn add --force "${WORK_DIRECTORY}/svn/assets" --parents
 	# WordPress.org offers a picture as a download, instead of showing it, unless it has the right type.
 	find "${WORK_DIRECTORY}/svn/assets" -name '*.png' -exec svn propset svn:mime-type image/png {} +

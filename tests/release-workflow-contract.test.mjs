@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
+	cpSync,
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
@@ -143,5 +144,101 @@ test('readme.txt stays under 10,000 bytes', () => {
 	assert.match(
 		checkArchive('LICENSE', 'a'.repeat(10000)).stderr,
 		/readme\.txt has 10000 bytes/
+	);
+});
+
+/**
+ * Runs the WordPress.org upload in a copy of the project, with stand-ins for `svn`, `git` and `sha256sum`.
+ *
+ * The `svn` checkout has `old.png` and `icon.png` in `assets/`, and the project only has `icon.png`.
+ *
+ * @return {{status: number, stderr: string, calls: string[]}} Exit code, error text and each `svn` command.
+ */
+function syncListingAssets() {
+	const slug = 'ran-emailoctopus-for-jetpack-forms';
+	const directory = mkdtempSync(join(tmpdir(), 'ran-deploy-'));
+	const log = join(directory, 'svn.log');
+	const commands = {
+		git: 'echo same-commit',
+		sha256sum: 'echo "checksum  $1"',
+		svn: `echo "$*" >> "${log}"
+case "$1" in
+	checkout) mkdir -p "$3/trunk" "$3/assets"; touch "$3/assets/old.png" "$3/assets/icon.png" ;;
+	status) [[ "$2" != */assets || -e "$2/old.png" ]] || echo "!       $2/old.png" ;;
+	ls) exit 1 ;;
+esac`,
+	};
+
+	try {
+		cpSync(
+			new URL('scripts/deploy-wordpress-org.sh', root),
+			join(directory, 'scripts/deploy-wordpress-org.sh')
+		);
+		for (const [name, contents] of [
+			[
+				'wordpress-org/deployment.json',
+				JSON.stringify({
+					...deployment,
+					enabled: true,
+					syncListingAssets: true,
+					wordpressOrgSlug: 'example',
+				}),
+			],
+			['wordpress-org/assets/icon.png', 'picture'],
+			[`${slug}.php`, '<?php\n/**\n * Version: 9.9.9\n */\n'],
+			[`${slug}/${slug}.php`, '<?php\n/**\n * Version: 9.9.9\n */\n'],
+			[`${slug}-9.9.9.zip.sha256`, `checksum  ${slug}-9.9.9.zip\n`],
+		]) {
+			mkdirSync(dirname(join(directory, name)), { recursive: true });
+			writeFileSync(join(directory, name), contents);
+		}
+		for (const [name, script] of Object.entries(commands)) {
+			mkdirSync(join(directory, 'bin'), { recursive: true });
+			writeFileSync(
+				join(directory, 'bin', name),
+				`#!/usr/bin/env bash\n${script}\n`,
+				{ mode: 0o755 }
+			);
+		}
+
+		spawnSync('zip', ['-rq', `${slug}-9.9.9.zip`, slug], {
+			cwd: directory,
+		});
+		const { status, stderr } = spawnSync(
+			'bash',
+			[
+				'scripts/deploy-wordpress-org.sh',
+				`${slug}-9.9.9.zip`,
+				`${slug}-9.9.9.zip.sha256`,
+				'v9.9.9',
+				'--sync-assets',
+			],
+			{
+				cwd: directory,
+				encoding: 'utf8',
+				env: {
+					...process.env,
+					PATH: `${join(directory, 'bin')}:${process.env.PATH}`,
+					WORDPRESS_ORG_USERNAME: 'example',
+					WORDPRESS_ORG_PASSWORD: 'example',
+				},
+			}
+		);
+		return { status, stderr, calls: readFileSync(log, 'utf8').split('\n') };
+	} finally {
+		rmSync(directory, { recursive: true });
+	}
+}
+
+test('a listing picture deleted here is deleted from WordPress.org', () => {
+	const { status, stderr, calls } = syncListingAssets();
+	const removed = calls.filter((call) => call.startsWith('rm '));
+
+	assert.equal(status, 0, stderr);
+	assert.equal(removed.length, 1);
+	assert.match(removed[0], /^rm --force \S+\/svn\/assets\/old\.png$/);
+	assert.match(
+		calls[calls.indexOf(removed[0]) + 1],
+		/^add --force \S+\/svn\/assets /
 	);
 });
