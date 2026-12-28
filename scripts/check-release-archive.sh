@@ -3,10 +3,11 @@
 set -eu
 
 archive=$1
+[ -f "$archive" ] || { echo "There's no ZIP at $archive." >&2; exit 1; }
 slug=ran-emailoctopus-jetpack-forms
 
 # Markdown and JSON are for this repository: the documentation, and the records of how files were built.
-if unzip -Z1 "$archive" | grep -E "^$slug/(vendor/|.*\.(md|json)$)" >&2; then
+if unzip -Z1 "$archive" | grep -iE "^$slug/(vendor/|.*\.(md|markdown|json)$)" >&2; then
 	echo 'WordPress never uses these files, so leave them out of the release archive.' >&2
 	exit 1
 fi

@@ -127,7 +127,8 @@ test('the plugin ZIP has no files WordPress never uses', () => {
 
 	for (const path of [
 		'README.md',
-		'CHANGELOG.md',
+		'CHANGELOG.MD',
+		'notes.markdown',
 		'assets/ran-emailoctopus-ui.json',
 		'includes/generated/ran-admin-shell.provenance.json',
 	]) {

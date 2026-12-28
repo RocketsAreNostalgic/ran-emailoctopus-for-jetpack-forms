@@ -173,12 +173,12 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	}
 
 	/**
-	 * A label without any letters from a to z gets a key too, and saving the key keeps it.
+	 * A label with letters from any alphabet gets a key from all of them, and saving the key keeps it.
 	 *
 	 * @return void
 	 */
 	public function test_labels_in_any_alphabet_have_their_own_key() {
-		$labels = array( 'Новости', 'Имя', 'ニュースレター', 'お名前', '★', '☆' );
+		$labels = array( 'Новости', 'Имя', 'ニュースレター', 'お名前', '★', '☆', 'Ваш e-mail', 'Новости на e-mail', 'Имя 2' );
 		$keys   = array_map( array( EmailOctopusFieldMapper::class, 'normalize_source_key' ), $labels );
 
 		$this->assertCount( count( $labels ), array_unique( $keys ) );
@@ -198,13 +198,13 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 */
 	public function test_other_labels_keep_their_key() {
 		$keys = array(
-			'First name'      => 'first_name',
-			' E-mail адрес: ' => 'e_mail',
-			'Имя 2'           => '2',
-			'Prénom'          => 'pr_nom',
-			'label_news'      => 'label_news',
-			'  '              => '',
-			''                => '',
+			'First name' => 'first_name',
+			' E-mail: '  => 'e_mail',
+			'Prénom'     => 'pr_nom',
+			'Größe 2 ©'  => 'gr_e_2',
+			'label_news' => 'label_news',
+			'  '         => '',
+			''           => '',
 		);
 
 		foreach ( $keys as $label => $key ) {
@@ -213,7 +213,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	}
 
 	/**
-	 * A form with no letters from a to z in its labels signs people up, from the settings to EmailOctopus.
+	 * A form with labels in another alphabet, or with a percent sign, signs people up, from the settings to EmailOctopus.
 	 *
 	 * @dataProvider provide_form_labels
 	 *
@@ -276,7 +276,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 		$this->assertSame( 'subscribed', get_post_meta( $feedback_id, '_ran_emailoctopus_subscription_status', true ) );
 		$this->assertCount( 1, $api->contacts() );
 		$this->assertSame( array( 'Name' => 'Ada' ), $api->contacts()[0]['body']['fields'] );
-		$this->assertContains( 'Configured source "' . $labels[2] . '" is compatible with every routable form in this signup.', array_map( 'html_entity_decode', array_column( HealthCheck::get_profile_summary( $profile_id )['checks'], 'message' ) ) );
+		$this->assertContains( 'Configured source "' . html_entity_decode( sanitize_text_field( $labels[2] ), ENT_QUOTES ) . '" is compatible with every routable form in this signup.', array_map( 'html_entity_decode', array_column( HealthCheck::get_profile_summary( $profile_id )['checks'], 'message' ) ) );
 	}
 
 	/**
@@ -288,6 +288,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 		return array(
 			'Russian'  => array( array( 'Имя', 'Эл. почта', 'Подпишите меня на новости, «театр» & кино!' ) ),
 			'Japanese' => array( array( 'お名前', 'メールアドレス', 'ニュースレターを受け取る（無料）' ) ),
+			'mixed'    => array( array( 'Имя', 'Ваш e-mail', 'Новости на e-mail, скидка %50' ) ),
+			'Turkish'  => array( array( 'Name', 'E-posta', 'Haberler ve %20 indirim istiyorum' ) ),
 		);
 	}
 

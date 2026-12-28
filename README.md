@@ -72,7 +72,7 @@ Developers can change what a signup uses. Each filter receives the saved value, 
 | `ran_emailoctopus_jetpack_forms_emailoctopus_field_map`    | Array of matched fields, keyed by EmailOctopus tag. Each has a `source` (the form field's key) and a `transform`. |
 | `ran_emailoctopus_jetpack_forms_contact_success_url`       | Address of the success page.                                                                                      |
 
-A field's key is its label in lowercase, with anything other than a to z and 0 to 9 replaced by underscores. "First name" becomes `first_name`. If nothing is left of the label, as with "Новости", the key is `label_` and a short hash of it. If you change the success page's address, the shortcode still only works on the page chosen in the settings.
+A field's key is its label in lowercase, with anything other than a to z and 0 to 9 replaced by underscores. "First name" becomes `first_name`. If the label has letters from another alphabet, as with "Новости" or "Ваш e-mail", or has no letters or digits, the key is `label_` and a short hash of it. If you change the success page's address, the shortcode still only works on the page chosen in the settings.
 
 ## Limits worth knowing first
 

@@ -113,7 +113,7 @@ Yes. Each site has its own settings and its own EmailOctopus key.
 
 = What happens if I delete the plugin? =
 
-The plugin removes its settings, and its notes about who signed up from your saved responses. Your responses, your EmailOctopus key and the people on your list all stay.
+The plugin removes its settings, and its notes about who signed up from your saved responses, on every site if you use a network. Your responses, your EmailOctopus key and the people on your list all stay.
 
 == External services ==
 

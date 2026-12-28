@@ -30,7 +30,7 @@ final class EmailOctopusFieldMapper {
 	const EMAIL_SOURCE_FIELD_TYPES = array( 'email' );
 
 	/**
-	 * Start of the key given to a label that has no letters from a to z, and no digits.
+	 * Start of the key given to a label with letters from another alphabet, or with no letters or digits.
 	 */
 	const HASHED_KEY_PREFIX = 'label_';
 
@@ -227,7 +227,7 @@ final class EmailOctopusFieldMapper {
 	 * Whether a key is a hash, which says nothing about the label it came from.
 	 *
 	 * @param string $source Key of a field.
-	 * @return bool True for a key made from a label with no letters from a to z, and no digits.
+	 * @return bool True for a key that normalize_source_key() made as a hash.
 	 */
 	public static function is_hashed_key( string $source ): bool {
 		return 1 === preg_match( '/^' . self::HASHED_KEY_PREFIX . '[0-9a-f]{12}$/', $source );
@@ -508,8 +508,9 @@ final class EmailOctopusFieldMapper {
 	/**
 	 * Turn a label or key into the plain form used to compare them.
 	 *
-	 * Only the letters a to z and digits are kept. A label with none of them, such as one in
-	 * Russian or Japanese, gets a short hash of its own letters instead.
+	 * Only the letters a to z and digits are kept. A label with letters from another alphabet
+	 * gets a short hash of all its letters instead. Otherwise, two boxes that share only the
+	 * word "e-mail" would count as the same one, and a tick in either could sign people up.
 	 *
 	 * @param string $value Label or key. A key stays as it is.
 	 * @return string Lowercase key with underscores, or an empty string if there was nothing in the label.
@@ -518,7 +519,7 @@ final class EmailOctopusFieldMapper {
 		$value = trim( $value );
 		$key   = trim( (string) preg_replace( '/[^a-z0-9]+/', '_', strtolower( $value ) ), '_' );
 
-		if ( '' !== $key || '' === $value ) {
+		if ( '' === $value || ( '' !== $key && 1 !== preg_match( '/(?!\p{Latin})\p{L}/u', $value ) ) ) {
 			return $key;
 		}
 
@@ -831,11 +832,13 @@ final class EmailOctopusFieldMapper {
 	/**
 	 * Normalize a submitted key, without the position Jetpack puts before the label.
 	 *
+	 * It's cleaned like the labels in the settings, which lose some characters, such as `%50`.
+	 *
 	 * @param int|string $key Submitted key, such as `2_Consent`.
 	 * @return string Key as used in profile settings.
 	 */
 	private static function normalize_submitted_key( int|string $key ): string {
-		return self::normalize_label( (string) preg_replace( '/^\d+_/', '', (string) $key ) );
+		return self::normalize_label( sanitize_text_field( (string) preg_replace( '/^\d+_/', '', (string) $key ) ) );
 	}
 
 	/**
