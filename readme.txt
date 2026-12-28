@@ -51,7 +51,7 @@ This plugin is for when the form is a Jetpack one, because you're also asking fo
 
 = What you need =
 
-You need Jetpack with its forms turned on, an EmailOctopus account, and the official EmailOctopus plugin with your API key in it.
+You need Jetpack 15.7.1 or newer with its forms turned on, an EmailOctopus account, and the official EmailOctopus plugin with your API key in it.
 
 If EmailOctopus labels your API key "legacy", as it does for keys made before October 2024, create a new one there and save it in the EmailOctopus plugin. The new key works with both plugins. You don't need to make a form in EmailOctopus.
 
@@ -99,7 +99,7 @@ Yes, as long as **Save responses** is on for your Jetpack form, which it is unle
 
 The saved response shows when someone sent the form and what they ticked. The plugin adds the ID of the list they asked to join, and whether the signup worked.
 
-Keep the response if you may need to show that someone agreed. Deleting it deletes the whole record.
+Keep it if you may need to show that someone agreed.
 
 = Why aren't people being added? =
 
@@ -142,14 +142,14 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 
 = 2.4.0 =
 * The plugin needs a new API key if EmailOctopus labels yours "legacy". Until you replace it, nobody new is added to your list.
-* Setting up a signup is now three short steps on one page.
-* A box only counts as a yes if people are free to leave it empty. If yours can't be used, the settings say what to change.
-* People are no longer missed on sites that aren't in English, or when they use an old, cached copy of your page.
+* Setup is now three short steps on one page.
+* A box only counts as a yes if people are free to leave it empty.
+* People are no longer missed on sites that aren't in English, or when they use a cached copy of your page.
 * Field labels can be in any alphabet.
 * Someone who unsubscribed can join again by ticking the box.
-* The health check says when Jetpack's forms are turned off.
-* The plugin now needs the official EmailOctopus plugin to be active.
-* The settings say if the list you choose uses single opt-in.
+* The plugin now needs Jetpack 15.7.1 or newer, and the official EmailOctopus plugin.
+* File and image choice fields aren't sent any more.
+* The plugin's folder, shortcode and filters have new names. See [Moving from 2.3.4 or older](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms#moving-from-234-or-older).
 
 See the [full history on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/blob/main/CHANGELOG.md).
 

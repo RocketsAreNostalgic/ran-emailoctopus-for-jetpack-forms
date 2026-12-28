@@ -16,7 +16,7 @@ Jetpack still runs the form, sends your notifications and saves the responses. I
 
 - WordPress 6.8 or newer.
 - PHP 8.0 or newer.
-- Jetpack, with its forms turned on.
+- Jetpack 15.7.1 or newer, with its forms turned on.
 - An EmailOctopus account with at least one list. You don't need to make a form in EmailOctopus.
 - The official EmailOctopus plugin, installed and active, with your API key in it. This plugin uses the same key, and WordPress won't activate it without that plugin. If EmailOctopus labels your key "legacy", as it does for keys made before October 2024, create a new one. The new key works with both plugins.
 
@@ -27,7 +27,42 @@ Jetpack still runs the form, sends your notifications and saves the responses. I
 3. Download `ran-emailoctopus-for-jetpack-forms-<version>.zip` from [Releases](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/releases). Don't use GitHub's **Source code** archives.
 4. In WordPress, open **Plugins → Add Plugin → Upload Plugin**, upload the ZIP, and activate **RAN EmailOctopus for Jetpack Forms**.
 
-The plugin doesn't update itself. To update, upload the ZIP from a newer release the same way, and let WordPress replace the installed version. Your settings are kept.
+The plugin doesn't update itself. To update, upload the ZIP from a newer release the same way, and let WordPress replace the installed version. Your settings are kept. From 2.3.4 or older, follow the steps below instead.
+
+## Moving from 2.3.4 or older
+
+The plugin's folder, shortcode and filters have new names, so a newer version installs beside the old one instead of replacing it. These steps move your settings across, and need [WP-CLI](https://wp-cli.org/). Back up your database first.
+
+1. Make sure the official EmailOctopus plugin is active, and that your API key in it isn't labeled "legacy" in EmailOctopus.
+2. Deactivate the old plugin, but don't delete it from the **Plugins** screen. If your copy was built from this repository after 2.3.4, that deletes its settings, and the signup results saved with your form responses. Nobody is added to your list until step 6.
+3. Copy the settings:
+
+    ```sh
+    wp option get ran_emailoctopus_jetpack_forms_settings --format=json | wp option update ran_emailoctopus_for_jetpack_forms_settings --format=json --autoload=no
+    ```
+
+4. Change the shortcode on your success pages:
+
+    ```sh
+    wp search-replace ran_emailoctopus_jetpack_forms_subscription_message ran_emailoctopus_for_jetpack_forms_subscription_message
+    ```
+
+    If your theme or custom code uses the plugin's filters or CSS classes, change `emailoctopus_jetpack_forms` to `emailoctopus_for_jetpack_forms` there, and `emailoctopus-jetpack-forms` to `emailoctopus-for-jetpack-forms`.
+
+5. Delete the old plugin's files, which leaves its settings alone:
+
+    ```sh
+    wp plugin delete ran-emailoctopus-jetpack-forms
+    ```
+
+6. Install and activate the new version. Check your signups, clear any page cache, then fill in your form with the box ticked.
+7. When everything works, delete the old settings:
+
+    ```sh
+    wp option delete ran_emailoctopus_jetpack_forms_settings
+    ```
+
+Don't have both versions active. Each would try to add the same person, and your success page would show the wrong message, or none. On a multisite network, run steps 3, 4 and 7 for each site, with `--url=` and the site's address.
 
 ## Set up a form
 
