@@ -8,6 +8,7 @@
 use RAN\EmailOctopusForJetpackForms\EmailOctopusApi;
 use RAN\EmailOctopusForJetpackForms\HealthCheck;
 use RAN\EmailOctopusForJetpackForms\Settings;
+use RAN\EmailOctopusForJetpackForms\SubmissionMessages;
 
 /**
  * Prove diagnostics remain isolated, explicit, and safe for index rendering.
@@ -230,6 +231,52 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Health_Check_Test extends WP_Un
 		$this->assertSame( 0, $result['selected_count'] );
 		$this->assertSame( 'skipped', $this->find_row( $result['profile_checks'], 'Success page' )['status'] );
 		$this->assertSame( 'skipped', $this->find_row( $result['profile_checks'], 'EmailOctopus destination' )['status'] );
+	}
+
+	/**
+	 * A success page without the shortcode is a warning that never changes the state.
+	 *
+	 * @dataProvider provide_success_page_content
+	 *
+	 * @param string $content Content of the success page.
+	 * @param string $status  Expected status.
+	 * @return void
+	 */
+	public function test_success_page_without_the_message_is_a_warning( $content, $status ) {
+		$form_id = $this->create_saved_form( 'Alpha form' );
+		$page_id = self::factory()->post->create(
+			array(
+				'post_type'    => 'page',
+				'post_title'   => 'Thank you',
+				'post_content' => $content,
+			)
+		);
+		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $page_id, 'list-alpha' ) ) );
+		update_option( 'emailoctopus_api_key', 'test-key' );
+
+		$result = HealthCheck::get_profile_summary( self::PROFILE_A );
+		$row    = $this->find_row( $result['checks'], 'Message on the success page' );
+
+		$this->assertSame( $status, $row['status'] );
+		$this->assertStringContainsString( 'the page “Thank you”', lcfirst( $row['message'] ) );
+		$this->assertSame( 'healthy', $result['overall'] );
+		$this->assertSame( $row, end( $result['checks'] ), 'A real problem must come first.' );
+	}
+
+	/**
+	 * Content of a success page, and whether it can show the message.
+	 *
+	 * @return array<string,array{string,string}>
+	 */
+	public function provide_success_page_content() {
+		$block = '<!-- wp:shortcode -->[' . SubmissionMessages::SHORTCODE . ']<!-- /wp:shortcode -->';
+
+		return array(
+			'shortcode block' => array( $block, 'pass' ),
+			'nested block'    => array( '<!-- wp:group --><div class="wp-block-group"><!-- wp:group --><div class="wp-block-group">' . $block . '</div><!-- /wp:group --></div><!-- /wp:group -->', 'pass' ),
+			'no shortcode'    => array( '<!-- wp:paragraph --><p>Thanks!</p><!-- /wp:paragraph -->', 'warning' ),
+			'old name'        => array( '<!-- wp:shortcode -->[ran_emailoctopus_jetpack_forms_subscription_message]<!-- /wp:shortcode -->', 'warning' ),
+		);
 	}
 
 	/**
