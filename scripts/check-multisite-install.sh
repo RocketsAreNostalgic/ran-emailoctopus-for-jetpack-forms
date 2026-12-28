@@ -75,7 +75,9 @@ site "$main_url" site create --slug=second
 site "$main_url" site create --slug=third
 
 # Active on one site only.
-site "$second_url" plugin activate jetpack emailoctopus
+site "$second_url" plugin activate jetpack
+# The EmailOctopus plugin ends the command that activates it, so it gets its own.
+site "$second_url" plugin activate emailoctopus
 site "$second_url" plugin activate "$plugin"
 save_site_data "$second_url" second
 assert_site_data "$second_url" second
@@ -84,7 +86,8 @@ main_status="$(site "$main_url" plugin get "$plugin" --field=status)"
 
 # Active on every site.
 site "$second_url" plugin deactivate "$plugin" emailoctopus jetpack
-site "$main_url" plugin activate jetpack emailoctopus --network
+site "$main_url" plugin activate jetpack --network
+site "$main_url" plugin activate emailoctopus --network
 site "$main_url" plugin activate "$plugin" --network
 save_site_data "$main_url" main
 save_site_data "$third_url" third
