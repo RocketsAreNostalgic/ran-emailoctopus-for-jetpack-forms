@@ -664,10 +664,10 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP
 	 * @return void
 	 */
 	public function test_page_works_wherever_the_menu_puts_it() {
-		unset( $GLOBALS['rocketsarenostalgic_apps_menu'] );
+		unset( $GLOBALS['ran_rocketsarenostalgic_apps_menu'] );
 		Admin::add_page();
-		$page = $GLOBALS['rocketsarenostalgic_apps_menu']['pages'][ Admin::PAGE_SLUG ];
-		unset( $GLOBALS['rocketsarenostalgic_apps_menu'] );
+		$page = $GLOBALS['ran_rocketsarenostalgic_apps_menu']['pages'][ Admin::PAGE_SLUG ];
+		unset( $GLOBALS['ran_rocketsarenostalgic_apps_menu'] );
 		$this->assertSame( array( 'options-general.php', 'manage_options', 'RAN Apps' ), array( $page['parent'], $page['capability'], $page['menu_title'] ) );
 
 		foreach ( array( 'settings', 'ran-apps' ) as $parent ) {
