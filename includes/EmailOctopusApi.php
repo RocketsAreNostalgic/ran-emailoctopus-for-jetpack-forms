@@ -23,7 +23,7 @@ final class EmailOctopusApi {
 	/**
 	 * Most pages of lists to read. Each page holds up to 100 lists.
 	 */
-	const MAX_LIST_PAGES = 10;
+	private const MAX_LIST_PAGES = 10;
 
 	/**
 	 * Option holding the last known name of each list, keyed by ID.

@@ -21,6 +21,9 @@ final class Admin {
 	/** Shared shell stylesheet handle. */
 	const SHELL_STYLE_HANDLE = 'ran-emailoctopus-for-jetpack-forms-admin-shell';
 
+	/** Handle of the stylesheet that slides the tab underline from one page to the next. */
+	const TRANSITIONS_STYLE_HANDLE = 'ran-emailoctopus-for-jetpack-forms-admin-shell-transitions';
+
 	/** Card stylesheet handle. */
 	const UI_STYLE_HANDLE = 'ran-emailoctopus-for-jetpack-forms-ui';
 
@@ -31,10 +34,10 @@ final class Admin {
 	const ADMIN_STYLE_HANDLE = 'ran-emailoctopus-for-jetpack-forms-admin';
 
 	/** Per-user health result prefix. */
-	const HEALTH_TRANSIENT_PREFIX = 'ran_emailoctopus_for_jetpack_forms_health_';
+	private const HEALTH_TRANSIENT_PREFIX = 'ran_emailoctopus_for_jetpack_forms_health_';
 
 	/** Per-user rejected-input prefix. */
-	const INPUT_TRANSIENT_PREFIX = 'ran_emailoctopus_for_jetpack_forms_admin_input_';
+	private const INPUT_TRANSIENT_PREFIX = 'ran_emailoctopus_for_jetpack_forms_admin_input_';
 
 	/**
 	 * Add the hooks for the settings page, its forms and the links on the Plugins screen.
@@ -63,6 +66,7 @@ final class Admin {
 		}
 
 		wp_enqueue_style( self::SHELL_STYLE_HANDLE, RAN_EMAILOCTOPUS_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-admin-shell.css', array(), RAN_EMAILOCTOPUS_FOR_JETPACK_FORMS_VERSION );
+		wp_enqueue_style( self::TRANSITIONS_STYLE_HANDLE, RAN_EMAILOCTOPUS_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-admin-shell-transitions.css', array( self::SHELL_STYLE_HANDLE ), RAN_EMAILOCTOPUS_FOR_JETPACK_FORMS_VERSION );
 		wp_enqueue_style( self::UI_STYLE_HANDLE, RAN_EMAILOCTOPUS_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-emailoctopus-ui.css', array(), RAN_EMAILOCTOPUS_FOR_JETPACK_FORMS_VERSION );
 		wp_enqueue_style( self::CARD_HANDLE, RAN_EMAILOCTOPUS_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-collapsible-card.css', array(), RAN_EMAILOCTOPUS_FOR_JETPACK_FORMS_VERSION );
 		wp_enqueue_script( self::CARD_HANDLE, RAN_EMAILOCTOPUS_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-collapsible-card.js', array( 'wp-compose', 'wp-element', 'wp-primitives' ), RAN_EMAILOCTOPUS_FOR_JETPACK_FORMS_VERSION, true );
@@ -79,6 +83,7 @@ final class Admin {
 			'slug'        => self::PAGE_SLUG,
 			'title'       => __( 'RAN EmailOctopus for Jetpack Forms', 'ran-emailoctopus-for-jetpack-forms' ),
 			'short_title' => __( 'EmailOctopus', 'ran-emailoctopus-for-jetpack-forms' ),
+			'menu_title'  => __( 'RAN Apps', 'ran-emailoctopus-for-jetpack-forms' ),
 			'capability'  => 'manage_options',
 			'callback'    => array( __CLASS__, 'render_page' ),
 			'parent'      => 'options-general.php',
@@ -111,7 +116,7 @@ final class Admin {
 		self::require_capability();
 
 		$view            = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : 'index'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin view routing.
-		$active_tab      = self::get_active_tab( $view );
+		$active_tab      = self::get_active_tab();
 		$profile_id      = self::request_profile_id( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin view routing.
 		$overview_url    = self::page_url( array( 'tab' => 'overview' ) );
 		$settings_url    = self::page_url( array( 'tab' => 'settings' ) );
@@ -181,17 +186,12 @@ final class Admin {
 	}
 
 	/**
-	 * Choose the tab to show, keeping older links to a settings view working without a `tab`.
+	 * Get the tab named in the address, or Overview if it isn't Settings.
 	 *
-	 * @param string $view View named in the address.
 	 * @return string `overview` or `settings`.
 	 */
-	private static function get_active_tab( $view ): string {
-		if ( ! isset( $_GET['tab'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view selection.
-			return in_array( $view, array( 'create', 'edit', 'delete', 'health' ), true ) ? 'settings' : 'overview';
-		}
-
-		$tab = sanitize_key( wp_unslash( $_GET['tab'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view selection.
+	private static function get_active_tab(): string {
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view selection.
 
 		return 'settings' === $tab ? 'settings' : 'overview';
 	}

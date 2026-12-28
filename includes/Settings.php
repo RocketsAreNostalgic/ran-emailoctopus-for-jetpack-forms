@@ -38,13 +38,6 @@ final class Settings {
 	const TRANSFORMS = array( 'as_is', 'first_word', 'remaining_words', 'lowercase' );
 
 	/**
-	 * Write lock supplied by a test.
-	 *
-	 * @var callable|null
-	 */
-	private static $mutex_factory;
-
-	/**
 	 * UUID generator supplied by a test.
 	 *
 	 * @var callable|null
@@ -292,18 +285,6 @@ final class Settings {
 	}
 
 	/**
-	 * Replace the write lock in tests, or restore the normal one.
-	 *
-	 * @internal
-	 *
-	 * @param callable|null $factory Returns an OptionMutex. Null restores the default.
-	 * @return void
-	 */
-	public static function set_mutex_factory( $factory = null ): void {
-		self::$mutex_factory = is_callable( $factory ) ? $factory : null;
-	}
-
-	/**
 	 * Replace the UUID generator in tests, or restore the normal one.
 	 *
 	 * @internal
@@ -522,19 +503,11 @@ final class Settings {
 	}
 
 	/**
-	 * Get the write lock, or the one a test supplied.
+	 * Get the write lock.
 	 *
 	 * @return OptionMutex Lock.
 	 */
 	private static function get_mutex(): OptionMutex {
-		if ( is_callable( self::$mutex_factory ) ) {
-			$mutex = call_user_func( self::$mutex_factory, self::LOCK_OPTION_NAME );
-
-			if ( $mutex instanceof OptionMutex ) {
-				return $mutex;
-			}
-		}
-
 		return new OptionMutex( self::LOCK_OPTION_NAME );
 	}
 

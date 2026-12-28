@@ -24,7 +24,6 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Write_Lock_Test extends WP_Unit
 		parent::set_up();
 		delete_option( Settings::OPTION_NAME );
 		delete_option( Settings::LOCK_OPTION_NAME );
-		Settings::set_mutex_factory();
 		Settings::set_uuid_factory();
 	}
 	/**

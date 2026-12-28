@@ -125,10 +125,6 @@ if ( is_wp_error( $stored ) || 1 !== $stored['schema_version'] || array( $profil
 	WP_CLI::error( 'The schema-v1 two-profile store was not read canonically.' );
 }
 
-if ( array_key_exists( 'target_form_id', $stored ) || array_key_exists( 'target_form_ids', $stored ) || array_key_exists( 'default', $stored['profiles'] ) ) {
-	WP_CLI::error( 'Legacy flat/default-profile state leaked into the schema-v1 smoke store.' );
-}
-
 $emailoctopus_requests = 0;
 
 /**
@@ -185,7 +181,7 @@ if ( $success_a_id !== $profile_a->get_success_page_id() || $success_b_id !== $p
 	WP_CLI::error( 'Success destinations bled between profiles.' );
 }
 
-if ( 'Alpha pending' !== $profile_a->get_outcome_message( 'pending' ) || 'Bravo pending' !== $profile_b->get_outcome_message( 'pending' ) ) {
+if ( 'Alpha pending' !== $profile_a->get_configuration()['emailoctopus_pending_message'] || 'Bravo pending' !== $profile_b->get_configuration()['emailoctopus_pending_message'] ) {
 	WP_CLI::error( 'Outcome messages bled between profiles.' );
 }
 

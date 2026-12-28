@@ -3,6 +3,7 @@ export default {
 	// Generated files. Composer checks the Admin Shell one, and `build:ui --check` the card styles.
 	ignoreFiles: [
 		'assets/ran-admin-shell.css',
+		'assets/ran-admin-shell-transitions.css',
 		'assets/ran-emailoctopus-ui.css',
 		'dist/**',
 		'vendor/**',

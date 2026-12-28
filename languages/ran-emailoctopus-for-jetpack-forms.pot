@@ -18,8 +18,8 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: ran-emailoctopus-for-jetpack-forms.php
-#: includes/Admin.php:80
-#: includes/Admin.php:119
+#: includes/Admin.php:84
+#: includes/Admin.php:124
 #: includes/Plugin.php:60
 msgid "RAN EmailOctopus for Jetpack Forms"
 msgstr ""
@@ -36,7 +36,7 @@ msgstr ""
 
 #. Author of the plugin
 #: ran-emailoctopus-for-jetpack-forms.php
-#: includes/Admin.php:121
+#: includes/Admin.php:126
 msgid "Rockets Are Nostalgic"
 msgstr ""
 
@@ -45,31 +45,35 @@ msgstr ""
 msgid "https://github.com/RocketsAreNostalgic"
 msgstr ""
 
-#: includes/Admin.php:81
+#: includes/Admin.php:85
 msgid "EmailOctopus"
 msgstr ""
 
-#: includes/Admin.php:100
-#: includes/Admin.php:141
+#: includes/Admin.php:86
+msgid "RAN Apps"
+msgstr ""
+
+#: includes/Admin.php:105
+#: includes/Admin.php:146
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin.php:132
+#: includes/Admin.php:137
 msgid "RAN EmailOctopus"
 msgstr ""
 
-#: includes/Admin.php:136
+#: includes/Admin.php:141
 msgid "Overview"
 msgstr ""
 
-#: includes/Admin.php:163
+#: includes/Admin.php:168
 #: includes/Admin.php:861
 #: includes/Admin.php:897
-#: includes/Settings.php:859
+#: includes/Settings.php:832
 msgid "That signup no longer exists."
 msgstr ""
 
-#: includes/Admin.php:174
+#: includes/Admin.php:179
 msgid "EmailOctopus for Jetpack Forms"
 msgstr ""
 
@@ -900,7 +904,7 @@ msgid "Saved Jetpack form #%d"
 msgstr ""
 
 #: includes/HealthCheck.php:349
-#: includes/Settings.php:412
+#: includes/Settings.php:393
 msgid "Untitled saved form"
 msgstr ""
 
@@ -1229,63 +1233,63 @@ msgstr ""
 msgid "You can unsubscribe at any time, using the link in any newsletter. See EmailOctopus’s <a href=\"%1$s\">privacy policy</a> and <a href=\"%2$s\">terms</a>."
 msgstr ""
 
-#: includes/Settings.php:280
+#: includes/Settings.php:273
 msgid "This signup changed after the page was opened. Check it, then delete it if you still want to."
 msgstr ""
 
 #. translators: %d: ID of a saved form that was deleted.
-#: includes/Settings.php:409
+#: includes/Settings.php:390
 #, php-format
 msgid "Deleted form (#%d)"
 msgstr ""
 
-#: includes/Settings.php:444
+#: includes/Settings.php:425
 msgid "This signup changed after the editor was opened. Check your changes, then save again."
 msgstr ""
 
-#: includes/Settings.php:507
+#: includes/Settings.php:488
 msgid "The signup settings change produced an invalid store and was not saved."
 msgstr ""
 
-#: includes/Settings.php:512
+#: includes/Settings.php:493
 msgid "The settings write lock expired before the change could be saved. Please retry."
 msgstr ""
 
-#: includes/Settings.php:515
+#: includes/Settings.php:496
 msgid "The signup could not be saved. No changes were applied."
 msgstr ""
 
-#: includes/Settings.php:558
+#: includes/Settings.php:531
 msgid "A unique signup identifier could not be generated."
 msgstr ""
 
-#: includes/Settings.php:576
+#: includes/Settings.php:549
 msgid "The submitted signup revision is invalid."
 msgstr ""
 
-#: includes/Settings.php:597
+#: includes/Settings.php:570
 msgid "Choose a form, or enter a signup name."
 msgstr ""
 
 #. translators: 1: saved Jetpack form ID, 2: signup name.
-#: includes/Settings.php:724
+#: includes/Settings.php:697
 #, php-format
 msgid "Saved form #%1$d is already assigned to “%2$s”. Remove it there before assigning it to this signup."
 msgstr ""
 
-#: includes/Settings.php:837
+#: includes/Settings.php:810
 msgid "Thanks for signing up. If you need to confirm, we’ve sent you an email. If you can’t see it, check your spam folder."
 msgstr ""
 
-#: includes/Settings.php:838
+#: includes/Settings.php:811
 msgid "Thanks for signing up to our newsletter."
 msgstr ""
 
-#: includes/Settings.php:840
+#: includes/Settings.php:813
 msgid "Your message has been sent, but we could not add you to the newsletter. Please try again later."
 msgstr ""
 
-#: includes/Settings.php:850
+#: includes/Settings.php:823
 msgid "Your saved signups can't be read, so nobody is being signed up. Adding a new signup deletes the saved ones. If you want to keep them, restore them from a backup first."
 msgstr ""
 

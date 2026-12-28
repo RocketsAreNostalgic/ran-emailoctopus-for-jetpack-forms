@@ -20,14 +20,14 @@ final class EmailOctopusFieldMapper {
 	 *
 	 * @var array<int,string>
 	 */
-	const NEWSLETTER_SOURCE_FIELD_TYPES = array( 'checkbox', 'consent' );
+	private const NEWSLETTER_SOURCE_FIELD_TYPES = array( 'checkbox', 'consent' );
 
 	/**
 	 * Jetpack field types that can supply EmailOctopus email_address.
 	 *
 	 * @var array<int,string>
 	 */
-	const EMAIL_SOURCE_FIELD_TYPES = array( 'email' );
+	private const EMAIL_SOURCE_FIELD_TYPES = array( 'email' );
 
 	/**
 	 * Jetpack field types whose answers are files or pictures, which EmailOctopus can't use.
@@ -39,7 +39,7 @@ final class EmailOctopusFieldMapper {
 	/**
 	 * Start of the key given to a label with letters from another alphabet, or with no letters or digits.
 	 */
-	const HASHED_KEY_PREFIX = 'label_';
+	private const HASHED_KEY_PREFIX = 'label_';
 
 	/**
 	 * Get the ways a submitted value can be changed before it's sent.
@@ -287,16 +287,11 @@ final class EmailOctopusFieldMapper {
 	 *
 	 * @param array<int,int>      $form_ids Saved form IDs.
 	 * @param array<string,mixed> $configuration Effective profile settings.
-	 * @return array<int,array{eligible:bool,routing_reason:string,reasons:list<string>,source_failures:list<array{kind:string,tag:string,source:string,label:string,reason:string,expected_type:string,actual_type:string}>}> Results keyed by form ID.
+	 * @return array<int,array{eligible:bool,routing_reason:string,source_failures:list<array{kind:string,tag:string,source:string,label:string,reason:string,expected_type:string,actual_type:string}>}> Results keyed by form ID.
 	 */
 	public static function get_subscription_compatibility( $form_ids, $configuration ): array {
-		$routing  = array();
-		$results  = array();
-		$prefixes = array(
-			'email'      => 'email_source_',
-			'newsletter' => 'newsletter_source_',
-			'custom'     => 'custom_source_',
-		);
+		$routing = array();
+		$results = array();
 
 		foreach ( Settings::normalize_form_ids( $form_ids ) as $form_id ) {
 			$routing[ $form_id ] = IntegrationResolver::get_target_form_reason( $form_id );
@@ -305,17 +300,10 @@ final class EmailOctopusFieldMapper {
 		$failures = self::get_source_failures( array_keys( $routing, '', true ), $configuration );
 
 		foreach ( $routing as $form_id => $routing_reason ) {
-			$source_failures = $failures[ $form_id ] ?? array();
-			$reasons         = '' !== $routing_reason ? array( 'routing_ineligible' ) : array();
-
-			foreach ( $source_failures as $failure ) {
-				$reasons[] = $prefixes[ $failure['kind'] ] . ( in_array( $failure['reason'], array( 'missing', 'type_mismatch' ), true ) ? $failure['reason'] : 'invalid' );
-			}
-
+			$source_failures     = $failures[ $form_id ] ?? array();
 			$results[ $form_id ] = array(
-				'eligible'        => array() === $reasons,
+				'eligible'        => '' === $routing_reason && array() === $source_failures,
 				'routing_reason'  => $routing_reason,
-				'reasons'         => array_values( array_unique( $reasons ) ),
 				'source_failures' => $source_failures,
 			);
 		}
@@ -730,7 +718,7 @@ final class EmailOctopusFieldMapper {
 		$block_name = (string) ( $block['blockName'] ?? '' );
 
 		if ( 0 === strpos( $block_name, 'jetpack/field-' ) ) {
-			$label = self::get_field_label( $block );
+			$label = self::find_nested_label( $block );
 			$type  = str_replace( 'jetpack/field-', '', $block_name );
 			$key   = self::normalize_label( self::clean_saved_label( $label ) );
 
@@ -756,16 +744,6 @@ final class EmailOctopusFieldMapper {
 		foreach ( $block['innerBlocks'] as $inner_block ) {
 			self::collect_source_fields( $inner_block, $fields );
 		}
-	}
-
-	/**
-	 * Get the label a visitor sees on a Jetpack field.
-	 *
-	 * @param array<string,mixed> $block Field block.
-	 * @return string Label, or an empty string if there isn't one in the block.
-	 */
-	private static function get_field_label( $block ) {
-		return self::find_nested_label( $block );
 	}
 
 	/**

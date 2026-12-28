@@ -593,7 +593,7 @@ final class HealthCheck {
 	 * @param array<string,mixed> $result One form's result from EmailOctopusFieldMapper::get_subscription_compatibility().
 	 * @return string Translated explanation.
 	 */
-	public static function get_source_failure_message( $result ) {
+	private static function get_source_failure_message( $result ) {
 		$messages = array();
 
 		foreach ( (array) ( $result['source_failures'] ?? array() ) as $failure ) {

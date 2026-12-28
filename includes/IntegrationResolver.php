@@ -18,7 +18,7 @@ final class IntegrationResolver {
 	/**
 	 * Jetpack class that records which saved form a submission came from.
 	 */
-	const FEEDBACK_CLASS = '\\Automattic\\Jetpack\\Forms\\ContactForm\\Feedback';
+	private const FEEDBACK_CLASS = '\\Automattic\\Jetpack\\Forms\\ContactForm\\Feedback';
 
 	/**
 	 * Load one profile, with the settings that filters leave in effect.

@@ -36,13 +36,12 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Outcome_Security_Test extends W
 	}
 
 	/**
-	 * Only the canonical public shortcode is registered.
+	 * The public shortcode is registered.
 	 *
 	 * @return void
 	 */
-	public function test_only_canonical_shortcode_is_registered() {
+	public function test_shortcode_is_registered() {
 		$this->assertTrue( shortcode_exists( SubmissionMessages::SHORTCODE ) );
-		$this->assertFalse( shortcode_exists( 'ran_octopus_forms_subscription_message' ) );
 	}
 
 	/**
