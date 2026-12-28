@@ -522,6 +522,41 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Runtime_Isolation_Test extends 
 	}
 
 	/**
+	 * A ticked box without a usable address records a failure and its reason, and contacts nobody.
+	 *
+	 * @testWith [""]
+	 *           ["not an address"]
+	 *
+	 * @param string $email Submitted email address.
+	 * @return void
+	 */
+	public function test_missing_email_address_is_recorded_as_the_reason( $email ) {
+		$form_id = $this->create_saved_form();
+		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $this->create_success_page(), 'list-alpha' ) ) );
+		$api = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'list-alpha' );
+
+		$feedback = $this->submit(
+			$form_id,
+			array(
+				'1_Email'   => $email,
+				'2_Consent' => 'Yes',
+				'3_Name'    => 'Ada',
+			)
+		);
+
+		$api->stop();
+		$this->assertSame( array(), $api->requests );
+		$this->assertSame( 'failed', get_post_meta( $feedback, '_ran_emailoctopus_subscription_status', true ) );
+		$this->assertSame(
+			array(
+				'code'    => 'ran_emailoctopus_for_jetpack_forms_invalid_email',
+				'message' => 'The form was sent without a valid email address.',
+			),
+			get_post_meta( $feedback, '_ran_emailoctopus_subscription_error', true )
+		);
+	}
+
+	/**
 	 * An incomplete destination skips EmailOctopus without recording an outcome.
 	 *
 	 * @return void

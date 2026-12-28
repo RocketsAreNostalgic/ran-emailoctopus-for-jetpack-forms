@@ -847,7 +847,7 @@ final class Settings {
 	 * @return \WP_Error Error.
 	 */
 	private static function invalid_store_error(): \WP_Error {
-		return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_store_invalid', __( 'The stored settings do not use the current signup schema. Add a signup to replace them.', 'ran-emailoctopus-for-jetpack-forms' ) );
+		return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_store_invalid', __( 'Your saved signups can\'t be read, so nobody is being signed up. Adding a new signup deletes the saved ones. If you want to keep them, restore your settings first.', 'ran-emailoctopus-for-jetpack-forms' ) );
 	}
 
 	/**

@@ -732,7 +732,7 @@ final class EmailOctopusFieldMapper {
 		if ( 0 === strpos( $block_name, 'jetpack/field-' ) ) {
 			$label = self::get_field_label( $block );
 			$type  = str_replace( 'jetpack/field-', '', $block_name );
-			$key   = self::normalize_label( $label );
+			$key   = self::normalize_label( self::clean_saved_label( $label ) );
 
 			if ( '' !== $key ) {
 				if ( isset( $fields[ $key ] ) ) {
@@ -890,6 +890,19 @@ final class EmailOctopusFieldMapper {
 	 */
 	private static function normalize_label( $label ): string {
 		return self::normalize_source_key( self::decode_label( $label ) );
+	}
+
+	/**
+	 * Remove what Jetpack removes from a saved label before it submits the field.
+	 *
+	 * Jetpack decodes the label once, then WordPress drops whatever looks like an HTML tag. That
+	 * can be text people see, such as the address in `Mail from <news@example.com>`.
+	 *
+	 * @param string $label Label from the saved form.
+	 * @return string Label as Jetpack submits it, apart from HTML entities.
+	 */
+	private static function clean_saved_label( string $label ): string {
+		return wp_strip_all_tags( wp_kses_post( htmlspecialchars_decode( $label, ENT_QUOTES ) ) );
 	}
 
 	/**

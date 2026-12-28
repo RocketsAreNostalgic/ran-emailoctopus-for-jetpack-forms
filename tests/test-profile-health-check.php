@@ -289,6 +289,105 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Health_Check_Test extends WP_Un
 	}
 
 	/**
+	 * Only this profile's failures from the last 30 days count, even if another profile uses the same list.
+	 *
+	 * @return void
+	 */
+	public function test_recent_failures_are_counted_for_their_own_profile() {
+		$form_a = $this->create_saved_form( 'Alpha form' );
+		$form_b = $this->create_saved_form( 'Beta form' );
+		$page   = $this->create_success_page();
+		$mine   = array(
+			'code'    => 'ran_emailoctopus_for_jetpack_forms_invalid_email',
+			'message' => 'The form was sent without a valid email address.',
+		);
+		$this->store_profiles(
+			array(
+				self::PROFILE_A => $this->profile( 'Alpha', array( $form_a ), $page, 'shared-list' ),
+				self::PROFILE_B => $this->profile( 'Beta', array( $form_b ), $page, 'shared-list' ),
+			)
+		);
+
+		$this->create_response( $form_b, 'failed', $mine );
+		$this->create_response( $form_a, 'failed', $mine, '-31 days' );
+		$this->create_response( $form_a, 'failed', $mine, '-1 day', 'spam' );
+		$this->create_response( $form_a, 'subscribed', array( 'code' => 'ran_emailoctopus_for_jetpack_forms_emailoctopus_refused' ) );
+		$row = $this->run_and_find_failures();
+		$this->assertSame( 'pass', $row['status'] );
+
+		$this->create_response( $form_a, 'failed', array( 'code' => 'http_request_failed' ), '-29 days' );
+		$this->create_response( $form_a, 'failed', array( 'code' => 'http_request_failed' ), '-2 days' );
+		$latest = $this->create_response( $form_a, 'failed', $mine, '-2 days' );
+		$row    = $this->run_and_find_failures();
+		$this->assertSame( 'warning', $row['status'] );
+		$this->assertStringStartsWith( '3 signups failed in the last 30 days. The latest was on ' . get_the_date( '', $latest ) . '. The form was sent without a valid email address. ', $row['message'] );
+	}
+
+	/**
+	 * Text from EmailOctopus or a connection error is never shown, because it could have an address in it.
+	 *
+	 * @testWith ["ran_emailoctopus_for_jetpack_forms_emailoctopus_refused", "EmailOctopus refused the signup"]
+	 *           ["ran_emailoctopus_for_jetpack_forms_emailoctopus_bad_status", "EmailOctopus had a problem"]
+	 *           ["http_request_failed", "This site couldn't connect to EmailOctopus."]
+	 *           ["other_plugin", "The reason isn't known."]
+	 *
+	 * @param string $code Saved error code.
+	 * @param string $reason Reason to show.
+	 * @return void
+	 */
+	public function test_failure_reason_never_shows_text_from_elsewhere( $code, $reason ) {
+		$form_id = $this->create_saved_form( 'Alpha form' );
+		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $this->create_success_page(), 'list-alpha' ) ) );
+		$this->create_response(
+			$form_id,
+			'failed',
+			array(
+				'code'    => $code,
+				'message' => 'reader@example.com is not valid.',
+			)
+		);
+
+		$message = $this->run_and_find_failures()['message'];
+
+		$this->assertStringContainsString( $reason, $message );
+		$this->assertStringNotContainsString( '@', $message );
+	}
+
+	/**
+	 * Check the first profile, and get the row about failed signups.
+	 *
+	 * @return array<string,string>
+	 */
+	private function run_and_find_failures() {
+		return $this->find_row( HealthCheck::run( self::PROFILE_A )['checks'], 'Recent signups' );
+	}
+
+	/**
+	 * Create a form response with a saved signup result.
+	 *
+	 * @param int                  $form_id Saved form it came from.
+	 * @param string               $result  Saved result.
+	 * @param array<string,string> $error   Saved error.
+	 * @param string               $when    When it was sent, compared with now.
+	 * @param string               $status  Post status.
+	 * @return int Response's post ID.
+	 */
+	private function create_response( $form_id, $result, $error, $when = '-1 minute', $status = 'publish' ) {
+		return self::factory()->post->create(
+			array(
+				'post_type'   => 'feedback',
+				'post_status' => $status,
+				'post_parent' => $form_id,
+				'post_date'   => current_datetime()->modify( $when )->format( 'Y-m-d H:i:s' ),
+				'meta_input'  => array(
+					'_ran_emailoctopus_subscription_status' => $result,
+					'_ran_emailoctopus_subscription_error' => $error,
+				),
+			)
+		);
+	}
+
+	/**
 	 * Store canonical profiles without exercising the save repository.
 	 *
 	 * @param array<string,array<string,mixed>> $profiles Profiles by UUID.
