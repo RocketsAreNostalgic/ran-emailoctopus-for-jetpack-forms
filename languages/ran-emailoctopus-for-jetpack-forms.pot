@@ -137,8 +137,8 @@ msgid "Assigned forms"
 msgstr ""
 
 #: includes/Admin.php:389
-#: includes/HealthCheck.php:303
-#: includes/HealthCheck.php:306
+#: includes/HealthCheck.php:331
+#: includes/HealthCheck.php:334
 msgid "EmailOctopus destination"
 msgstr ""
 
@@ -764,371 +764,387 @@ msgid "EmailOctopus returned an unknown contact status."
 msgstr ""
 
 #: includes/HealthCheck.php:37
-#: includes/HealthCheck.php:78
+#: includes/HealthCheck.php:81
 msgid "The signup no longer exists."
 msgstr ""
 
-#: includes/HealthCheck.php:142
+#: includes/HealthCheck.php:145
 msgid "Jetpack Forms"
 msgstr ""
 
-#: includes/HealthCheck.php:144
+#: includes/HealthCheck.php:147
 msgid "Jetpack’s forms are turned on."
 msgstr ""
 
 #. translators: %s: address of Jetpack's list of modules.
-#: includes/HealthCheck.php:146
+#: includes/HealthCheck.php:149
 #, php-format
 msgid "Jetpack’s forms are turned off, so nobody can sign up. Activate Forms in Jetpack’s list of modules: %s"
 msgstr ""
 
-#: includes/HealthCheck.php:150
+#: includes/HealthCheck.php:153
 msgid "Jetpack feedback identity"
 msgstr ""
 
-#: includes/HealthCheck.php:152
+#: includes/HealthCheck.php:155
 msgid "Jetpack can authoritatively identify the saved form behind a feedback submission."
 msgstr ""
 
-#: includes/HealthCheck.php:153
+#: includes/HealthCheck.php:156
 msgid "Jetpack cannot authoritatively identify saved-form feedback. Signups are unavailable until Jetpack is updated."
 msgstr ""
 
-#: includes/HealthCheck.php:157
+#: includes/HealthCheck.php:160
 msgid "EmailOctopus API key"
 msgstr ""
 
-#: includes/HealthCheck.php:159
+#: includes/HealthCheck.php:162
 msgid "The EmailOctopus API key is available."
 msgstr ""
 
-#: includes/HealthCheck.php:160
+#: includes/HealthCheck.php:163
 msgid "Your forms still work, but nobody is added to your list."
 msgstr ""
 
-#: includes/HealthCheck.php:181
+#: includes/HealthCheck.php:184
 msgid "Selected saved forms"
 msgstr ""
 
 #. translators: %d: number of selected forms.
-#: includes/HealthCheck.php:185
+#: includes/HealthCheck.php:188
 #, php-format
 msgid "%d saved form is assigned to this signup."
 msgid_plural "%d saved forms are assigned to this signup."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/HealthCheck.php:188
+#: includes/HealthCheck.php:191
 msgid "No saved forms are assigned. The signup is incomplete."
 msgstr ""
 
-#: includes/HealthCheck.php:246
+#: includes/HealthCheck.php:249
 msgid "Routing coverage"
 msgstr ""
 
-#: includes/HealthCheck.php:249
+#: includes/HealthCheck.php:252
 msgid "selected form(s) can use this signup"
 msgstr ""
 
-#: includes/HealthCheck.php:252
+#: includes/HealthCheck.php:255
 msgid "Subscription coverage"
 msgstr ""
 
-#: includes/HealthCheck.php:255
+#: includes/HealthCheck.php:258
 msgid "selected form(s) can send an EmailOctopus subscription"
 msgstr ""
 
-#: includes/HealthCheck.php:277
-#: includes/HealthCheck.php:283
-#: includes/HealthCheck.php:287
+#: includes/HealthCheck.php:280
+#: includes/HealthCheck.php:286
 #: includes/HealthCheck.php:290
+#: includes/HealthCheck.php:293
 msgid "Success page"
 msgstr ""
 
-#: includes/HealthCheck.php:277
+#: includes/HealthCheck.php:280
 msgid "No success page is selected. Choose one in step 3 of the settings before routing can begin."
 msgstr ""
 
 #. translators: %d: missing page ID.
-#: includes/HealthCheck.php:283
+#: includes/HealthCheck.php:286
 #, php-format
 msgid "Success page #%d is unavailable."
 msgstr ""
 
 #. translators: 1: page ID, 2: post status.
-#: includes/HealthCheck.php:287
+#: includes/HealthCheck.php:290
 #, php-format
 msgid "Success destination #%1$d is not a published page (status: %2$s)."
 msgstr ""
 
 #. translators: %d: published page ID.
-#: includes/HealthCheck.php:290
+#: includes/HealthCheck.php:293
 #, php-format
 msgid "Published success page #%d is available."
 msgstr ""
 
-#: includes/HealthCheck.php:303
+#: includes/HealthCheck.php:311
+msgid "Message on the success page"
+msgstr ""
+
+#. translators: %s: page title.
+#: includes/HealthCheck.php:316
+#, php-format
+msgid "The page “%s” has the shortcode that shows the message."
+msgstr ""
+
+#. translators: 1: page title, 2: shortcode, with its brackets.
+#: includes/HealthCheck.php:317
+#, php-format
+msgid "People may not see your message after they sign up, because the page “%1$s” doesn't have the shortcode that shows it. Put %2$s in a Shortcode block on that page. If it's already in a template or pattern that the page uses, you don't need to do anything."
+msgstr ""
+
+#: includes/HealthCheck.php:331
 msgid "No EmailOctopus list is selected. Routing can continue, but subscriptions are not configured."
 msgstr ""
 
 #. translators: %s: EmailOctopus list ID.
-#: includes/HealthCheck.php:306
+#: includes/HealthCheck.php:334
 #, php-format
 msgid "EmailOctopus list \"%s\" is configured for this signup."
 msgstr ""
 
 #. translators: %d: saved Jetpack form ID.
-#: includes/HealthCheck.php:317
+#: includes/HealthCheck.php:345
 #, php-format
 msgid "Saved Jetpack form #%d"
 msgstr ""
 
-#: includes/HealthCheck.php:321
+#: includes/HealthCheck.php:349
 #: includes/Settings.php:412
 msgid "Untitled saved form"
 msgstr ""
 
 #. translators: %s: saved form title.
-#: includes/HealthCheck.php:323
+#: includes/HealthCheck.php:351
 #, php-format
 msgid "Published saved form \"%s\" is structurally valid and routable."
 msgstr ""
 
-#: includes/HealthCheck.php:327
+#: includes/HealthCheck.php:355
 msgid "This form is assigned to more than one signup. Routing fails closed for this form only."
 msgstr ""
 
-#: includes/HealthCheck.php:328
+#: includes/HealthCheck.php:356
 msgid "This form is owned by another signup. Routing fails closed for this form."
 msgstr ""
 
-#: includes/HealthCheck.php:329
+#: includes/HealthCheck.php:357
 msgid "Jetpack’s forms are turned off, so this form doesn’t work."
 msgstr ""
 
-#: includes/HealthCheck.php:330
+#: includes/HealthCheck.php:358
 msgid "Jetpack cannot provide authoritative feedback identity for this saved form."
 msgstr ""
 
-#: includes/HealthCheck.php:331
+#: includes/HealthCheck.php:359
 msgid "This signup does not have a valid published success page, so the form cannot be routed."
 msgstr ""
 
-#: includes/HealthCheck.php:332
+#: includes/HealthCheck.php:360
 msgid "The selected saved form was deleted or is unavailable. Its stored ID is preserved until an administrator removes it."
 msgstr ""
 
-#: includes/HealthCheck.php:333
+#: includes/HealthCheck.php:361
 msgid "The selected post is not a saved Jetpack form. Its stored ID is preserved for repair or removal."
 msgstr ""
 
-#: includes/HealthCheck.php:334
+#: includes/HealthCheck.php:362
 msgid "The selected saved Jetpack form is not published. Publish it or remove it from this signup."
 msgstr ""
 
-#: includes/HealthCheck.php:335
+#: includes/HealthCheck.php:363
 msgid "The selected saved form must contain exactly one Jetpack contact-form block."
 msgstr ""
 
-#: includes/HealthCheck.php:338
+#: includes/HealthCheck.php:366
 msgid "The selected saved form is unavailable for this signup."
 msgstr ""
 
-#: includes/HealthCheck.php:350
-#: includes/HealthCheck.php:359
+#: includes/HealthCheck.php:378
+#: includes/HealthCheck.php:387
 msgid "Shared field compatibility"
 msgstr ""
 
-#: includes/HealthCheck.php:350
+#: includes/HealthCheck.php:378
 msgid "Shared fields cannot be evaluated until at least one selected form is routable."
 msgstr ""
 
 #. translators: %d: compatible shared fields.
-#: includes/HealthCheck.php:359
+#: includes/HealthCheck.php:387
 #, php-format
 msgid "%d unambiguous field(s) share the same normalized key and type across every routable form."
 msgstr ""
 
 #. translators: %d: compatible shared fields.
-#: includes/HealthCheck.php:359
+#: includes/HealthCheck.php:387
 msgid "The routable forms do not share an unambiguous field with the same key and type."
 msgstr ""
 
 #. translators: %d: compatible shared fields.
-#: includes/HealthCheck.php:360
+#: includes/HealthCheck.php:388
 msgid "Shared email source choices"
 msgstr ""
 
 #. translators: %d: compatible shared fields.
-#: includes/HealthCheck.php:360
+#: includes/HealthCheck.php:388
 msgid "At least one compatible email field is shared across every routable form."
 msgstr ""
 
 #. translators: %d: compatible shared fields.
-#: includes/HealthCheck.php:360
+#: includes/HealthCheck.php:388
 msgid "No compatible email field is shared across every routable form."
 msgstr ""
 
-#: includes/HealthCheck.php:361
+#: includes/HealthCheck.php:389
 msgid "Shared consent source choices"
 msgstr ""
 
-#: includes/HealthCheck.php:361
+#: includes/HealthCheck.php:389
 msgid "At least one compatible checkbox or consent field is shared across every routable form."
 msgstr ""
 
-#: includes/HealthCheck.php:361
+#: includes/HealthCheck.php:389
 msgid "No compatible checkbox or consent field is shared across every routable form."
 msgstr ""
 
-#: includes/HealthCheck.php:377
+#: includes/HealthCheck.php:405
 msgid "Email source"
 msgstr ""
 
-#: includes/HealthCheck.php:381
+#: includes/HealthCheck.php:409
 msgid "Consent source"
 msgstr ""
 
 #. translators: %s: EmailOctopus field tag.
-#: includes/HealthCheck.php:392
+#: includes/HealthCheck.php:420
 #, php-format
 msgid "Custom source for %s"
 msgstr ""
 
 #. translators: %s: label of a form field.
-#: includes/HealthCheck.php:432
+#: includes/HealthCheck.php:460
 #, php-format
 msgid "“%s” can't be used, because EmailOctopus doesn't take files or pictures. Nothing is sent for it, but people are still added. Choose another field, or “Don't send”."
 msgstr ""
 
 #. translators: %s: label of a form field.
-#: includes/HealthCheck.php:437
+#: includes/HealthCheck.php:465
 #, php-format
 msgid "Configured source \"%s\" is compatible with every routable form in this signup."
 msgstr ""
 
 #. translators: %s: comma-separated form IDs.
-#: includes/HealthCheck.php:442
+#: includes/HealthCheck.php:470
 #, php-format
 msgid "No source is configured. Affected saved form(s): %s."
 msgstr ""
 
 #. translators: 1: label of a form field, 2: comma-separated form IDs.
-#: includes/HealthCheck.php:443
+#: includes/HealthCheck.php:471
 #, php-format
 msgid "Configured source \"%1$s\" is missing, ambiguous, or type-incompatible on saved form(s): %2$s."
 msgstr ""
 
 #. translators: %d: saved form ID.
-#: includes/HealthCheck.php:455
-#: includes/HealthCheck.php:459
+#: includes/HealthCheck.php:483
+#: includes/HealthCheck.php:487
 #, php-format
 msgid "Subscription mapping for form #%d"
 msgstr ""
 
 #. translators: %d: saved form ID.
-#: includes/HealthCheck.php:455
+#: includes/HealthCheck.php:483
 msgid "This form has everything a signup needs."
 msgstr ""
 
-#: includes/HealthCheck.php:478
-#: includes/HealthCheck.php:485
-#: includes/HealthCheck.php:495
-#: includes/HealthCheck.php:496
+#: includes/HealthCheck.php:506
+#: includes/HealthCheck.php:513
+#: includes/HealthCheck.php:523
+#: includes/HealthCheck.php:524
 msgid "EmailOctopus provider reachability"
 msgstr ""
 
-#: includes/HealthCheck.php:478
+#: includes/HealthCheck.php:506
 msgid "Provider reachability was not tested because the API key is missing."
 msgstr ""
 
-#: includes/HealthCheck.php:485
+#: includes/HealthCheck.php:513
 msgid "Provider reachability was not tested because this signup has no destination."
 msgstr ""
 
-#: includes/HealthCheck.php:496
+#: includes/HealthCheck.php:524
 msgid "The configured EmailOctopus list resolves through the provider API."
 msgstr ""
 
-#: includes/HealthCheck.php:513
+#: includes/HealthCheck.php:541
 msgid "Recent signups"
 msgstr ""
 
-#: includes/HealthCheck.php:528
+#: includes/HealthCheck.php:556
 msgid "None of the form responses saved in the last 30 days has a failed signup."
 msgstr ""
 
 #. translators: 1: number of signups, 2: date of the latest one, 3: why it failed, as a sentence.
-#: includes/HealthCheck.php:533
+#: includes/HealthCheck.php:561
 #, php-format
 msgid "%1$s signup failed in the last 30 days, on %2$s. %3$s"
 msgid_plural "%1$s signups failed in the last 30 days. The latest was on %2$s. %3$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/HealthCheck.php:539
+#: includes/HealthCheck.php:567
 msgid "Anyone affected ticked the box but may not be on your list. If the form saves responses, look for their address in Jetpack’s form responses and add them to the list yourself."
 msgstr ""
 
-#: includes/HealthCheck.php:554
+#: includes/HealthCheck.php:582
 msgid "EmailOctopus refused the signup, most likely because of the email address."
 msgstr ""
 
-#: includes/HealthCheck.php:555
+#: includes/HealthCheck.php:583
 msgid "EmailOctopus had a problem and didn't save the signup."
 msgstr ""
 
-#: includes/HealthCheck.php:557
+#: includes/HealthCheck.php:585
 msgid "This site couldn't connect to EmailOctopus."
 msgstr ""
 
-#: includes/HealthCheck.php:558
+#: includes/HealthCheck.php:586
 msgid "The reason isn't known."
 msgstr ""
 
 #. translators: %s: label of a form field.
-#: includes/HealthCheck.php:582
+#: includes/HealthCheck.php:610
 #, php-format
 msgid "source \"%s\" is missing"
 msgstr ""
 
 #. translators: %s: label of a form field.
-#: includes/HealthCheck.php:584
+#: includes/HealthCheck.php:612
 #, php-format
 msgid "source \"%s\" is ambiguous"
 msgstr ""
 
 #. translators: %s: label of a form field.
-#: includes/HealthCheck.php:586
+#: includes/HealthCheck.php:614
 #, php-format
 msgid "source \"%s\" is a box that people aren't free to leave empty"
 msgstr ""
 
 #. translators: %s: label of a form field.
-#: includes/HealthCheck.php:588
+#: includes/HealthCheck.php:616
 #, php-format
 msgid "source \"%s\" has an incompatible field type"
 msgstr ""
 
 #. translators: %s: diagnostic reason code.
-#: includes/HealthCheck.php:595
+#: includes/HealthCheck.php:623
 #, php-format
 msgid "EmailOctopus is skipped because routing is unavailable (%s)."
 msgstr ""
 
 #. translators: %s: diagnostic reason code.
-#: includes/HealthCheck.php:596
+#: includes/HealthCheck.php:624
 msgid "EmailOctopus is skipped because the configured mapping is incomplete."
 msgstr ""
 
 #. translators: %s: semicolon-separated failure descriptions.
-#: includes/HealthCheck.php:599
+#: includes/HealthCheck.php:627
 #, php-format
 msgid "EmailOctopus is skipped because %s."
 msgstr ""
 
 #. translators: 1: active count, 2: selected count, 3: coverage description.
-#: includes/HealthCheck.php:651
+#: includes/HealthCheck.php:679
 #, php-format
 msgid "%1$d of %2$d %3$s."
 msgstr ""

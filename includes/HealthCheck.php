@@ -41,6 +41,9 @@ final class HealthCheck {
 		$diagnostics   = self::get_profile_diagnostics( $profile );
 		$overall       = self::get_overall_state( $diagnostics, $global_checks );
 
+		// People are still signed up without the message, so this comes after the state and every real problem.
+		$diagnostics['checks'] = array_merge( $diagnostics['checks'], self::check_success_message( $profile ) );
+
 		return array(
 			'overall'            => $overall,
 			'profile_id'         => $profile->get_id(),
@@ -288,6 +291,31 @@ final class HealthCheck {
 		}
 
 		return self::row( 'pass', __( 'Success page', 'ran-emailoctopus-for-jetpack-forms' ), sprintf( /* translators: %d: published page ID. */ __( 'Published success page #%d is available.', 'ran-emailoctopus-for-jetpack-forms' ), $page_id ) );
+	}
+
+	/**
+	 * Check that the profile's success page has the shortcode that shows the signup message.
+	 *
+	 * It's only a warning, because a template or synced pattern can hold the shortcode instead.
+	 *
+	 * @param IntegrationProfile $profile Profile to check.
+	 * @return list<array{status:string,label:string,message:string}> One check row, or none if there's no published page to check.
+	 */
+	private static function check_success_message( IntegrationProfile $profile ): array {
+		$page = get_post( $profile->get_success_page_id() );
+
+		if ( 'pass' !== self::check_success_page( $profile )['status'] || ! $page instanceof \WP_Post ) {
+			return array();
+		}
+
+		$label = __( 'Message on the success page', 'ran-emailoctopus-for-jetpack-forms' );
+		$title = get_the_title( $page );
+
+		return array(
+			has_shortcode( $page->post_content, SubmissionMessages::SHORTCODE )
+				? self::row( 'pass', $label, sprintf( /* translators: %s: page title. */ __( 'The page “%s” has the shortcode that shows the message.', 'ran-emailoctopus-for-jetpack-forms' ), $title ) )
+				: self::row( 'warning', $label, sprintf( /* translators: 1: page title, 2: shortcode, with its brackets. */ __( 'People may not see your message after they sign up, because the page “%1$s” doesn\'t have the shortcode that shows it. Put %2$s in a Shortcode block on that page. If it\'s already in a template or pattern that the page uses, you don\'t need to do anything.', 'ran-emailoctopus-for-jetpack-forms' ), $title, '[' . SubmissionMessages::SHORTCODE . ']' ) ),
+		);
 	}
 
 	/**
