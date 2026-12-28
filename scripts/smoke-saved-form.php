@@ -17,6 +17,10 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 	return;
 }
 
+if ( ! post_type_exists( 'jetpack_form' ) ) {
+	WP_CLI::error( 'This version of Jetpack does not turn on saved forms.' );
+}
+
 $profile_a_id = '11111111-1111-4111-8111-111111111111';
 $profile_b_id = '22222222-2222-4222-8222-222222222222';
 $created_ids  = array();

@@ -1039,6 +1039,18 @@ final class Admin {
 						<?php endforeach; ?>
 					</ul>
 				</fieldset>
+			<?php elseif ( ! IntegrationResolver::are_forms_on() ) : ?>
+				<p>
+					<strong><?php esc_html_e( 'Jetpack’s forms are turned off.', 'ran-emailoctopus-for-jetpack-forms' ); ?></strong>
+					<?php esc_html_e( 'Activate Forms in Jetpack’s list of modules, then come back here.', 'ran-emailoctopus-for-jetpack-forms' ); ?>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=jetpack_modules' ) ); ?>"><?php esc_html_e( 'Open the list of modules', 'ran-emailoctopus-for-jetpack-forms' ); ?></a>
+				</p>
+			<?php elseif ( ! post_type_exists( 'jetpack_form' ) ) : ?>
+				<p>
+					<strong><?php esc_html_e( 'This plugin needs a newer version of Jetpack.', 'ran-emailoctopus-for-jetpack-forms' ); ?></strong>
+					<?php esc_html_e( 'Update Jetpack to 15.7.1 or newer, then come back here.', 'ran-emailoctopus-for-jetpack-forms' ); ?>
+					<a href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>"><?php esc_html_e( 'Open Plugins', 'ran-emailoctopus-for-jetpack-forms' ); ?></a>
+				</p>
 			<?php elseif ( array() !== $taken ) : ?>
 				<p><?php esc_html_e( 'All your forms are already set up. Edit one below, or add a new form to a page first.', 'ran-emailoctopus-for-jetpack-forms' ); ?></p>
 			<?php else : ?>

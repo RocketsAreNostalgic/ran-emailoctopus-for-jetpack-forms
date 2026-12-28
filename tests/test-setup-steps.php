@@ -651,6 +651,30 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCas
 	}
 
 	/**
+	 * If Jetpack can't make saved forms, the page says what to change in Jetpack.
+	 *
+	 * @return void
+	 */
+	public function test_unavailable_saved_forms_say_what_to_change() {
+		unregister_post_type( 'jetpack_form' );
+		$old = $this->render( array( 'view' => 'create' ) );
+		unregister_post_type( 'feedback' );
+		$off = $this->render( array( 'view' => 'create' ) );
+		register_post_type( 'feedback', array( 'public' => false ) );
+		register_post_type( 'jetpack_form', array( 'public' => false ) );
+
+		$this->assertStringContainsString( 'Update Jetpack to 15.7.1 or newer, then come back here.', $old );
+		$this->assertStringContainsString( admin_url( 'plugins.php' ), $old );
+		$this->assertStringContainsString( 'Activate Forms in Jetpack’s list of modules, then come back here.', $off );
+		$this->assertStringContainsString( admin_url( 'admin.php?page=jetpack_modules' ), $off );
+
+		foreach ( array( $old, $off ) as $markup ) {
+			$this->assertStringNotContainsString( 'You have no saved Jetpack forms yet.', $markup );
+			$this->assertStringNotContainsString( 'type="submit"', $markup );
+		}
+	}
+
+	/**
 	 * Rows in the list say what each button is for, and which setups aren't finished.
 	 *
 	 * @return void

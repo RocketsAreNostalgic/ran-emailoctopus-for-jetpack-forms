@@ -34,11 +34,12 @@ tests_add_filter(
 	}
 );
 
-// Jetpack registers this only when its forms are turned on.
+// Jetpack registers these only when its forms are turned on. Versions before 15.7.1 leave out the saved forms.
 tests_add_filter(
 	'init',
 	static function () {
 		register_post_type( 'feedback', array( 'public' => false ) );
+		register_post_type( 'jetpack_form', array( 'public' => false ) );
 	}
 );
 
