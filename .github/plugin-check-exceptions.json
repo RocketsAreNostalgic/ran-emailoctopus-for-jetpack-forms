@@ -8,5 +8,10 @@
 		"code": "WordPress.DB.DirectDatabaseQuery.NoCaching",
 		"file": "includes/Admin.php",
 		"reason": "The same query runs once when an administrator opens the profile editor. It isn't cached so the list always matches the current content."
+	},
+	{
+		"code": "WordPress.DB.DirectDatabaseQuery.DirectQuery",
+		"file": "includes/Settings.php",
+		"reason": "initialize_store() uses INSERT IGNORE so two requests at once can't overwrite saved profiles with an empty store. add_option() updates the row if another request has just created it. The option caches are cleared straight after."
 	}
 ]

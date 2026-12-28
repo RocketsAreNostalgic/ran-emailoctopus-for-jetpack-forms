@@ -65,7 +65,7 @@ msgstr ""
 #: includes/Admin.php:163
 #: includes/Admin.php:860
 #: includes/Admin.php:896
-#: includes/Settings.php:842
+#: includes/Settings.php:859
 msgid "That signup no longer exists."
 msgstr ""
 
@@ -856,7 +856,7 @@ msgid "Saved Jetpack form #%d"
 msgstr ""
 
 #: includes/HealthCheck.php:315
-#: includes/Settings.php:395
+#: includes/Settings.php:412
 msgid "Untitled saved form"
 msgstr ""
 
@@ -1143,63 +1143,63 @@ msgstr ""
 msgid "You can unsubscribe at any time, using the link in any newsletter. See EmailOctopus’s <a href=\"%1$s\">privacy policy</a> and <a href=\"%2$s\">terms</a>."
 msgstr ""
 
-#: includes/Settings.php:263
+#: includes/Settings.php:280
 msgid "This signup changed after the page was opened. Check it, then delete it if you still want to."
 msgstr ""
 
 #. translators: %d: ID of a saved form that was deleted.
-#: includes/Settings.php:392
+#: includes/Settings.php:409
 #, php-format
 msgid "Deleted form (#%d)"
 msgstr ""
 
-#: includes/Settings.php:427
+#: includes/Settings.php:444
 msgid "This signup changed after the editor was opened. Check your changes, then save again."
 msgstr ""
 
-#: includes/Settings.php:490
+#: includes/Settings.php:507
 msgid "The signup settings change produced an invalid store and was not saved."
 msgstr ""
 
-#: includes/Settings.php:495
+#: includes/Settings.php:512
 msgid "The settings write lock expired before the change could be saved. Please retry."
 msgstr ""
 
-#: includes/Settings.php:498
+#: includes/Settings.php:515
 msgid "The signup could not be saved. No changes were applied."
 msgstr ""
 
-#: includes/Settings.php:541
+#: includes/Settings.php:558
 msgid "A unique signup identifier could not be generated."
 msgstr ""
 
-#: includes/Settings.php:559
+#: includes/Settings.php:576
 msgid "The submitted signup revision is invalid."
 msgstr ""
 
-#: includes/Settings.php:580
+#: includes/Settings.php:597
 msgid "Choose a form, or enter a signup name."
 msgstr ""
 
 #. translators: 1: saved Jetpack form ID, 2: signup name.
-#: includes/Settings.php:707
+#: includes/Settings.php:724
 #, php-format
 msgid "Saved form #%1$d is already assigned to “%2$s”. Remove it there before assigning it to this signup."
 msgstr ""
 
-#: includes/Settings.php:820
+#: includes/Settings.php:837
 msgid "Thanks for signing up. If you need to confirm, we’ve sent you an email. If you can’t see it, check your spam folder."
 msgstr ""
 
-#: includes/Settings.php:821
+#: includes/Settings.php:838
 msgid "Thanks for signing up to our newsletter."
 msgstr ""
 
-#: includes/Settings.php:823
+#: includes/Settings.php:840
 msgid "Your message has been sent, but we could not add you to the newsletter. Please try again later."
 msgstr ""
 
-#: includes/Settings.php:833
+#: includes/Settings.php:850
 msgid "The stored settings do not use the current signup schema. Add a signup to replace them."
 msgstr ""
 

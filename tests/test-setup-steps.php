@@ -231,7 +231,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 
 		$this->assertStringNotContainsString( 'We matched these', $markup );
 		$this->assertStringNotContainsString( 'We picked', $markup );
-		$this->assertStringContainsString( 'Step 2 is saved, but it isn&#39;t finished. Choose the box people tick to join.', $this->render_redirect() );
+		$this->assertStringContainsString( 'Step 2 is saved, but it isn\'t finished. Choose the box people tick to join.', html_entity_decode( $this->render_redirect(), ENT_QUOTES ) );
 	}
 
 	/**
@@ -349,7 +349,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		delete_option( 'emailoctopus_api_key' );
 		$markup = $this->submit( 'outcome', $this->outcome_choices(), $profile_id );
 
-		$this->assertStringContainsString( 'Step 3 is saved, but people can&#39;t join yet. Your EmailOctopus API key is missing.', $markup );
+		$this->assertStringContainsString( 'Step 3 is saved, but people can\'t join yet. Your EmailOctopus API key is missing.', html_entity_decode( $markup, ENT_QUOTES ) );
 		$this->assertMatchesRegularExpression( '#API key is missing\.[^<]+<a href="[^"]+=emailoctopus[^"]*"#', $markup );
 		$this->assertStringContainsString( 'Your saved matches haven&#039;t changed.', $markup );
 		$this->assertMatchesRegularExpression( '#name="profile\[field_map\]\[FirstName\]\[source\]".*?<option value="your_name"  selected=.selected.>#s', $markup );
@@ -436,7 +436,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$markup = $this->submit( 'outcome', $this->outcome_choices(), $profile_id );
 
 		$this->assertSame( array( 'finished', 'finished', 'finished' ), $this->states( $markup ) );
-		$this->assertStringContainsString( 'Step 3 is saved, but people can&#39;t join yet. This form is assigned to more than one', $markup );
+		$this->assertStringContainsString( 'Step 3 is saved, but people can\'t join yet. This form is assigned to more than one', html_entity_decode( $markup, ENT_QUOTES ) );
 		$this->assertStringNotContainsString( 'This signup is on.', $markup );
 	}
 

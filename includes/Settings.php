@@ -60,14 +60,31 @@ final class Settings {
 	 * @return bool Whether this call added the option.
 	 */
 	public static function initialize_store(): bool {
+		global $wpdb;
+
 		if ( false !== get_option( self::OPTION_NAME, false ) ) {
 			return false;
 		}
 
-		// An object cache can wrongly say the option is missing, and add_option() would believe it and replace every profile.
-		wp_cache_delete( 'notoptions', 'options' );
+		// add_option() replaces the row if another request has just saved a profile. This never does.
+		$inserted = $wpdb->query(
+			$wpdb->prepare(
+				"INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, %s)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core options table name is trusted.
+				self::OPTION_NAME,
+				maybe_serialize( self::get_empty_store() ),
+				'no'
+			)
+		);
 
-		return add_option( self::OPTION_NAME, self::get_empty_store(), '', false );
+		wp_cache_delete( self::OPTION_NAME, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+
+		if ( 1 === $inserted ) {
+			return true;
+		}
+
+		return false;
 	}
 
 	/**
