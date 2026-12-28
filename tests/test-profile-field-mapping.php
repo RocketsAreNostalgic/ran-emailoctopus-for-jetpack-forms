@@ -707,6 +707,19 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	}
 
 	/**
+	 * Jetpack's own details about a message are never sent in place of a field.
+	 *
+	 * @return void
+	 */
+	public function test_values_jetpack_adds_are_not_fields() {
+		$field_map = array( 'Title' => array( 'source' => 'entry_title' ) );
+		$details   = array( 'entry_title' => 'Contact page' );
+
+		$this->assertSame( array(), EmailOctopusFieldMapper::build_fields_payload( $details, $field_map ) );
+		$this->assertSame( array( 'Title' => array( 'My story' ) ), EmailOctopusFieldMapper::build_fields_payload( $details + array( '3_Entry title' => 'My story' ), $field_map ) );
+	}
+
+	/**
 	 * A refusal without fields isn't retried, and names what EmailOctopus objected to.
 	 *
 	 * @return void

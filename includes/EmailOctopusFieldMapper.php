@@ -489,7 +489,7 @@ final class EmailOctopusFieldMapper {
 	public static function has_submitted_consent( $all_values, $fields, $source ): bool {
 		$source  = self::normalize_source_key( $source );
 		$boxes   = array_values( array_filter( $fields, static fn( $field ) => self::is_source_label( (string) ( $field['label'] ?? '' ), $source ) ) );
-		$answers = array_values( array_filter( $all_values, static fn( $key ) => 1 === preg_match( '/^\d+_/', (string) $key ) && self::normalize_submitted_key( $key ) === $source, ARRAY_FILTER_USE_KEY ) );
+		$answers = array_values( array_filter( $all_values, static fn( $key ) => self::is_submitted_field( $key, $source ), ARRAY_FILTER_USE_KEY ) );
 		$type    = (string) ( $boxes[0]['type'] ?? '' );
 
 		if ( 1 !== count( $boxes ) || 1 !== count( $answers ) || ! in_array( $type, self::NEWSLETTER_SOURCE_FIELD_TYPES, true ) || '' !== self::get_consent_refusal( $type, $boxes[0] ) ) {
@@ -819,14 +819,26 @@ final class EmailOctopusFieldMapper {
 	 */
 	private static function get_submitted_value_raw( $all_values, string $source ): mixed {
 		foreach ( $all_values as $key => $value ) {
-			if ( self::normalize_submitted_key( $key ) !== $source ) {
-				continue;
+			if ( self::is_submitted_field( $key, $source ) ) {
+				return $value;
 			}
-
-			return $value;
 		}
 
 		return null;
+	}
+
+	/**
+	 * Whether a submitted key belongs to a field on the form.
+	 *
+	 * Jetpack numbers those, as in `2_Consent`. It also adds keys of its own, such as
+	 * `entry_title`, which aren't numbered.
+	 *
+	 * @param int|string $key Submitted key.
+	 * @param string     $source Key of the field.
+	 * @return bool True if the key is numbered and matches the field.
+	 */
+	private static function is_submitted_field( int|string $key, string $source ): bool {
+		return 1 === preg_match( '/^\d+_/', (string) $key ) && self::normalize_submitted_key( $key ) === $source;
 	}
 
 	/**
