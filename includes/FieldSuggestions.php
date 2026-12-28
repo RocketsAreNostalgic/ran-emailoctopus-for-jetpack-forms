@@ -23,7 +23,7 @@ final class FieldSuggestions {
 	 *
 	 * @var array<int,string>
 	 */
-	const PART_NAMES = array( 'firstname', 'lastname', 'givenname', 'familyname', 'forename', 'surname' );
+	private const PART_NAMES = array( 'firstname', 'lastname', 'givenname', 'familyname', 'forename', 'surname' );
 
 	/**
 	 * Suggest a choice for each menu that has one clear answer.

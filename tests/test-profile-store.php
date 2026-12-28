@@ -21,7 +21,6 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Store_Test extends WP_UnitTestC
 		parent::set_up();
 		delete_option( Settings::OPTION_NAME );
 		delete_option( Settings::LOCK_OPTION_NAME );
-		Settings::set_mutex_factory();
 		Settings::set_uuid_factory();
 	}
 
@@ -31,7 +30,6 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Store_Test extends WP_UnitTestC
 	 * @return void
 	 */
 	public function tear_down() {
-		Settings::set_mutex_factory();
 		Settings::set_uuid_factory();
 		delete_option( Settings::LOCK_OPTION_NAME );
 		parent::tear_down();

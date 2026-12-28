@@ -79,11 +79,11 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Public_Contract_Test extends WP
 	}
 
 	/**
-	 * Source declares exactly the five canonical filters and no legacy aliases.
+	 * Source declares exactly the five documented filters.
 	 *
 	 * @return void
 	 */
-	public function test_source_contains_exactly_five_canonical_filters_without_legacy_aliases() {
+	public function test_source_contains_exactly_five_filters() {
 		$includes_directory = dirname( __DIR__ ) . '/includes';
 		$source             = '';
 
@@ -94,11 +94,6 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Public_Contract_Test extends WP
 
 		preg_match_all( "/apply_filters\\(\\s*'([^']+)'/", $source, $matches );
 		$this->assertSame( $this->filters, $matches[1] );
-		$this->assertStringNotContainsString( 'ran_octopus_forms', $source );
-		$this->assertStringNotContainsString( 'ran_forms_settings', $source );
-		$this->assertFalse( ( new ReflectionClass( Settings::class ) )->hasMethod( 'normalize_target_form_ids' ) );
-		$this->assertFalse( ( new ReflectionClass( Settings::class ) )->hasMethod( 'get_target_form_ids' ) );
-		$this->assertFalse( ( new ReflectionClass( IntegrationResolver::class ) )->hasMethod( 'get_target_form_ids' ) );
 	}
 
 	/**

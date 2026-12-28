@@ -520,6 +520,7 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP
 			$this->assertStringContainsString( '>EmailOctopus for Jetpack Forms ' . RAN_EMAILOCTOPUS_FOR_JETPACK_FORMS_VERSION . '</p>', $markup );
 			$this->assertMatchesRegularExpression( '#assets/ran-emailoctopus-header\.svg[^"]*" width="1200" height="84"#', $markup );
 			$this->assertStringNotContainsString( 'ran-admin-shell__actions', $markup );
+			$this->assertStringNotContainsString( '<style', $markup );
 			$this->assertStringContainsString( 'ran-section-navigation', $markup );
 			$this->assertStringContainsString( 'ran-emailoctopus-ui-card__', $markup );
 			$this->assertLessThan( strpos( $markup, '<div class="wrap' ), strpos( $markup, 'class="ran-admin-shell' ) );
@@ -580,6 +581,7 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP
 	public function test_admin_styles_enqueue_only_on_exact_settings_screen() {
 		Admin::enqueue_assets( 'dashboard' );
 		$this->assertFalse( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
+		$this->assertFalse( wp_style_is( Admin::TRANSITIONS_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_style_is( Admin::UI_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_style_is( Admin::ADMIN_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_style_is( Admin::CARD_HANDLE, 'enqueued' ) );
@@ -587,12 +589,14 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP
 
 		Admin::enqueue_assets( 'settings_page_' . Admin::PAGE_SLUG );
 		$this->assertTrue( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
+		$this->assertTrue( wp_style_is( Admin::TRANSITIONS_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertTrue( wp_style_is( Admin::UI_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertTrue( wp_style_is( Admin::ADMIN_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertTrue( wp_style_is( Admin::CARD_HANDLE, 'enqueued' ) );
 		$this->assertTrue( wp_script_is( Admin::CARD_HANDLE, 'enqueued' ) );
 
 		$styles = wp_styles();
+		$this->assertSame( array( Admin::SHELL_STYLE_HANDLE ), $styles->registered[ Admin::TRANSITIONS_STYLE_HANDLE ]->deps );
 		$this->assertSame( array( Admin::SHELL_STYLE_HANDLE, Admin::UI_STYLE_HANDLE, Admin::CARD_HANDLE ), $styles->registered[ Admin::ADMIN_STYLE_HANDLE ]->deps );
 	}
 
@@ -618,46 +622,12 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP
 	}
 
 	/**
-	 * Legacy server-side settings views remain routable when their tab parameter is absent.
+	 * An address without a tab opens Overview, whatever the view.
 	 *
 	 * @return void
 	 */
-	public function test_legacy_settings_views_without_tab_remain_in_settings() {
-		$profile_id = $this->create_profile( 'Legacy route profile', array() );
-		$views      = array(
-			array( 'view' => 'create' ),
-			array(
-				'view'       => 'edit',
-				'profile_id' => $profile_id,
-			),
-			array(
-				'view'       => 'delete',
-				'profile_id' => $profile_id,
-			),
-			array(
-				'view'       => 'health',
-				'profile_id' => $profile_id,
-			),
-		);
-
-		foreach ( $views as $view ) {
-			$_GET = array_merge( array( 'page' => Admin::PAGE_SLUG ), $view );
-			ob_start();
-			Admin::render_page();
-			$markup = (string) ob_get_clean();
-
-			$this->assertStringNotContainsString( 'Add a mailing list signup to your Jetpack forms', $markup );
-			$this->assertStringContainsString( 'aria-current="page">Settings<', $markup );
-		}
-	}
-
-	/**
-	 * A missing tab only maps recognized legacy settings views away from Overview.
-	 *
-	 * @return void
-	 */
-	public function test_bare_and_unknown_views_without_tab_land_on_overview() {
-		foreach ( array( array(), array( 'view' => 'unknown' ) ) as $view ) {
+	public function test_missing_tab_shows_overview() {
+		foreach ( array( array(), array( 'view' => 'unknown' ), array( 'view' => 'create' ) ) as $view ) {
 			$_GET = array_merge( array( 'page' => Admin::PAGE_SLUG ), $view );
 			ob_start();
 			Admin::render_page();
@@ -669,11 +639,11 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP
 	}
 
 	/**
-	 * An explicit Overview tab remains the landing page even with a legacy settings view.
+	 * The Overview tab ignores the view.
 	 *
 	 * @return void
 	 */
-	public function test_explicit_overview_tab_overrides_legacy_settings_view() {
+	public function test_overview_tab_ignores_the_view() {
 		$_GET = array(
 			'page' => Admin::PAGE_SLUG,
 			'tab'  => 'overview',
@@ -698,7 +668,7 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP
 		Admin::add_page();
 		$page = $GLOBALS['ran_apps_menu']['pages'][ Admin::PAGE_SLUG ];
 		unset( $GLOBALS['ran_apps_menu'] );
-		$this->assertSame( array( 'options-general.php', 'manage_options' ), array( $page['parent'], $page['capability'] ) );
+		$this->assertSame( array( 'options-general.php', 'manage_options', 'RAN Apps' ), array( $page['parent'], $page['capability'], $page['menu_title'] ) );
 
 		foreach ( array( 'settings', 'ran-apps' ) as $parent ) {
 			wp_styles()->queue = array();

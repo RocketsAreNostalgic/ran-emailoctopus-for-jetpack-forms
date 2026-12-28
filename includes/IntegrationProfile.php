@@ -137,17 +137,4 @@ final class IntegrationProfile {
 	public function get_success_page_id(): int {
 		return absint( $this->stored['success_page_id'] ?? 0 );
 	}
-
-	/**
-	 * Get one of the saved visitor messages.
-	 *
-	 * @param string $outcome Message key: `pending`, `subscribed`, `existing` or `failed`.
-	 * @return string Message, or an empty string for any other key.
-	 */
-	public function get_outcome_message( $outcome ) {
-		$outcome  = sanitize_key( $outcome );
-		$messages = is_array( $this->stored['messages'] ?? null ) ? $this->stored['messages'] : array();
-
-		return sanitize_textarea_field( (string) ( $messages[ $outcome ] ?? '' ) );
-	}
 }

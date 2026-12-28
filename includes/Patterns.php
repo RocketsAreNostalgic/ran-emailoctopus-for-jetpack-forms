@@ -18,12 +18,12 @@ final class Patterns {
 	/**
 	 * Pattern slug.
 	 */
-	const CONTACT_FORM_PATTERN = 'ran-emailoctopus-for-jetpack-forms/contact-form';
+	private const CONTACT_FORM_PATTERN = 'ran-emailoctopus-for-jetpack-forms/contact-form';
 
 	/**
 	 * Pattern category owned by this plugin.
 	 */
-	const PATTERN_CATEGORY = 'ran-emailoctopus-for-jetpack-forms';
+	private const PATTERN_CATEGORY = 'ran-emailoctopus-for-jetpack-forms';
 
 	/**
 	 * Register the pattern on `init`, or at once if `init` has already run.
