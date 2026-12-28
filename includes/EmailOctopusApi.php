@@ -262,7 +262,7 @@ final class EmailOctopusApi {
 		);
 
 		return new \WP_Error(
-			'ran_emailoctopus_for_jetpack_forms_emailoctopus_bad_status',
+			422 === $status ? 'ran_emailoctopus_for_jetpack_forms_emailoctopus_refused' : 'ran_emailoctopus_for_jetpack_forms_emailoctopus_bad_status',
 			array() !== $details
 				? sanitize_text_field( implode( ' ', $details ) )
 				/* translators: %d: HTTP status code, such as 500. */

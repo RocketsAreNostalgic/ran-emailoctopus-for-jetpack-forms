@@ -141,6 +141,7 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Store_Test extends WP_UnitTestC
 
 		$this->assertWPError( $result );
 		$this->assertSame( 'ran_emailoctopus_for_jetpack_forms_store_invalid', $result->get_error_code() );
+		$this->assertStringContainsString( 'Adding a new signup deletes the saved ones.', $result->get_error_message() );
 		$this->assertSame( $flat, get_option( Settings::OPTION_NAME ) );
 		$this->assertSame( array(), Settings::get_profiles() );
 	}

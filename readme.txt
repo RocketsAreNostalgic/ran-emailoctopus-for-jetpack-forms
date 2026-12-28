@@ -103,9 +103,9 @@ Keep it if you may need to show that someone agreed.
 
 = Why aren't people being added? =
 
-Press **Health** next to the signup. It checks your form, your thank-you page, your field choices and your connection to EmailOctopus, and doesn't add anyone to your list.
+Press **Health** next to the signup. It checks your form, thank-you page, fields and connection to EmailOctopus, and shows recent failures. It never adds anyone.
 
-If you've changed the form and your site uses a page cache, clear the cache.
+If you've changed the form and your site uses a page cache, clear it.
 
 = Does it work on multisite? =
 
@@ -144,11 +144,12 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * The plugin needs a new API key if EmailOctopus labels yours "legacy". Until you replace it, nobody new is added to your list.
 * Setup is now three short steps on one page.
 * A box only counts as a yes if people are free to leave it empty.
-* People are no longer missed on sites that aren't in English, or when they use a cached copy of your page.
+* People are no longer missed on sites that aren't in English, or when your page is cached.
 * Field labels can be in any alphabet.
 * Someone who unsubscribed can join again by ticking the box.
-* The plugin now needs Jetpack 15.7.1 or newer, and the official EmailOctopus plugin.
+* You now need Jetpack 15.7.1 or newer, and the official EmailOctopus plugin.
 * File and image choice fields aren't sent any more.
+* **Health** shows recent failed signups, and why.
 * The plugin's folder, shortcode and filters have new names. See [Moving from 2.3.4 or older](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms#moving-from-234-or-older).
 
 See the [full history on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/blob/main/CHANGELOG.md).

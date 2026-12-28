@@ -155,21 +155,35 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_U
 	 * @return void
 	 */
 	public function test_label_punctuation_does_not_block_consent( $label, $submitted_key ) {
-		$form_id = self::factory()->post->create(
-			array(
-				'post_type'    => 'jetpack_form',
-				'post_status'  => 'publish',
-				'post_content' => wp_slash( '<!-- wp:jetpack/contact-form --><div class="wp-block-jetpack-contact-form"><!-- wp:jetpack/field-checkbox --><div><!-- wp:jetpack/option ' . serialize_block_attributes( array( 'label' => $label ) ) . ' /--></div><!-- /wp:jetpack/field-checkbox --></div><!-- /wp:jetpack/contact-form -->' ),
-			)
-		);
+		$form_id = $this->create_form_with_boxes( array( $label ) );
 		$fields  = EmailOctopusFieldMapper::get_newsletter_source_fields( array( $form_id ) );
 		$box     = array(
-			'label' => $label,
+			'label' => substr( $submitted_key, 2 ),
 			'type'  => 'checkbox',
 		);
 
 		$this->assertCount( 1, $fields );
 		$this->assertTrue( EmailOctopusFieldMapper::has_submitted_consent( array( $submitted_key => 'Yes' ), array( $box ), $fields[0]['key'] ) );
+	}
+
+	/**
+	 * Two labels that Jetpack submits as the same text aren't offered, and a tick in either isn't consent.
+	 *
+	 * @testWith ["Mail from &lt;a@example.com&gt;", "Mail from &lt;b@example.com&gt;"]
+	 *           ["Mail from &lt;a@example.com&gt;", "Mail from"]
+	 *
+	 * @param string $first  Label of the first box in the saved form.
+	 * @param string $second Label of the second box.
+	 * @return void
+	 */
+	public function test_labels_that_differ_only_in_angle_brackets_are_ambiguous( $first, $second ) {
+		$box = array(
+			'label' => 'Mail from ',
+			'type'  => 'checkbox',
+		);
+
+		$this->assertSame( array(), EmailOctopusFieldMapper::get_newsletter_source_fields( array( $this->create_form_with_boxes( array( $first, $second ) ) ) ) );
+		$this->assertFalse( EmailOctopusFieldMapper::has_submitted_consent( array( '2_Mail from ' => 'Yes' ), array( $box, $box ), 'mail_from' ) );
 	}
 
 	/**
@@ -304,6 +318,10 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_U
 			'brackets'  => array( 'News [monthly]', '2_News &#91;monthly&#93;' ),
 			'ampersand' => array( 'News &amp; offers', '2_News & offers' ),
 			'space'     => array( 'News&nbsp;letter', '2_News&nbsp;letter' ),
+			'address'   => array( 'Mail from &lt;news@example.com&gt;', '2_Mail from ' ),
+			'tags'      => array( 'Use &lt;b&gt;bold&lt;/b&gt; words', '2_Use bold words' ),
+			'less than' => array( 'Kids &lt;12 news', '2_Kids &lt;12 news' ),
+			'encoded'   => array( 'Tea &amp;amp; cake', '2_Tea & cake' ),
 		);
 	}
 
@@ -799,6 +817,7 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_U
 	 * Refusals an administrator can act on are explained.
 	 *
 	 * @testWith [403, "ran_emailoctopus_for_jetpack_forms_emailoctopus_not_found"]
+	 *           [422, "ran_emailoctopus_for_jetpack_forms_emailoctopus_refused"]
 	 *           [429, "ran_emailoctopus_for_jetpack_forms_emailoctopus_rate_limited"]
 	 *           [500, "ran_emailoctopus_for_jetpack_forms_emailoctopus_bad_status"]
 	 *
@@ -901,6 +920,28 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_U
 				'type'    => 'choice_multiple',
 				'choices' => array( 'Music', 'Film' ),
 			),
+		);
+	}
+
+	/**
+	 * Create a saved Jetpack form with a checkbox for each label.
+	 *
+	 * @param array<int,string> $labels Labels as the editor saves them.
+	 * @return int Form ID.
+	 */
+	private function create_form_with_boxes( $labels ) {
+		$boxes = '';
+
+		foreach ( $labels as $label ) {
+			$boxes .= '<!-- wp:jetpack/field-checkbox --><div><!-- wp:jetpack/option ' . serialize_block_attributes( array( 'label' => $label ) ) . ' /--></div><!-- /wp:jetpack/field-checkbox -->';
+		}
+
+		return self::factory()->post->create(
+			array(
+				'post_type'    => 'jetpack_form',
+				'post_status'  => 'publish',
+				'post_content' => wp_slash( '<!-- wp:jetpack/contact-form --><div class="wp-block-jetpack-contact-form">' . $boxes . '</div><!-- /wp:jetpack/contact-form -->' ),
+			)
 		);
 	}
 

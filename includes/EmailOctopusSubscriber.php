@@ -47,7 +47,7 @@ final class EmailOctopusSubscriber {
 		$email_address = sanitize_email( $email_address );
 
 		if ( ! is_email( $email_address ) ) {
-			return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_invalid_email', __( 'A valid email address is required.', 'ran-emailoctopus-for-jetpack-forms' ) );
+			return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_invalid_email', __( 'The form was sent without a valid email address.', 'ran-emailoctopus-for-jetpack-forms' ) );
 		}
 
 		$configuration = $this->profile->get_configuration();
