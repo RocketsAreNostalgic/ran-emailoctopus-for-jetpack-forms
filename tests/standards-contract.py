@@ -15,7 +15,7 @@ def require(condition, message):
 ROOT = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix="emailoctopus-standards-") as directory:
     root = Path(directory)
-    for name in ("composer.json", "phpcs.xml.dist", "ran-emailoctopus-jetpack-forms.php", "uninstall.php"):
+    for name in ("composer.json", "phpcs.xml.dist", "ran-emailoctopus-for-jetpack-forms.php", "uninstall.php"):
         shutil.copy2(ROOT / name, root / name)
     for name in ("includes", "tests", "scripts"):
         shutil.copytree(ROOT / name, root / name)
@@ -38,11 +38,11 @@ with tempfile.TemporaryDirectory(prefix="emailoctopus-standards-") as directory:
         require(snapshot() == clean, "Quality contract failed")
 
     # All selected roots must reject and fix ordinary formatting errors.
-    for relative in ("ran-emailoctopus-jetpack-forms.php", "uninstall.php", "includes/Settings.php", "tests/wp-tests-config.php.template", "tests/phpstan/bootstrap.php", "scripts/smoke-saved-form.php"):
+    for relative in ("ran-emailoctopus-for-jetpack-forms.php", "uninstall.php", "includes/Settings.php", "tests/wp-tests-config.php.template", "tests/phpstan/bootstrap.php", "scripts/smoke-saved-form.php"):
         path = root / relative
         original = path.read_bytes()
         try:
-            path.write_bytes(original + b"\n$ran_emailoctopus_jetpack_forms_quality_probe = array(1,2);\n")
+            path.write_bytes(original + b"\n$ran_emailoctopus_for_jetpack_forms_quality_probe = array(1,2);\n")
             result = run()
             require(result.returncode != 0, relative)
             result = run("phpcbf")

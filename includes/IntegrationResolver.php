@@ -2,10 +2,10 @@
 /**
  * Integration profile resolution and routing gates.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-namespace RAN\EmailOctopusJetpackForms;
+namespace RAN\EmailOctopusForJetpackForms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -309,7 +309,7 @@ final class IntegrationResolver {
 		$success_url = 0 < $page_id ? get_permalink( $page_id ) : false;
 		$messages    = is_array( $stored['messages'] ?? null ) ? $stored['messages'] : array();
 
-		$list_id = (string) apply_filters( 'ran_emailoctopus_jetpack_forms_emailoctopus_list_id', $list_id, $profile_id );
+		$list_id = (string) apply_filters( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_list_id', $list_id, $profile_id );
 
 		return array(
 			'destination'                     => array(
@@ -317,11 +317,11 @@ final class IntegrationResolver {
 				'id'   => $id,
 			),
 			'success_page_id'                 => $page_id,
-			'success_url'                     => (string) apply_filters( 'ran_emailoctopus_jetpack_forms_contact_success_url', $success_url ? $success_url : '', $profile_id ),
+			'success_url'                     => (string) apply_filters( 'ran_emailoctopus_for_jetpack_forms_contact_success_url', $success_url ? $success_url : '', $profile_id ),
 			'emailoctopus_list_id'            => $list_id,
-			'emailoctopus_email_source'       => (string) apply_filters( 'ran_emailoctopus_jetpack_forms_emailoctopus_email_source', (string) ( $stored['email_source'] ?? '' ), $profile_id ),
-			'emailoctopus_field_map'          => (array) apply_filters( 'ran_emailoctopus_jetpack_forms_emailoctopus_field_map', (array) ( $stored['field_map'] ?? array() ), $profile_id ),
-			'newsletter_source'               => (string) apply_filters( 'ran_emailoctopus_jetpack_forms_newsletter_source', (string) ( $stored['consent_source'] ?? '' ), $profile_id ),
+			'emailoctopus_email_source'       => (string) apply_filters( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_email_source', (string) ( $stored['email_source'] ?? '' ), $profile_id ),
+			'emailoctopus_field_map'          => (array) apply_filters( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_field_map', (array) ( $stored['field_map'] ?? array() ), $profile_id ),
+			'newsletter_source'               => (string) apply_filters( 'ran_emailoctopus_for_jetpack_forms_newsletter_source', (string) ( $stored['consent_source'] ?? '' ), $profile_id ),
 			'emailoctopus_pending_message'    => sanitize_textarea_field( (string) ( $messages['pending'] ?? '' ) ),
 			'emailoctopus_subscribed_message' => sanitize_textarea_field( (string) ( $messages['subscribed'] ?? '' ) ),
 			'emailoctopus_existing_message'   => sanitize_textarea_field( (string) ( $messages['existing'] ?? '' ) ),

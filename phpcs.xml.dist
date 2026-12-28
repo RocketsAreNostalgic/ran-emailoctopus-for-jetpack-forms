@@ -24,15 +24,15 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="ran-emailoctopus-jetpack-forms"/>
+				<element value="ran-emailoctopus-for-jetpack-forms"/>
 			</property>
 		</properties>
 	</rule>
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="ran_emailoctopus_jetpack_forms"/>
-				<element value="RAN\EmailOctopusJetpackForms"/>
+				<element value="ran_emailoctopus_for_jetpack_forms"/>
+				<element value="RAN\EmailOctopusForJetpackForms"/>
 			</property>
 		</properties>
 	</rule>

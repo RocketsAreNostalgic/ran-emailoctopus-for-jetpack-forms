@@ -2,17 +2,17 @@
 /**
  * Profile-explicit diagnostics and health-cache coverage.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-use RAN\EmailOctopusJetpackForms\EmailOctopusApi;
-use RAN\EmailOctopusJetpackForms\HealthCheck;
-use RAN\EmailOctopusJetpackForms\Settings;
+use RAN\EmailOctopusForJetpackForms\EmailOctopusApi;
+use RAN\EmailOctopusForJetpackForms\HealthCheck;
+use RAN\EmailOctopusForJetpackForms\Settings;
 
 /**
  * Prove diagnostics remain isolated, explicit, and safe for index rendering.
  */
-class RAN_EmailOctopus_Jetpack_Forms_Profile_Health_Check_Test extends WP_UnitTestCase {
+class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Health_Check_Test extends WP_UnitTestCase {
 	/**
 	 * First immutable profile UUID.
 	 */
@@ -177,6 +177,39 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Health_Check_Test extends WP_UnitTe
 	}
 
 	/**
+	 * A matched file field is reported, because nothing is sent for it. People are still added.
+	 *
+	 * @return void
+	 */
+	public function test_file_field_is_reported_as_unusable() {
+		$form_id = $this->create_saved_form( 'Alpha form' );
+		$file    = '<!-- wp:jetpack/field-file --><div><!-- wp:jetpack/label {"label":"CV"} /--></div><!-- /wp:jetpack/field-file -->';
+		wp_update_post(
+			array(
+				'ID'           => $form_id,
+				'post_content' => wp_slash( str_replace( '</div><!-- /wp:jetpack/contact-form -->', $file . '</div><!-- /wp:jetpack/contact-form -->', (string) get_post_field( 'post_content', $form_id, 'raw' ) ) ),
+			)
+		);
+		$profile              = $this->profile( 'Alpha', array( $form_id ), $this->create_success_page(), 'list-alpha' );
+		$profile['field_map'] = array(
+			'Resume' => array(
+				'source'    => 'cv',
+				'transform' => 'as_is',
+			),
+		);
+		$this->store_profiles( array( self::PROFILE_A => $profile ) );
+		update_option( 'emailoctopus_api_key', 'test-key' );
+
+		$result = HealthCheck::get_profile_summary( self::PROFILE_A );
+		$row    = $this->find_row( $result['profile_checks'], 'Custom source for Resume' );
+
+		$this->assertSame( 'degraded', $result['overall'] );
+		$this->assertSame( 'warning', $row['status'] );
+		$this->assertStringContainsString( '“CV” can\'t be used', $row['message'] );
+		$this->assertSame( 1, $result['subscription_count'] );
+	}
+
+	/**
 	 * New profiles remain incomplete until required behaviour is configured.
 	 *
 	 * @return void
@@ -215,7 +248,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Health_Check_Test extends WP_UnitTe
 			)
 		);
 
-		$api    = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-alpha-health' )->with_list( 'list-bravo-health' );
+		$api    = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'list-alpha-health' )->with_list( 'list-bravo-health' );
 		$result = HealthCheck::run( self::PROFILE_A );
 		$api->stop();
 

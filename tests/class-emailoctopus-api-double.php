@@ -2,7 +2,7 @@
 /**
  * Stand-in for EmailOctopus API v2.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
 /**
@@ -10,7 +10,7 @@
  *
  * @link https://emailoctopus.com/api-documentation/v2
  */
-final class RAN_EmailOctopus_Jetpack_Forms_Api_Double {
+final class RAN_EmailOctopus_For_Jetpack_Forms_Api_Double {
 	/**
 	 * The only API key it accepts.
 	 */

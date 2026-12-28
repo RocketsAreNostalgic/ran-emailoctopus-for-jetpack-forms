@@ -7,7 +7,7 @@
  * EmailOctopus plugin and stays in place. Transients are left to expire, which
  * takes 30 minutes at most.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
@@ -20,28 +20,28 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  *
  * @return void
  */
-$ran_emailoctopus_jetpack_forms_clear_site = static function (): void {
-	delete_option( 'ran_emailoctopus_jetpack_forms_settings' );
-	delete_option( 'ran_emailoctopus_jetpack_forms_settings_lock' );
-	delete_option( 'ran_emailoctopus_jetpack_forms_emailoctopus_names' );
+$ran_emailoctopus_for_jetpack_forms_clear_site = static function (): void {
+	delete_option( 'ran_emailoctopus_for_jetpack_forms_settings' );
+	delete_option( 'ran_emailoctopus_for_jetpack_forms_settings_lock' );
+	delete_option( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_names' );
 	delete_post_meta_by_key( '_ran_emailoctopus_subscription_status' );
 	delete_post_meta_by_key( '_ran_emailoctopus_subscription_error' );
 	delete_post_meta_by_key( '_ran_emailoctopus_subscription_list_id' );
 };
 
 if ( is_multisite() ) {
-	$ran_emailoctopus_jetpack_forms_site_ids = get_sites(
+	$ran_emailoctopus_for_jetpack_forms_site_ids = get_sites(
 		array(
 			'fields' => 'ids',
 			'number' => 0,
 		)
 	);
 
-	foreach ( $ran_emailoctopus_jetpack_forms_site_ids as $ran_emailoctopus_jetpack_forms_site_id ) {
-		switch_to_blog( $ran_emailoctopus_jetpack_forms_site_id );
-		$ran_emailoctopus_jetpack_forms_clear_site();
+	foreach ( $ran_emailoctopus_for_jetpack_forms_site_ids as $ran_emailoctopus_for_jetpack_forms_site_id ) {
+		switch_to_blog( $ran_emailoctopus_for_jetpack_forms_site_id );
+		$ran_emailoctopus_for_jetpack_forms_clear_site();
 		restore_current_blog();
 	}
 } else {
-	$ran_emailoctopus_jetpack_forms_clear_site();
+	$ran_emailoctopus_for_jetpack_forms_clear_site();
 }

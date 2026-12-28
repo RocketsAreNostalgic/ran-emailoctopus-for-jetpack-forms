@@ -2,10 +2,10 @@
 /**
  * Block pattern registration.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-namespace RAN\EmailOctopusJetpackForms;
+namespace RAN\EmailOctopusForJetpackForms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -18,12 +18,12 @@ final class Patterns {
 	/**
 	 * Pattern slug.
 	 */
-	const CONTACT_FORM_PATTERN = 'ran-emailoctopus-jetpack-forms/contact-form';
+	const CONTACT_FORM_PATTERN = 'ran-emailoctopus-for-jetpack-forms/contact-form';
 
 	/**
 	 * Pattern category owned by this plugin.
 	 */
-	const PATTERN_CATEGORY = 'ran-emailoctopus-jetpack-forms';
+	const PATTERN_CATEGORY = 'ran-emailoctopus-for-jetpack-forms';
 
 	/**
 	 * Register the pattern on `init`, or at once if `init` has already run.
@@ -50,7 +50,7 @@ final class Patterns {
 		register_block_pattern_category(
 			self::PATTERN_CATEGORY,
 			array(
-				'label' => __( 'RAN EmailOctopus Forms', 'ran-emailoctopus-jetpack-forms' ),
+				'label' => __( 'RAN EmailOctopus Forms', 'ran-emailoctopus-for-jetpack-forms' ),
 			)
 		);
 
@@ -61,8 +61,8 @@ final class Patterns {
 		register_block_pattern(
 			self::CONTACT_FORM_PATTERN,
 			array(
-				'title'         => __( 'Contact Newsletter Form', 'ran-emailoctopus-jetpack-forms' ),
-				'description'   => __( 'Jetpack contact form with name, email, message, and newsletter opt-in checkbox.', 'ran-emailoctopus-jetpack-forms' ),
+				'title'         => __( 'Contact Newsletter Form', 'ran-emailoctopus-for-jetpack-forms' ),
+				'description'   => __( 'Jetpack contact form with name, email, message, and newsletter opt-in checkbox.', 'ran-emailoctopus-for-jetpack-forms' ),
 				'categories'    => array( self::PATTERN_CATEGORY ),
 				'keywords'      => array( 'contact', 'form', 'newsletter', 'emailoctopus' ),
 				'content'       => self::get_contact_form_content(),
@@ -79,18 +79,18 @@ final class Patterns {
 	 * @return string Serialized Jetpack form block with name, email, message and newsletter fields.
 	 */
 	public static function get_contact_form_content(): string {
-		$name_label        = wp_json_encode( __( 'Name', 'ran-emailoctopus-jetpack-forms' ) );
-		$email_label       = wp_json_encode( __( 'Email', 'ran-emailoctopus-jetpack-forms' ) );
-		$message_label     = wp_json_encode( __( 'Message', 'ran-emailoctopus-jetpack-forms' ) );
-		$newsletter_label  = wp_json_encode( __( 'Join our newsletter!', 'ran-emailoctopus-jetpack-forms' ) );
-		$label_placeholder = wp_json_encode( __( 'Add label...', 'ran-emailoctopus-jetpack-forms' ) );
-		$submit_label      = esc_html__( 'Contact us', 'ran-emailoctopus-jetpack-forms' );
-		$privacy_note      = esc_html__( 'We use EmailOctopus to send our newsletter. You can unsubscribe at any time.', 'ran-emailoctopus-jetpack-forms' );
+		$name_label        = wp_json_encode( __( 'Name', 'ran-emailoctopus-for-jetpack-forms' ) );
+		$email_label       = wp_json_encode( __( 'Email', 'ran-emailoctopus-for-jetpack-forms' ) );
+		$message_label     = wp_json_encode( __( 'Message', 'ran-emailoctopus-for-jetpack-forms' ) );
+		$newsletter_label  = wp_json_encode( __( 'Join our newsletter!', 'ran-emailoctopus-for-jetpack-forms' ) );
+		$label_placeholder = wp_json_encode( __( 'Add label...', 'ran-emailoctopus-for-jetpack-forms' ) );
+		$submit_label      = esc_html__( 'Contact us', 'ran-emailoctopus-for-jetpack-forms' );
+		$privacy_note      = esc_html__( 'We use EmailOctopus to send our newsletter. You can unsubscribe at any time.', 'ran-emailoctopus-for-jetpack-forms' );
 		$privacy_url       = get_privacy_policy_url();
 
 		if ( '' !== $privacy_url ) {
 			/* translators: %s: address of the site's privacy policy. */
-			$privacy_note = sprintf( wp_kses_post( __( 'We use EmailOctopus to send our newsletter. You can unsubscribe at any time. <a href="%s">Read our privacy policy</a>', 'ran-emailoctopus-jetpack-forms' ) ), esc_url( $privacy_url ) );
+			$privacy_note = sprintf( wp_kses_post( __( 'We use EmailOctopus to send our newsletter. You can unsubscribe at any time. <a href="%s">Read our privacy policy</a>', 'ran-emailoctopus-for-jetpack-forms' ) ), esc_url( $privacy_url ) );
 		}
 
 		return trim(

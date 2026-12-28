@@ -13,8 +13,8 @@
 set -euo pipefail
 
 wp_path="${1:?Usage: check-multisite-install.sh <disposable-wordpress-path>}"
-plugin='ran-emailoctopus-jetpack-forms'
-option='ran_emailoctopus_jetpack_forms_settings'
+plugin='ran-emailoctopus-for-jetpack-forms'
+option='ran_emailoctopus_for_jetpack_forms_settings'
 # The smoke script creates a profile with this ID.
 profile_id='11111111-1111-4111-8111-111111111111'
 smoke_script="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/smoke-saved-form.php"
@@ -48,9 +48,9 @@ assert_site_data() {
 	# These are PHP variables, not shell variables.
 	# shellcheck disable=SC2016
 	EXPECTED="$2" PROFILE_ID="$profile_id" site "$1" eval '
-		$store = RAN\EmailOctopusJetpackForms\Settings::get_store();
+		$store = RAN\EmailOctopusForJetpackForms\Settings::get_store();
 		$label = is_wp_error( $store ) ? "" : $store["profiles"][ getenv( "PROFILE_ID" ) ]["label"];
-		$key   = RAN\EmailOctopusJetpackForms\EmailOctopusApi::get_api_key();
+		$key   = RAN\EmailOctopusForJetpackForms\EmailOctopusApi::get_api_key();
 		exit( getenv( "EXPECTED" ) === $label && getenv( "EXPECTED" ) . "-key" === $key ? 0 : 1 );
 	' || fail "The plugin did not use the profile and key saved for $1."
 }

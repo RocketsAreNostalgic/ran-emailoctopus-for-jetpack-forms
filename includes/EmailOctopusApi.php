@@ -2,10 +2,10 @@
 /**
  * EmailOctopus API helpers.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-namespace RAN\EmailOctopusJetpackForms;
+namespace RAN\EmailOctopusForJetpackForms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,7 +28,7 @@ final class EmailOctopusApi {
 	/**
 	 * Option holding the last known name of each list, keyed by ID.
 	 */
-	const NAMES_OPTION = 'ran_emailoctopus_jetpack_forms_emailoctopus_names';
+	const NAMES_OPTION = 'ran_emailoctopus_for_jetpack_forms_emailoctopus_names';
 
 	/**
 	 * Get the API key saved by the official EmailOctopus plugin.
@@ -50,9 +50,9 @@ final class EmailOctopusApi {
 		// The official plugin sets this constant when it's active.
 		return defined( 'EMAILOCTOPUS_VERSION' )
 			/* translators: %s: address of the EmailOctopus plugin's settings. */
-			? sprintf( __( 'Your EmailOctopus API key is missing. Add it in the official EmailOctopus plugin\'s settings: %s', 'ran-emailoctopus-jetpack-forms' ), admin_url( 'admin.php?page=emailoctopus-settings' ) )
+			? sprintf( __( 'Your EmailOctopus API key is missing. Add it in the official EmailOctopus plugin\'s settings: %s', 'ran-emailoctopus-for-jetpack-forms' ), admin_url( 'admin.php?page=emailoctopus-settings' ) )
 			/* translators: %s: address of a search for the EmailOctopus plugin. */
-			: sprintf( __( 'Your EmailOctopus API key is missing. This plugin uses the key saved in the official EmailOctopus plugin, so install and activate that, then add your key in its settings: %s', 'ran-emailoctopus-jetpack-forms' ), admin_url( 'plugin-install.php?tab=search&s=emailoctopus' ) );
+			: sprintf( __( 'Your EmailOctopus API key is missing. This plugin uses the key saved in the official EmailOctopus plugin, so install and activate that, then add your key in its settings: %s', 'ran-emailoctopus-for-jetpack-forms' ), admin_url( 'plugin-install.php?tab=search&s=emailoctopus' ) );
 	}
 
 	/**
@@ -105,7 +105,7 @@ final class EmailOctopusApi {
 		$list_id = sanitize_text_field( $list_id );
 
 		if ( '' === $list_id ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_emailoctopus_missing_list_id', __( 'EmailOctopus list ID is missing.', 'ran-emailoctopus-jetpack-forms' ) );
+			return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_missing_list_id', __( 'EmailOctopus list ID is missing.', 'ran-emailoctopus-for-jetpack-forms' ) );
 		}
 
 		return self::get( '/lists/' . rawurlencode( $list_id ) );
@@ -164,7 +164,7 @@ final class EmailOctopusApi {
 	 * @return array<mixed>|\WP_Error Decoded response, or why the request failed.
 	 */
 	private static function get( string $path ): array|\WP_Error {
-		$cache_key = 'ran_emailoctopus_jetpack_forms_emailoctopus_' . md5( self::get_api_key() . self::API_BASE . $path );
+		$cache_key = 'ran_emailoctopus_for_jetpack_forms_emailoctopus_' . md5( self::get_api_key() . self::API_BASE . $path );
 		$cached    = get_transient( $cache_key );
 
 		if ( is_array( $cached ) ) {
@@ -195,7 +195,7 @@ final class EmailOctopusApi {
 		$api_key = self::get_api_key();
 
 		if ( '' === $api_key ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_emailoctopus_missing_api_key', self::describe_missing_key() );
+			return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_missing_api_key', self::describe_missing_key() );
 		}
 
 		$arguments = array(
@@ -227,7 +227,7 @@ final class EmailOctopusApi {
 		}
 
 		if ( ! is_array( $data ) ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_emailoctopus_bad_json', __( 'EmailOctopus API returned invalid JSON.', 'ran-emailoctopus-jetpack-forms' ), array( 'status' => $status ) );
+			return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_bad_json', __( 'EmailOctopus API returned invalid JSON.', 'ran-emailoctopus-for-jetpack-forms' ), array( 'status' => $status ) );
 		}
 
 		return $data;
@@ -244,15 +244,15 @@ final class EmailOctopusApi {
 		$data = array( 'status' => $status );
 
 		if ( 401 === $status ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_emailoctopus_invalid_api_key', __( 'EmailOctopus did not accept the API key. If EmailOctopus labels your key "legacy", create a new one there, then save it in the EmailOctopus plugin.', 'ran-emailoctopus-jetpack-forms' ), $data );
+			return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_invalid_api_key', __( 'EmailOctopus did not accept the API key. If EmailOctopus labels your key "legacy", create a new one there, then save it in the EmailOctopus plugin.', 'ran-emailoctopus-for-jetpack-forms' ), $data );
 		}
 
 		if ( 403 === $status || 404 === $status ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_emailoctopus_not_found', __( 'EmailOctopus could not find this list. It may have been deleted, or belong to another account.', 'ran-emailoctopus-jetpack-forms' ), $data );
+			return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_not_found', __( 'EmailOctopus could not find this list. It may have been deleted, or belong to another account.', 'ran-emailoctopus-for-jetpack-forms' ), $data );
 		}
 
 		if ( 429 === $status ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_emailoctopus_rate_limited', __( 'EmailOctopus is receiving too many requests from this account. Try again in a minute.', 'ran-emailoctopus-jetpack-forms' ), $data );
+			return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_rate_limited', __( 'EmailOctopus is receiving too many requests from this account. Try again in a minute.', 'ran-emailoctopus-for-jetpack-forms' ), $data );
 		}
 
 		$error   = is_array( $problem['errors'][0] ?? null ) ? $problem['errors'][0] : array();
@@ -262,11 +262,11 @@ final class EmailOctopusApi {
 		);
 
 		return new \WP_Error(
-			'ran_emailoctopus_jetpack_forms_emailoctopus_bad_status',
+			'ran_emailoctopus_for_jetpack_forms_emailoctopus_bad_status',
 			array() !== $details
 				? sanitize_text_field( implode( ' ', $details ) )
 				/* translators: %d: HTTP status code, such as 500. */
-				: sprintf( __( 'EmailOctopus API returned an unexpected status (%d).', 'ran-emailoctopus-jetpack-forms' ), $status ),
+				: sprintf( __( 'EmailOctopus API returned an unexpected status (%d).', 'ran-emailoctopus-for-jetpack-forms' ), $status ),
 			$data
 		);
 	}

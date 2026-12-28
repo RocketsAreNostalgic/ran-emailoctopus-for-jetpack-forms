@@ -2,16 +2,16 @@
 /**
  * Privacy wording coverage.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-use RAN\EmailOctopusJetpackForms\Patterns;
-use RAN\EmailOctopusJetpackForms\Plugin;
+use RAN\EmailOctopusForJetpackForms\Patterns;
+use RAN\EmailOctopusForJetpackForms\Plugin;
 
 /**
  * Check the wording offered for the privacy policy, and the note in the ready-made form.
  */
-class RAN_EmailOctopus_Jetpack_Forms_Privacy_Text_Test extends WP_UnitTestCase {
+class RAN_EmailOctopus_For_Jetpack_Forms_Privacy_Text_Test extends WP_UnitTestCase {
 	/**
 	 * The Policy Guide gets this plugin's suggested text, with links to EmailOctopus's terms.
 	 *

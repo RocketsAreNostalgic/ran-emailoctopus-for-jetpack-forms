@@ -2,10 +2,10 @@
 /**
  * Database-backed option mutex.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-namespace RAN\EmailOctopusJetpackForms;
+namespace RAN\EmailOctopusForJetpackForms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -83,7 +83,7 @@ final class OptionMutex {
 		$payload = $this->build_payload( $token );
 
 		if ( '' === $token || false === $payload ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_lock_token_invalid', __( 'The settings write lock could not generate a valid ownership token.', 'ran-emailoctopus-jetpack-forms' ) );
+			return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_lock_token_invalid', __( 'The settings write lock could not generate a valid ownership token.', 'ran-emailoctopus-for-jetpack-forms' ) );
 		}
 
 		for ( $attempt = 0; 2 > $attempt; ++$attempt ) {
@@ -115,11 +115,11 @@ final class OptionMutex {
 			$decoded = $this->decode_payload( $observed );
 
 			if ( ! is_array( $decoded ) ) {
-				return new \WP_Error( 'ran_emailoctopus_jetpack_forms_lock_malformed', __( 'The settings write lock is malformed and was not changed.', 'ran-emailoctopus-jetpack-forms' ) );
+				return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_lock_malformed', __( 'The settings write lock is malformed and was not changed.', 'ran-emailoctopus-for-jetpack-forms' ) );
 			}
 
 			if ( $decoded['expires_at'] > $this->now() ) {
-				return new \WP_Error( 'ran_emailoctopus_jetpack_forms_lock_busy', __( 'Another settings change is currently being saved. Please retry in a moment.', 'ran-emailoctopus-jetpack-forms' ) );
+				return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_lock_busy', __( 'Another settings change is currently being saved. Please retry in a moment.', 'ran-emailoctopus-for-jetpack-forms' ) );
 			}
 
 			$reclaimed = $this->database->query(
@@ -141,7 +141,7 @@ final class OptionMutex {
 			}
 		}
 
-		return new \WP_Error( 'ran_emailoctopus_jetpack_forms_lock_busy', __( 'Another settings change won the write lock. Please retry.', 'ran-emailoctopus-jetpack-forms' ) );
+		return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_lock_busy', __( 'Another settings change won the write lock. Please retry.', 'ran-emailoctopus-for-jetpack-forms' ) );
 	}
 
 	/**

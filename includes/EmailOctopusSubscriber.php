@@ -2,10 +2,10 @@
 /**
  * EmailOctopus subscription client.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-namespace RAN\EmailOctopusJetpackForms;
+namespace RAN\EmailOctopusForJetpackForms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -47,7 +47,7 @@ final class EmailOctopusSubscriber {
 		$email_address = sanitize_email( $email_address );
 
 		if ( ! is_email( $email_address ) ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_invalid_email', __( 'A valid email address is required.', 'ran-emailoctopus-jetpack-forms' ) );
+			return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_invalid_email', __( 'A valid email address is required.', 'ran-emailoctopus-for-jetpack-forms' ) );
 		}
 
 		$configuration = $this->profile->get_configuration();
@@ -60,7 +60,7 @@ final class EmailOctopusSubscriber {
 
 		// EmailOctopus doesn't say what it does without a status, so follow the list's own setting.
 		if ( ! is_bool( $list['double_opt_in'] ?? null ) ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_emailoctopus_unknown_opt_in', __( 'EmailOctopus did not say whether this list asks people to confirm by email.', 'ran-emailoctopus-jetpack-forms' ) );
+			return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_unknown_opt_in', __( 'EmailOctopus did not say whether this list asks people to confirm by email.', 'ran-emailoctopus-for-jetpack-forms' ) );
 		}
 
 		$contact = array(
@@ -113,6 +113,6 @@ final class EmailOctopusSubscriber {
 			return array( 'outcome' => $status ) + $refused;
 		}
 
-		return new \WP_Error( 'ran_emailoctopus_jetpack_forms_emailoctopus_unknown_contact_status', __( 'EmailOctopus returned an unknown contact status.', 'ran-emailoctopus-jetpack-forms' ) );
+		return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_unknown_contact_status', __( 'EmailOctopus returned an unknown contact status.', 'ran-emailoctopus-for-jetpack-forms' ) );
 	}
 }

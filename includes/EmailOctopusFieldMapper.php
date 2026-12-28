@@ -2,10 +2,10 @@
 /**
  * EmailOctopus field mapping helpers.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-namespace RAN\EmailOctopusJetpackForms;
+namespace RAN\EmailOctopusForJetpackForms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,6 +30,13 @@ final class EmailOctopusFieldMapper {
 	const EMAIL_SOURCE_FIELD_TYPES = array( 'email' );
 
 	/**
+	 * Jetpack field types whose answers are files or pictures, which EmailOctopus can't use.
+	 *
+	 * @var array<int,string>
+	 */
+	const UNSENDABLE_FIELD_TYPES = array( 'file', 'image-select' );
+
+	/**
 	 * Start of the key given to a label with letters from another alphabet, or with no letters or digits.
 	 */
 	const HASHED_KEY_PREFIX = 'label_';
@@ -41,10 +48,10 @@ final class EmailOctopusFieldMapper {
 	 */
 	public static function get_transform_options(): array {
 		return array(
-			'as_is'           => __( 'The whole answer', 'ran-emailoctopus-jetpack-forms' ),
-			'first_word'      => __( 'First word only', 'ran-emailoctopus-jetpack-forms' ),
-			'remaining_words' => __( 'Everything after the first word', 'ran-emailoctopus-jetpack-forms' ),
-			'lowercase'       => __( 'The whole answer, in lowercase', 'ran-emailoctopus-jetpack-forms' ),
+			'as_is'           => __( 'The whole answer', 'ran-emailoctopus-for-jetpack-forms' ),
+			'first_word'      => __( 'First word only', 'ran-emailoctopus-for-jetpack-forms' ),
+			'remaining_words' => __( 'Everything after the first word', 'ran-emailoctopus-for-jetpack-forms' ),
+			'lowercase'       => __( 'The whole answer, in lowercase', 'ran-emailoctopus-for-jetpack-forms' ),
 		);
 	}
 
@@ -52,12 +59,13 @@ final class EmailOctopusFieldMapper {
 	 * Get the fields that have the same key and type on every valid form, for the mapping menus.
 	 *
 	 * A key that two fields on one form share is left out, because it can't say which is meant.
+	 * So are file and image choice fields, because build_fields_payload() sends nothing for them.
 	 *
 	 * @param array<int,int> $form_ids Saved form IDs.
 	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Fields.
 	 */
 	public static function get_source_fields( $form_ids ): array {
-		return self::get_compatible_source_fields( $form_ids, null, false );
+		return self::get_compatible_source_fields( $form_ids, static fn( $field ) => ! in_array( $field['type'], self::UNSENDABLE_FIELD_TYPES, true ), false );
 	}
 
 	/**
@@ -174,11 +182,11 @@ final class EmailOctopusFieldMapper {
 	public static function describe_consent_refusal( string $label, string $refusal ): string {
 		$messages = array(
 			/* translators: %s: label of a consent field. */
-			'implicit'  => __( '“%s” can\'t be used because it has no box to tick. In the form, set its “Permission to email” to “Add a privacy checkbox”, or add a checkbox instead.', 'ran-emailoctopus-jetpack-forms' ),
+			'implicit'  => __( '“%s” can\'t be used because it has no box to tick. In the form, set its “Permission to email” to “Add a privacy checkbox”, or add a checkbox instead.', 'ran-emailoctopus-for-jetpack-forms' ),
 			/* translators: %s: label of a checkbox. */
-			'required'  => __( '“%s” can\'t be used because it\'s required. Make it optional in the form, or add another checkbox.', 'ran-emailoctopus-jetpack-forms' ),
+			'required'  => __( '“%s” can\'t be used because it\'s required. Make it optional in the form, or add another checkbox.', 'ran-emailoctopus-for-jetpack-forms' ),
 			/* translators: %s: label of a checkbox. */
-			'preticked' => __( '“%s” can\'t be used because it\'s already ticked. Turn off “Checked by default” in the form, or add another checkbox.', 'ran-emailoctopus-jetpack-forms' ),
+			'preticked' => __( '“%s” can\'t be used because it\'s already ticked. Turn off “Checked by default” in the form, or add another checkbox.', 'ran-emailoctopus-for-jetpack-forms' ),
 		);
 
 		return isset( $messages[ $refusal ] ) ? sprintf( $messages[ $refusal ], $label ) : '';
@@ -220,7 +228,7 @@ final class EmailOctopusFieldMapper {
 	 * @return string The key in words, or a translated description if the key is a hash.
 	 */
 	private static function describe_missing_source( string $source ): string {
-		return self::is_hashed_key( $source ) ? __( 'renamed or removed field', 'ran-emailoctopus-jetpack-forms' ) : str_replace( '_', ' ', $source );
+		return self::is_hashed_key( $source ) ? __( 'renamed or removed field', 'ran-emailoctopus-for-jetpack-forms' ) : str_replace( '_', ' ', $source );
 	}
 
 	/**
@@ -367,10 +375,15 @@ final class EmailOctopusFieldMapper {
 			}
 
 			$transform = (string) ( $mapping['transform'] ?? 'as_is' );
+			$submitted = (array) self::get_submitted_value_raw( $all_values, $source );
 			$values    = array();
 
-			foreach ( (array) self::get_submitted_value_raw( $all_values, $source ) as $value ) {
-				// Uploads and image choices hold more than text, which EmailOctopus can't use.
+			// Jetpack describes an upload or image choice in named parts. Answers people can read are a plain list.
+			if ( array_values( $submitted ) !== $submitted ) {
+				continue;
+			}
+
+			foreach ( $submitted as $value ) {
 				$value = is_scalar( $value ) ? self::transform_value( sanitize_text_field( (string) $value ), $transform ) : '';
 
 				if ( '' !== $value ) {

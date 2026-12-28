@@ -2,29 +2,29 @@
 /**
  * Coverage for the three setup steps and the choices they start with.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
 use Automattic\Jetpack\Forms\ContactForm\Feedback;
-use RAN\EmailOctopusJetpackForms\Admin;
-use RAN\EmailOctopusJetpackForms\EmailOctopusFieldMapper;
-use RAN\EmailOctopusJetpackForms\FieldSuggestions;
-use RAN\EmailOctopusJetpackForms\IntegrationResolver;
-use RAN\EmailOctopusJetpackForms\JetpackForms;
-use RAN\EmailOctopusJetpackForms\Settings;
-use RAN\EmailOctopusJetpackForms\SetupSteps;
-use RAN\EmailOctopusJetpackForms\SubmissionMessages;
+use RAN\EmailOctopusForJetpackForms\Admin;
+use RAN\EmailOctopusForJetpackForms\EmailOctopusFieldMapper;
+use RAN\EmailOctopusForJetpackForms\FieldSuggestions;
+use RAN\EmailOctopusForJetpackForms\IntegrationResolver;
+use RAN\EmailOctopusForJetpackForms\JetpackForms;
+use RAN\EmailOctopusForJetpackForms\Settings;
+use RAN\EmailOctopusForJetpackForms\SetupSteps;
+use RAN\EmailOctopusForJetpackForms\SubmissionMessages;
 
 /**
  * Prove that suggestions are never used until saved, and that a save never claims too much.
  */
-class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
-	use RAN_EmailOctopus_Jetpack_Forms_Rendered_Form;
+class RAN_EmailOctopus_For_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
+	use RAN_EmailOctopus_For_Jetpack_Forms_Rendered_Form;
 
 	/**
 	 * Stand-in for EmailOctopus, with a list called News.
 	 *
-	 * @var RAN_EmailOctopus_Jetpack_Forms_Api_Double
+	 * @var RAN_EmailOctopus_For_Jetpack_Forms_Api_Double
 	 */
 	private $api;
 
@@ -45,7 +45,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		delete_option( Settings::OPTION_NAME );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		add_filter( 'wp_redirect', array( $this, 'capture_redirect' ) );
-		$this->api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list(
+		$this->api = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list(
 			'list-one',
 			'News',
 			false,
@@ -119,6 +119,16 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 			'case, spaces and punctuation'   => array( array( $this->field( 'text', 'Post-Code:' ) ), array( 'POSTCODE' => 'Where you live' ), '', '', array( 'POSTCODE' => array( 'post_code', 'as_is' ) ) ),
 			'label instead of tag'           => array( array( $this->field( 'text', 'Town' ) ), array( 'Field4' => 'TOWN' ), '', '', array( 'Field4' => array( 'town', 'as_is' ) ) ),
 			'nearly the same'                => array( array( $this->field( 'text', 'Home town' ) ), array( 'Town' => 'Town' ), '', '', array() ),
+			'files and pictures'             => array(
+				array( $this->field( 'file', 'CV' ) . $this->field( 'image-select', 'Seat' ) ),
+				array(
+					'CV'   => 'CV',
+					'Seat' => 'Seat',
+				),
+				'',
+				'',
+				array(),
+			),
 			'two exact matches'              => array( array( $this->field( 'text', 'Town' ) . $this->field( 'text', 'Place' ) ), array( 'Town' => 'Place' ), '', '', array() ),
 		);
 	}
@@ -285,6 +295,27 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'your name (can&#039;t be used now)', $markup );
 		$this->assertStringNotContainsString( 'We matched these', $markup );
 		$this->assertSame( $before['field_map'], Settings::get_profile( $profile_id )['field_map'] );
+	}
+
+	/**
+	 * File and image choice fields aren't offered, but one that was matched before stays visible.
+	 *
+	 * @return void
+	 */
+	public function test_files_and_pictures_are_not_offered() {
+		$form_id    = $this->create_form( $this->full_form() . $this->field( 'file', 'CV' ) . $this->field( 'image-select', 'Seat' ) );
+		$profile_id = $this->create_finished_profile( $form_id );
+		$markup     = $this->render_profile( $profile_id );
+
+		$this->assertStringNotContainsString( '>CV', $markup );
+		$this->assertStringNotContainsString( '>Seat', $markup );
+
+		$store = Settings::get_store();
+		$store['profiles'][ $profile_id ]['field_map']['FirstName']['source'] = 'cv';
+		update_option( Settings::OPTION_NAME, $store );
+
+		$this->assertStringContainsString( '>CV (can&#039;t be used now)</option>', $this->render_profile( $profile_id ) );
+		$this->assertStringContainsString( 'This signup is on.', $this->submit( 'outcome', $this->outcome_choices(), $profile_id ), 'People can still join.' );
 	}
 
 	/**
@@ -621,6 +652,30 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * If Jetpack can't make saved forms, the page says what to change in Jetpack.
+	 *
+	 * @return void
+	 */
+	public function test_unavailable_saved_forms_say_what_to_change() {
+		unregister_post_type( 'jetpack_form' );
+		$old = $this->render( array( 'view' => 'create' ) );
+		unregister_post_type( 'feedback' );
+		$off = $this->render( array( 'view' => 'create' ) );
+		register_post_type( 'feedback', array( 'public' => false ) );
+		register_post_type( 'jetpack_form', array( 'public' => false ) );
+
+		$this->assertStringContainsString( 'This plugin needs Jetpack 15.7.1 or newer.', $old );
+		$this->assertStringContainsString( admin_url( 'plugins.php' ), $old );
+		$this->assertStringContainsString( 'Activate Forms in Jetpack’s list of modules, then come back here.', $off );
+		$this->assertStringContainsString( admin_url( 'admin.php?page=jetpack_modules' ), $off );
+
+		foreach ( array( $old, $off ) as $markup ) {
+			$this->assertStringNotContainsString( 'You have no saved Jetpack forms yet.', $markup );
+			$this->assertStringNotContainsString( 'type="submit"', $markup );
+		}
+	}
+
+	/**
 	 * Rows in the list say what each button is for, and which setups aren't finished.
 	 *
 	 * @return void
@@ -652,7 +707,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 	 */
 	private function submit( $action, $input, $profile_id = '', $revision = 0, $is_signed = true ) {
 		$is_step = in_array( $action, SetupSteps::STEPS, true );
-		$nonce   = 'ran_emailoctopus_jetpack_forms_' . ( $is_step ? 'save_' : '' ) . $action;
+		$nonce   = 'ran_emailoctopus_for_jetpack_forms_' . ( $is_step ? 'save_' : '' ) . $action;
 
 		if ( '' !== $profile_id ) {
 			$nonce   .= '_' . $profile_id;

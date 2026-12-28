@@ -2,21 +2,21 @@
 /**
  * Coverage for the boxes that can and can't record consent.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
 use Automattic\Jetpack\Forms\ContactForm\Feedback;
-use RAN\EmailOctopusJetpackForms\EmailOctopusFieldMapper;
-use RAN\EmailOctopusJetpackForms\HealthCheck;
-use RAN\EmailOctopusJetpackForms\IntegrationResolver;
-use RAN\EmailOctopusJetpackForms\JetpackForms;
-use RAN\EmailOctopusJetpackForms\Settings;
+use RAN\EmailOctopusForJetpackForms\EmailOctopusFieldMapper;
+use RAN\EmailOctopusForJetpackForms\HealthCheck;
+use RAN\EmailOctopusForJetpackForms\IntegrationResolver;
+use RAN\EmailOctopusForJetpackForms\JetpackForms;
+use RAN\EmailOctopusForJetpackForms\Settings;
 
 /**
  * Prove that only a box people are free to leave empty can sign anyone up.
  */
-class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase {
-	use RAN_EmailOctopus_Jetpack_Forms_Rendered_Form;
+class RAN_EmailOctopus_For_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase {
+	use RAN_EmailOctopus_For_Jetpack_Forms_Rendered_Form;
 
 	/**
 	 * Immutable test profile UUID.
@@ -82,7 +82,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Consent_Boxes_Test extends WP_UnitTestCase 
 	public function test_only_a_free_choice_can_sign_anyone_up( $type, $attributes, $refusal ) {
 		$form_id = $this->create_form( $type, $attributes );
 		$this->store_profile( array( $form_id ) );
-		$api         = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-one' );
+		$api         = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'list-one' );
 		$allowed     = '' === $refusal;
 		$feedback_id = $this->submit( $form_id, $type );
 		$summary     = HealthCheck::get_profile_summary( self::PROFILE_ID );

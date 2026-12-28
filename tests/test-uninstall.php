@@ -2,17 +2,17 @@
 /**
  * Integration coverage for removing saved data when the plugin is deleted.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-use RAN\EmailOctopusJetpackForms\EmailOctopusApi;
-use RAN\EmailOctopusJetpackForms\OptionMutex;
-use RAN\EmailOctopusJetpackForms\Settings;
+use RAN\EmailOctopusForJetpackForms\EmailOctopusApi;
+use RAN\EmailOctopusForJetpackForms\OptionMutex;
+use RAN\EmailOctopusForJetpackForms\Settings;
 
 /**
  * Verify that uninstalling clears this plugin's data and nothing else.
  */
-class RAN_EmailOctopus_Jetpack_Forms_Uninstall_Test extends WP_UnitTestCase {
+class RAN_EmailOctopus_For_Jetpack_Forms_Uninstall_Test extends WP_UnitTestCase {
 	/**
 	 * The current site loses this plugin's data but keeps the EmailOctopus key and the submission.
 	 *
@@ -98,7 +98,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Uninstall_Test extends WP_UnitTestCase {
 	 */
 	private function run_uninstall() {
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-			define( 'WP_UNINSTALL_PLUGIN', 'ran-emailoctopus-jetpack-forms/ran-emailoctopus-jetpack-forms.php' );
+			define( 'WP_UNINSTALL_PLUGIN', 'ran-emailoctopus-for-jetpack-forms/ran-emailoctopus-for-jetpack-forms.php' );
 		}
 
 		include dirname( __DIR__ ) . '/uninstall.php';

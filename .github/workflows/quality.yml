@@ -83,7 +83,7 @@ jobs:
                   grep -Fq 'tools: composer:v2, wp-cli:2.12.0' .github/workflows/quality.yml
                   jq -e '.draft == true and .["force-tag-creation"] == true and .["skip-github-release"] != true' release-please-config.json >/dev/null
                   grep -Fq 'release-profile-b.yml@e2fb19244a301a62f8fae2a80536898adf21fe22' .github/workflows/release-please.yml
-                  grep -Fq 'artifact-prefix: ran-emailoctopus-jetpack-forms-release' .github/workflows/release-please.yml
+                  grep -Fq 'artifact-prefix: ran-emailoctopus-for-jetpack-forms-release' .github/workflows/release-please.yml
                   test ! -e .github/workflows/release-publisher.yml
                   grep -Fq 'workflows: [Release Please]' .github/workflows/deploy-wordpress-org.yml
                   grep -Fq 'environment: wordpress-org' .github/workflows/deploy-wordpress-org.yml
@@ -108,13 +108,13 @@ jobs:
                   RAN_PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
               run: |
                   set -euo pipefail
-                  version="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([^[:space:]]*\).*$/\1/p' ran-emailoctopus-jetpack-forms.php)"
+                  version="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([^[:space:]]*\).*$/\1/p' ran-emailoctopus-for-jetpack-forms.php)"
                   test -n "$version"
                   bash scripts/create-release-assets.sh "v${version}"
 
                   source_commit="$(git rev-parse HEAD)"
                   test "$source_commit" = "$RAN_SOURCE_SHA"
-                  archive="dist/ran-emailoctopus-jetpack-forms-${version}.zip"
+                  archive="dist/ran-emailoctopus-for-jetpack-forms-${version}.zip"
                   python3 tests/phpstan-archive-coverage.py "$archive"
                   checksum="${archive}.sha256"
                   archive_sha256="$(sha256sum "$archive" | awk '{ print $1 }')"
@@ -146,22 +146,22 @@ jobs:
                   if [[ "$GITHUB_EVENT_NAME" == pull_request \
                       && "$RAN_PR_AUTHOR" == 'github-actions[bot]' \
                       && "$RAN_PR_BASE" == main \
-                      && "$RAN_PR_HEAD" == 'release-please--branches--main--components--ran-emailoctopus-jetpack-forms' \
+                      && "$RAN_PR_HEAD" == 'release-please--branches--main--components--ran-emailoctopus-for-jetpack-forms' \
                       && "$RAN_PR_HEAD_REPOSITORY" == "$GITHUB_REPOSITORY" ]]; then
                       release_candidate=true
                   elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch \
-                      && "$GITHUB_REF_NAME" == 'release-please--branches--main--components--ran-emailoctopus-jetpack-forms' ]]; then
+                      && "$GITHUB_REF_NAME" == 'release-please--branches--main--components--ran-emailoctopus-for-jetpack-forms' ]]; then
                       release_candidate=true
                   fi
 
                   if [[ "$release_candidate" == true ]]; then
                       matrix='{"include":[{"php":"8.5","wordpress":"latest","jetpack":"latest"}]}'
                   else
-                      matrix='{"include":[{"php":"8.0","wordpress":"6.8","jetpack":"15.5"},{"php":"8.5","wordpress":"latest","jetpack":"latest"}]}'
+                      matrix='{"include":[{"php":"8.0","wordpress":"6.8","jetpack":"15.7.1"},{"php":"8.5","wordpress":"latest","jetpack":"latest"}]}'
                   fi
 
                   {
-                      printf 'artifact-name=ran-emailoctopus-jetpack-forms-release-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+                      printf 'artifact-name=ran-emailoctopus-for-jetpack-forms-release-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
                       printf 'matrix=%s\n' "$matrix"
                       printf 'source-sha=%s\n' "$source_commit"
                       printf 'version=%s\n' "$version"
@@ -172,9 +172,9 @@ jobs:
               with:
                   name: ${{ steps.release.outputs.artifact-name }}
                   path: |
-                      dist/ran-emailoctopus-jetpack-forms-${{ steps.release.outputs.version }}.zip
-                      dist/ran-emailoctopus-jetpack-forms-${{ steps.release.outputs.version }}.zip.sha256
-                      dist/ran-emailoctopus-jetpack-forms-${{ steps.release.outputs.version }}.manifest.json
+                      dist/ran-emailoctopus-for-jetpack-forms-${{ steps.release.outputs.version }}.zip
+                      dist/ran-emailoctopus-for-jetpack-forms-${{ steps.release.outputs.version }}.zip.sha256
+                      dist/ran-emailoctopus-for-jetpack-forms-${{ steps.release.outputs.version }}.manifest.json
                       dist/ran-profile-b-promotion.json
                   if-no-files-found: error
                   retention-days: 7
@@ -229,8 +229,8 @@ jobs:
               shell: bash
               run: |
                   set -euo pipefail
-                  archive="dist/ran-emailoctopus-jetpack-forms-${{ needs.quality.outputs.version }}.zip"
-                  manifest="dist/ran-emailoctopus-jetpack-forms-${{ needs.quality.outputs.version }}.manifest.json"
+                  archive="dist/ran-emailoctopus-for-jetpack-forms-${{ needs.quality.outputs.version }}.zip"
+                  manifest="dist/ran-emailoctopus-for-jetpack-forms-${{ needs.quality.outputs.version }}.manifest.json"
                   test "$(jq -er '.commit' "$manifest")" = '${{ needs.quality.outputs.source-sha }}'
                   test "$(jq -er '.version' "$manifest")" = '${{ needs.quality.outputs.version }}'
                   (cd dist && sha256sum --check --strict "$(basename "$archive").sha256")
@@ -262,11 +262,11 @@ jobs:
 
             - name: Install and activate the shared release ZIP in fresh WordPress
               run: |
-                  fresh_root=/tmp/ran-emailoctopus-jetpack-forms-release-wordpress
+                  fresh_root=/tmp/ran-emailoctopus-for-jetpack-forms-release-wordpress
                   wp_version='${{ steps.wordpress.outputs.version }}'
                   wp core download --path="$fresh_root" --version="$wp_version"
                   test "$(wp core version --path="$fresh_root")" = "$wp_version"
-                  wp config create --path="$fresh_root" --dbname=ran_emailoctopus_jetpack_forms_release --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --skip-check
+                  wp config create --path="$fresh_root" --dbname=ran_emailoctopus_for_jetpack_forms_release --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --skip-check
                   wp db create --path="$fresh_root"
                   wp core install --path="$fresh_root" --url=http://localhost --title='RAN release test' --admin_user=admin --admin_password=release-test-password --admin_email=admin@example.test
                   jetpack_version='${{ matrix.jetpack }}'
@@ -277,19 +277,19 @@ jobs:
                   fi
                   wp jetpack module activate contact-form --path="$fresh_root"
                   wp plugin install emailoctopus --path="$fresh_root" --activate
-                  wp plugin install "$GITHUB_WORKSPACE/dist/ran-emailoctopus-jetpack-forms-${{ needs.quality.outputs.version }}.zip" --path="$fresh_root" --activate
-                  wp plugin is-active ran-emailoctopus-jetpack-forms --path="$fresh_root"
+                  wp plugin install "$GITHUB_WORKSPACE/dist/ran-emailoctopus-for-jetpack-forms-${{ needs.quality.outputs.version }}.zip" --path="$fresh_root" --activate
+                  wp plugin is-active ran-emailoctopus-for-jetpack-forms --path="$fresh_root"
                   wp eval-file "$GITHUB_WORKSPACE/scripts/smoke-saved-form.php" --path="$fresh_root"
 
             - name: Check the release ZIP on a multisite network
-              run: bash scripts/check-multisite-install.sh /tmp/ran-emailoctopus-jetpack-forms-release-wordpress
+              run: bash scripts/check-multisite-install.sh /tmp/ran-emailoctopus-for-jetpack-forms-release-wordpress
 
     plugin-check:
         needs: quality
-        uses: RocketsAreNostalgic/.github/.github/workflows/plugin-check.yml@2f91a8042d57030ccbd7cae8747f80ab623c0dd2
+        uses: RocketsAreNostalgic/.github/.github/workflows/plugin-check.yml@42457185a933143db04858f7350a4978cb0a5777
         with:
             artifact-name: ${{ needs.quality.outputs.artifact-name }}
-            plugin-slug: ran-emailoctopus-jetpack-forms
+            plugin-slug: ran-emailoctopus-for-jetpack-forms
             level: directory
 
     quality-gate:
