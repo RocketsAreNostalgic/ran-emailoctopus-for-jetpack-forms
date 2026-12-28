@@ -1,5 +1,42 @@
 # Changelog
 
+## [2.4.0](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/compare/v2.3.4...v2.4.0) (2026-12-28)
+
+
+### Features
+
+* **admin:** adopt the current RAN admin header ([#71](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/71)) ([b4eb576](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/b4eb576f241a4eb077cbfe2a8f5bd4bdaaa44433))
+* **admin:** use shared header 2.5.0 and drop unused code ([#127](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/127)) ([4f53129](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/4f5312938849b004e16f34a039e11c8a9db76f28))
+* **admin:** use the shared footer and RAN Apps menu ([#105](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/105)) ([b351290](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/b3512900db4bfc25a3c3a81f868f6ccc14cf419a))
+* **api:** use version 2 of the EmailOctopus API ([#82](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/82)) ([6f83cb4](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/6f83cb4053f64a04ebbe5d352e093cc4bebedf86))
+* give the plugin its new logo and colors ([#84](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/84)) ([d19f65c](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/d19f65cd95bf67fcd7d13f236fde4d9d108a1297))
+* **health:** warn when the thank-you page lacks the message ([#126](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/126)) ([72f3401](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/72f34014ed2e30ecc52798208e483fbedb5e6d85))
+* **privacy:** add policy text and keep list members private ([#90](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/90)) ([a2ffdb8](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/a2ffdb8114a9b7c3361df7726efa203f2f063d19))
+* **privacy:** recommend double opt-in and record the list people join ([4036bad](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/4036bad91b81f6cc2ad34684d14bb33973d52f27)), closes [#94](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/94) [#96](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/96)
+* rename the folder and code to match the plugin's name ([#122](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/122)) ([d92deda](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/d92deda5328aef35339f2607657a2151e35c92c8))
+* require EmailOctopus plugin and warn about single opt-in ([#119](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/119)) ([04892be](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/04892bef3f52f9e7d52aafefda0b255b831f125f))
+* **settings:** call each setup a "signup" on screen ([d2daef4](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/d2daef41eb2c6365a937ebbd56b1218a9e8b04e1))
+* **settings:** match the current WordPress design ([#85](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/85)) ([37b5cc0](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/37b5cc09c88431a554fbd0b7ceff5e41426e5da8))
+* **settings:** set up a signup in three visible steps ([#91](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/91)) ([fcdb5a1](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/fcdb5a14b499285cc871654755bf238135641d87))
+
+
+### Bug Fixes
+
+* **admin:** label unnamed EmailOctopus forms and lists ([#65](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/65)) ([1cec719](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/1cec7196b9bb8f4d952f60373d50c748fe7ae8fe))
+* **admin:** put back the line above the copyright notice ([#104](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/104)) ([12be8d5](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/12be8d5bbf92d649ba6e85a97fc818d8f535272e))
+* **admin:** show names in the integration profile list ([#70](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/70)) ([906aa8b](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/906aa8b6bf1a2dfacabb05b7c02a0f5a87e498fb))
+* **admin:** show only the plugin's own text in error notices ([#69](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/69)) ([d8268a8](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/d8268a888c01564181ea26e92ccdb19a3772cfd4))
+* **admin:** show the current tab in high contrast mode ([#103](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/103)) ([63c7901](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/63c79012275f885060f60b20d4676ad3252fdacf))
+* **consent:** close two ways past the consent check ([#92](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/92)) ([d2daef4](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/d2daef41eb2c6365a937ebbd56b1218a9e8b04e1)), closes [#87](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/87)
+* **forms:** sign people up from cached pages ([#100](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/100)) ([a0fb96c](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/a0fb96c08169aca9852c23b7f3278b4c3a39446f))
+* **messages:** tell new signups to check their spam folder ([#97](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/97)) ([91a7b0c](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/91a7b0cf55e43eca00eb28ae29766ce4490a8da7))
+* show why signups fail and fix three smaller bugs ([#125](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/125)) ([1381512](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/13815127d60438b3a8f73127729293526c9f92ed))
+* **subscriber:** add people back when they join again ([#95](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/95)) ([4036bad](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/4036bad91b81f6cc2ad34684d14bb33973d52f27))
+* **subscriptions:** stop ignoring ticked newsletter boxes ([#74](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/74)) ([78bbe59](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/78bbe59312bff449faf350d2e9b17e526063969a))
+* support labels in any alphabet and say what stops signups ([#117](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/117)) ([7c95737](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/7c95737899ac5cce579aa9ba8b42aea1f6a6e5ba))
+* **uninstall:** remove saved profiles when the plugin is deleted ([#59](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/59)) ([40d3048](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/40d304858d646092d37ea466b66d2e4438beddc8))
+* wait less for EmailOctopus and search only forms ([#130](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues/130)) ([a2d4431](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/commit/a2d443149dc7fae40550ecf13a2d3a5d7991b4cf))
+
 ## [2.3.4](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms/compare/v2.3.3...v2.3.4) (2026-10-09)
 
 
