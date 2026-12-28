@@ -103,7 +103,7 @@ msgstr ""
 
 #: includes/Admin.php:256
 #: includes/Admin.php:662
-#: includes/Admin.php:1523
+#: includes/Admin.php:1529
 msgid "The change was not saved."
 msgstr ""
 
@@ -279,7 +279,7 @@ msgid "%1$s → %2$s"
 msgstr ""
 
 #: includes/Admin.php:618
-#: includes/Admin.php:1313
+#: includes/Admin.php:1319
 msgid "Email address"
 msgstr ""
 
@@ -515,135 +515,139 @@ msgid "%1$s (%2$s, %3$s)"
 msgstr ""
 
 #. translators: Shown in place of an EmailOctopus list name that is empty.
-#: includes/Admin.php:1233
+#: includes/Admin.php:1236
 msgid "Untitled"
 msgstr ""
 
 #. translators: %s: name of the saved EmailOctopus list, or its ID.
-#: includes/Admin.php:1241
+#: includes/Admin.php:1244
 #, php-format
 msgid "%s (not available now)"
 msgstr ""
 
-#: includes/Admin.php:1244
+#: includes/Admin.php:1247
 msgid "Which EmailOctopus list?"
 msgstr ""
 
-#: includes/Admin.php:1246
+#: includes/Admin.php:1249
 msgid "— Choose a list —"
 msgstr ""
 
-#: includes/Admin.php:1251
+#: includes/Admin.php:1254
 msgid "Turn on double opt-in for your list in EmailOctopus if you want people to confirm by email before they’re subscribed. We recommend it if you have readers in the UK or EU, and to stop someone signing up another person’s address."
 msgstr ""
 
-#: includes/Admin.php:1293
+#: includes/Admin.php:1256
+msgid "This list uses single opt-in, so anyone who types in an address can add it back, even if its owner unsubscribed. Double opt-in is safer, because EmailOctopus asks the owner first."
+msgstr ""
+
+#: includes/Admin.php:1299
 msgid "We matched these from your form. Check them before you save."
 msgstr ""
 
-#: includes/Admin.php:1297
+#: includes/Admin.php:1303
 msgid "Your saved matches haven't changed."
 msgstr ""
 
-#: includes/Admin.php:1305
+#: includes/Admin.php:1311
 msgid "Which answers go to EmailOctopus?"
 msgstr ""
 
-#: includes/Admin.php:1307
+#: includes/Admin.php:1313
 msgid "The second menu chooses how much of an answer to send. If your form has one name field, send the first word as the first name, and everything after it as the last name."
 msgstr ""
 
-#: includes/Admin.php:1309
+#: includes/Admin.php:1315
 msgid "On your form"
 msgstr ""
 
-#: includes/Admin.php:1309
+#: includes/Admin.php:1315
 msgid "In EmailOctopus"
 msgstr ""
 
-#: includes/Admin.php:1312
+#: includes/Admin.php:1318
 msgid "— Choose a field —"
 msgstr ""
 
-#: includes/Admin.php:1320
+#: includes/Admin.php:1326
 msgid "— Don't send —"
 msgstr ""
 
 #. translators: %s: name of an EmailOctopus field.
-#: includes/Admin.php:1321
+#: includes/Admin.php:1327
 #, php-format
 msgid "How much to send as %s"
 msgstr ""
 
-#: includes/Admin.php:1336
+#: includes/Admin.php:1342
 msgid "Which box do people tick to join?"
 msgstr ""
 
-#: includes/Admin.php:1337
+#: includes/Admin.php:1343
 msgid "— Choose a box —"
 msgstr ""
 
 #. translators: %s: label of a checkbox.
-#: includes/Admin.php:1340
+#: includes/Admin.php:1346
 #, php-format
 msgid "We picked “%s”. Make sure this is the box people tick to join your list."
 msgstr ""
 
 #. translators: %s: label of a form field.
-#: includes/Admin.php:1367
+#: includes/Admin.php:1373
 #, php-format
 msgid "%s (can't be used now)"
 msgstr ""
 
-#: includes/Admin.php:1388
+#: includes/Admin.php:1394
 msgid "Pending confirmation message"
 msgstr ""
 
-#: includes/Admin.php:1389
+#: includes/Admin.php:1395
 msgid "Subscribed message"
 msgstr ""
 
-#: includes/Admin.php:1390
+#: includes/Admin.php:1396
 msgid "Existing subscriber message"
 msgstr ""
 
-#: includes/Admin.php:1391
+#: includes/Admin.php:1397
 msgid "Subscription failed message"
 msgstr ""
 
-#: includes/Admin.php:1397
+#: includes/Admin.php:1403
 msgid "Leave this empty to show the same message as someone new sees. A different message can reveal who’s on your mailing list, because a malicious actor only has to sign up with someone else’s address to find out. This is called enumeration."
 msgstr ""
 
-#: includes/Admin.php:1519
+#: includes/Admin.php:1525
 msgid "Signup deleted."
 msgstr ""
 
-#: includes/Admin.php:1520
+#: includes/Admin.php:1526
 msgid "Health check completed."
 msgstr ""
 
-#: includes/Admin.php:1604
+#: includes/Admin.php:1610
 msgid "You are not allowed to manage signups."
 msgstr ""
 
 #. translators: %s: EmailOctopus list name, or its ID when the name is not known.
-#: includes/Admin.php:1676
+#: includes/Admin.php:1682
 #, php-format
 msgid "List: %s"
 msgstr ""
 
-#: includes/Admin.php:1678
+#: includes/Admin.php:1684
 msgid "Not configured"
 msgstr ""
 
 #. translators: %d: ID of a saved form that is deleted, in the Trash or not published.
-#: includes/Admin.php:1693
+#: includes/Admin.php:1699
 #, php-format
 msgid "Unavailable form (#%d)"
 msgstr ""
 
-#: includes/Admin.php:1695
+#: includes/Admin.php:1701
 msgid "None"
 msgstr ""
 
@@ -659,28 +663,28 @@ msgstr ""
 msgid "Your EmailOctopus API key is missing. This plugin uses the key saved in the official EmailOctopus plugin, so install and activate that, then add your key in its settings: %s"
 msgstr ""
 
-#: includes/EmailOctopusApi.php:107
+#: includes/EmailOctopusApi.php:108
 msgid "EmailOctopus list ID is missing."
 msgstr ""
 
-#: includes/EmailOctopusApi.php:229
+#: includes/EmailOctopusApi.php:230
 msgid "EmailOctopus API returned invalid JSON."
 msgstr ""
 
-#: includes/EmailOctopusApi.php:246
+#: includes/EmailOctopusApi.php:247
 msgid "EmailOctopus did not accept the API key. If EmailOctopus labels your key \"legacy\", create a new one there, then save it in the EmailOctopus plugin."
 msgstr ""
 
-#: includes/EmailOctopusApi.php:250
+#: includes/EmailOctopusApi.php:251
 msgid "EmailOctopus could not find this list. It may have been deleted, or belong to another account."
 msgstr ""
 
-#: includes/EmailOctopusApi.php:254
+#: includes/EmailOctopusApi.php:255
 msgid "EmailOctopus is receiving too many requests from this account. Try again in a minute."
 msgstr ""
 
 #. translators: %d: HTTP status code, such as 500.
-#: includes/EmailOctopusApi.php:268
+#: includes/EmailOctopusApi.php:269
 #, php-format
 msgid "EmailOctopus API returned an unexpected status (%d)."
 msgstr ""

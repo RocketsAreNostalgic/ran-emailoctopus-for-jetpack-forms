@@ -709,7 +709,7 @@ final class Admin {
 	 * @param 'forms'|'fields'|'outcome'                                                                $step Step from SetupSteps::STEPS.
 	 * @param array{state:string,missing:list<string>,problems:list<array{message:string,form_id:int}>} $check State of the step.
 	 * @param IntegrationProfile|null                                                                   $profile Profile, or null for a new one.
-	 * @param list<array{id:string,name:string}>|\WP_Error                                              $lists EmailOctopus lists, or why they couldn't be read.
+	 * @param list<array{id:string,name:string,single_opt_in:bool}>|\WP_Error                           $lists EmailOctopus lists, or why they couldn't be read.
 	 * @param list<array{tag:string,type:string,label:string}>|\WP_Error                                $custom_fields Fields in the profile's list, or why they couldn't be read.
 	 * @param array<int|string,mixed>|null                                                              $input Values that were just refused, or null.
 	 * @return void
@@ -956,9 +956,9 @@ final class Admin {
 	/**
 	 * Show the forms to choose from, the list people join and the profile's name.
 	 *
-	 * @param string                                       $profile_id Profile UUID, or an empty string for a new profile.
-	 * @param array<string,mixed>                          $values Profile values being edited.
-	 * @param list<array{id:string,name:string}>|\WP_Error $lists EmailOctopus lists, or why they couldn't be read.
+	 * @param string                                                          $profile_id Profile UUID, or an empty string for a new profile.
+	 * @param array<string,mixed>                                             $values Profile values being edited.
+	 * @param list<array{id:string,name:string,single_opt_in:bool}>|\WP_Error $lists EmailOctopus lists, or why they couldn't be read.
 	 * @return bool False if there is nothing to save, because a new profile has no form to choose.
 	 */
 	private static function render_forms_step( string $profile_id, array $values, array|\WP_Error $lists ): bool {
@@ -1220,13 +1220,16 @@ final class Admin {
 	/**
 	 * Show the menu of EmailOctopus lists. If they couldn't be read, the saved choice stays in it.
 	 *
-	 * @param mixed                                        $destination Saved destination, with a `type` and `id`.
-	 * @param list<array{id:string,name:string}>|\WP_Error $lists EmailOctopus lists, or why they couldn't be read.
+	 * The stylesheet shows the note about single opt-in only while a list that uses it is chosen.
+	 *
+	 * @param mixed                                                           $destination Saved destination, with a `type` and `id`.
+	 * @param list<array{id:string,name:string,single_opt_in:bool}>|\WP_Error $lists EmailOctopus lists, or why they couldn't be read.
 	 * @return void
 	 */
 	private static function render_destination_choice( mixed $destination, array|\WP_Error $lists ): void {
 		$selected = self::destination_value( $destination );
 		$names    = array();
+		$single   = is_wp_error( $lists ) ? array() : array_filter( array_column( $lists, 'single_opt_in', 'id' ) );
 
 		foreach ( is_wp_error( $lists ) ? array() : $lists as $list ) {
 			/* translators: Shown in place of an EmailOctopus list name that is empty. */
@@ -1245,10 +1248,13 @@ final class Admin {
 		<select aria-describedby="ran-profile-destination-description" id="ran-profile-destination" name="profile[destination_value]">
 			<option value=""><?php esc_html_e( '— Choose a list —', 'ran-emailoctopus-jetpack-forms' ); ?></option>
 			<?php foreach ( $names as $list_id => $name ) : ?>
-				<option value="<?php echo esc_attr( 'list:' . $list_id ); ?>" <?php selected( $id, (string) $list_id ); ?>><?php echo esc_html( $name ); ?></option>
+				<option value="<?php echo esc_attr( 'list:' . $list_id ); ?>" <?php selected( $id, (string) $list_id ); ?><?php echo isset( $single[ $list_id ] ) ? ' data-single-opt-in' : ''; ?>><?php echo esc_html( $name ); ?></option>
 			<?php endforeach; ?>
 		</select></p>
 		<p class="description" id="ran-profile-destination-description"><?php esc_html_e( 'Turn on double opt-in for your list in EmailOctopus if you want people to confirm by email before they’re subscribed. We recommend it if you have readers in the UK or EU, and to stop someone signing up another person’s address.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
+		<div class="ran-single-opt-in" role="status">
+			<div class="notice notice-warning inline"><p><?php esc_html_e( 'This list uses single opt-in, so anyone who types in an address can add it back, even if its owner unsubscribed. Double opt-in is safer, because EmailOctopus asks the owner first.', 'ran-emailoctopus-jetpack-forms' ); ?></p></div>
+		</div>
 		<?php if ( is_wp_error( $lists ) ) : ?>
 			<p class="description"><?php echo wp_kses_post( make_clickable( esc_html( $lists->get_error_message() ) ) ); ?></p>
 			<?php

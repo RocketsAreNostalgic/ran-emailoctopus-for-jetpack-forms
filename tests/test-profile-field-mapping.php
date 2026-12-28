@@ -785,7 +785,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 * @return void
 	 */
 	public function test_all_pages_of_lists_are_read() {
-		$api            = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'one', 'One' )->with_list( 'two', 'Two' )->with_list( 'three', '' );
+		$api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'one', 'One' )->with_list( 'two', 'Two', true )->with_list( 'three', '' );
+		unset( $api->lists['three']['double_opt_in'] );
 		$api->page_size = 2;
 		$seen           = array();
 		$record         = static function ( $response, $args, $url ) use ( &$seen ) {
@@ -801,16 +802,19 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 		$this->assertSame(
 			array(
 				array(
-					'id'   => 'one',
-					'name' => 'One',
+					'id'            => 'one',
+					'name'          => 'One',
+					'single_opt_in' => true,
 				),
 				array(
-					'id'   => 'two',
-					'name' => 'Two',
+					'id'            => 'two',
+					'name'          => 'Two',
+					'single_opt_in' => false,
 				),
 				array(
-					'id'   => 'three',
-					'name' => '',
+					'id'            => 'three',
+					'name'          => '',
+					'single_opt_in' => false,
 				),
 			),
 			$lists

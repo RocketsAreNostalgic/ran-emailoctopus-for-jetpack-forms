@@ -123,6 +123,11 @@
 	margin-block-end: 0;
 }
 
+/* The note about single opt-in applies only while a list that uses it is chosen. */
+.ran-emailoctopus-jetpack-forms-admin .ran-group:not(:has(option[data-single-opt-in]:checked)) .ran-single-opt-in > .notice {
+	display: none;
+}
+
 /* The buttons that finish a card, in a band across the bottom of it. The margins undo the card's padding. */
 .ran-emailoctopus-jetpack-forms-admin .ran-card-footer {
 	border-block-start: 1px solid #dbdbdb;

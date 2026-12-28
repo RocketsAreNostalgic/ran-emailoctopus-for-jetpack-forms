@@ -898,6 +898,27 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	}
 
 	/**
+	 * Only lists known to use single opt-in are marked, so the note shows for those alone.
+	 *
+	 * @return void
+	 */
+	public function test_single_opt_in_lists_are_marked_for_the_note() {
+		$api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'single', 'Single' )->with_list( 'double', 'Double', true )->with_list( 'unknown', 'Unknown' );
+		unset( $api->lists['unknown']['double_opt_in'] );
+		$markup = $this->render_view(
+			array(
+				'view'       => 'edit',
+				'profile_id' => $this->create_profile( 'Opt-in', array( $this->create_saved_form() ), 'list', 'double' ),
+			)
+		);
+		$api->stop();
+
+		$this->assertStringContainsString( ' data-single-opt-in>Single</option>', $markup );
+		$this->assertSame( 1, substr_count( $markup, 'data-single-opt-in' ) );
+		$this->assertStringContainsString( 'This list uses single opt-in', $markup );
+	}
+
+	/**
 	 * Provider failure keeps stored destination and mapping controls visible.
 	 *
 	 * @return void

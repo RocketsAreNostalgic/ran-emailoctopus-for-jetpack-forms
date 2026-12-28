@@ -173,7 +173,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		$markup  = $this->render( array( 'view' => 'create' ) );
 		$this->assertStringContainsString( '<h2>Add a signup</h2>', $markup );
 		$this->assertStringContainsString( 'Nobody is added to your list until the last one is saved.', $markup );
-		$this->assertStringContainsString( '<option value="list:list-one" >News</option>', $markup );
+		$this->assertStringContainsString( '<option value="list:list-one"  data-single-opt-in>News</option>', $markup );
 		$this->assertSame( array( 'next', 'later', 'later' ), $this->states( $markup ) );
 		$this->assertSame( 1, substr_count( $markup, '<details' ), 'A step that has to wait is not a control.' );
 

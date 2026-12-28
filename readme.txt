@@ -60,7 +60,7 @@ Your form also has to be listed in **Jetpack → Forms**. Jetpack now puts new f
 == Installation ==
 
 1. Install and activate Jetpack, and turn on its forms.
-2. Install the official EmailOctopus plugin and add your API key.
+2. Install and activate the official EmailOctopus plugin, and add your API key.
 3. In **Plugins → Add Plugin**, search for "RAN EmailOctopus for Jetpack Forms", then install and activate it.
 4. In **Jetpack → Forms**, choose or make a form with an email field and a checkbox. Publish it, and add it to a page.
 5. Make a page to thank people after they send the form. Add a Shortcode block with `[ran_emailoctopus_jetpack_forms_subscription_message]` in it, so that they can see if they've joined.
@@ -81,7 +81,7 @@ The plugin can't judge the wording beside the box. What your form says, and foll
 
 = Should I ask people to confirm by email? =
 
-We recommend it, because it checks that the address works and that its owner wants your emails. It matters most if you have readers in the UK or EU, and it stops someone signing up another person's address. In EmailOctopus, open your list's **Consent & customisation** tab, choose **Double opt-in email** and turn it on.
+We recommend it, because it checks that the address works and that its owner wants your emails. It matters most if you have readers in the UK or EU. In EmailOctopus, open your list's **Consent & customisation** tab, choose **Double opt-in email** and turn it on.
 
 EmailOctopus then emails a link to each new person. They're on your list as "Pending" until they click it, and your thank-you page asks them to look for the email.
 
@@ -91,7 +91,7 @@ They aren't added again, and their details in EmailOctopus don't change. Your th
 
 You can write a different message for them, but then anyone can find out if a person is on your list by signing up with that person's address.
 
-Someone who unsubscribed is added back if they tick the box again. If your list uses double opt-in, they have to confirm first.
+Someone who unsubscribed is added back if they sign up again. With single opt-in, anyone who types in their address can do that. With double opt-in, EmailOctopus asks the owner first, so it's the safer choice.
 
 = Does my site keep a record of who agreed to join? =
 
@@ -142,14 +142,14 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 
 = 2.4.0 =
 * The plugin needs a new API key if EmailOctopus labels yours "legacy". Until you replace it, nobody new is added to your list.
-* You can choose any list in your account.
 * Setting up a signup is now three short steps on one page.
 * A box only counts as a yes if people are free to leave it empty. If yours can't be used, the settings say what to change.
 * People are no longer missed on sites that aren't in English, or when they use an old, cached copy of your page.
-* Field labels can be in any alphabet, such as Cyrillic or Japanese.
+* Field labels can be in any alphabet.
 * Someone who unsubscribed can join again by ticking the box.
-* The health check says when Jetpack's forms are turned off, and its results can be translated.
-* If your API key is missing, the settings say where to add it.
+* The health check says when Jetpack's forms are turned off.
+* The plugin now needs the official EmailOctopus plugin to be active.
+* The settings say if the list you choose uses single opt-in.
 
 See the [full history on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms/blob/main/CHANGELOG.md).
 
