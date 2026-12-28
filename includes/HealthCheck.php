@@ -81,8 +81,14 @@ final class HealthCheck {
 		$provider = self::check_provider( $profile );
 
 		$result['global_checks'] = array_merge( $result['global_checks'], $provider['checks'] );
-		$result['checks']        = array_merge( $result['global_checks'], $result['profile_checks'] );
-		$result['checked_at']    = time();
+
+		// A failure in the past doesn't change the state, which says whether people can sign up now.
+		if ( 0 < $result['selected_count'] ) {
+			$result['profile_checks'][] = self::check_recent_failures( $profile );
+		}
+
+		$result['checks']     = array_merge( $result['global_checks'], $result['profile_checks'] );
+		$result['checked_at'] = time();
 
 		if ( ! $provider['available'] && 0 < $result['routing_count'] && 'incomplete' !== $result['overall'] ) {
 			$result['overall']            = 'degraded';
@@ -490,6 +496,67 @@ final class HealthCheck {
 					: self::row( 'pass', __( 'EmailOctopus provider reachability', 'ran-emailoctopus-for-jetpack-forms' ), __( 'The configured EmailOctopus list resolves through the provider API.', 'ran-emailoctopus-for-jetpack-forms' ) ),
 			),
 		);
+	}
+
+	/**
+	 * Count the signups that failed in the last 30 days, and explain the latest.
+	 *
+	 * Jetpack saves the form as each response's parent, and a form belongs to only one profile. The
+	 * list saved with the response wouldn't do, because two profiles can share one. Spam and
+	 * responses in the Trash aren't counted. A form that doesn't save responses keeps each one for
+	 * about a day, as `jp-temp-feedback`, so its failures are only counted that long.
+	 *
+	 * @param IntegrationProfile $profile Profile with at least one form.
+	 * @return array{status:string,label:string,message:string} Check row.
+	 */
+	private static function check_recent_failures( IntegrationProfile $profile ): array {
+		$label = __( 'Recent signups', 'ran-emailoctopus-for-jetpack-forms' );
+		$query = new \WP_Query(
+			array(
+				'post_type'       => 'feedback',
+				'post_status'     => array( 'publish', 'jp-temp-feedback' ),
+				'post_parent__in' => $profile->get_form_ids(),
+				'posts_per_page'  => 1,
+				'orderby'         => 'date ID',
+				'date_query'      => array( array( 'after' => '30 days ago' ) ),
+				'meta_key'        => '_ran_emailoctopus_subscription_status', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Runs only when an administrator presses Health, on this profile's own responses.
+				'meta_value'      => 'failed', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- As above.
+			)
+		);
+
+		if ( ! $query->posts ) {
+			return self::row( 'pass', $label, __( 'None of the form responses saved in the last 30 days has a failed signup.', 'ran-emailoctopus-for-jetpack-forms' ) );
+		}
+
+		$message = sprintf(
+			/* translators: 1: number of signups, 2: date of the latest one, 3: why it failed, as a sentence. */
+			_n( '%1$s signup failed in the last 30 days, on %2$s. %3$s', '%1$s signups failed in the last 30 days. The latest was on %2$s. %3$s', $query->found_posts, 'ran-emailoctopus-for-jetpack-forms' ),
+			number_format_i18n( $query->found_posts ),
+			get_the_date( '', $query->posts[0] ),
+			self::describe_failure( get_post_meta( $query->posts[0]->ID, '_ran_emailoctopus_subscription_error', true ) )
+		);
+
+		return self::row( 'warning', $label, $message . ' ' . __( 'Anyone affected ticked the box but may not be on your list. If the form saves responses, look for their address in Jetpack’s form responses and add them to the list yourself.', 'ran-emailoctopus-for-jetpack-forms' ) );
+	}
+
+	/**
+	 * Explain a saved failure without repeating text from EmailOctopus or a connection error.
+	 *
+	 * That text could include the visitor's email address. This plugin's own messages never do.
+	 *
+	 * @param mixed $error Error saved with the response, with a `code` and a `message`.
+	 * @return string Translated sentence.
+	 */
+	private static function describe_failure( $error ): string {
+		$code = is_array( $error ) ? (string) ( $error['code'] ?? '' ) : '';
+
+		return match ( true ) {
+			'ran_emailoctopus_for_jetpack_forms_emailoctopus_refused' === $code => __( 'EmailOctopus refused the signup, most likely because of the email address.', 'ran-emailoctopus-for-jetpack-forms' ),
+			'ran_emailoctopus_for_jetpack_forms_emailoctopus_bad_status' === $code => __( 'EmailOctopus had a problem and didn\'t save the signup.', 'ran-emailoctopus-for-jetpack-forms' ),
+			str_starts_with( $code, 'ran_emailoctopus_for_jetpack_forms_' ) => (string) ( $error['message'] ?? '' ),
+			str_starts_with( $code, 'http_' ) => __( 'This site couldn\'t connect to EmailOctopus.', 'ran-emailoctopus-for-jetpack-forms' ),
+			default => __( 'The reason isn\'t known.', 'ran-emailoctopus-for-jetpack-forms' ),
+		};
 	}
 
 	/**

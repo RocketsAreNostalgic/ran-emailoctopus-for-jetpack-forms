@@ -280,15 +280,8 @@ final class JetpackForms {
 		update_post_meta( $post_id, '_ran_emailoctopus_subscription_list_id', sanitize_text_field( (string) ( $configuration['emailoctopus_list_id'] ?? '' ) ) );
 
 		$email_address = EmailOctopusFieldMapper::get_email_address( $all_values, (string) ( $configuration['emailoctopus_email_source'] ?? '' ) );
-
-		if ( '' === $email_address ) {
-			update_post_meta( $post_id, '_ran_emailoctopus_subscription_status', 'failed' );
-			return;
-		}
-
-		$result = ( new EmailOctopusSubscriber( $profile ) )->subscribe( $email_address, $all_values );
-
-		$error = is_wp_error( $result ) ? $result : ( $result['fields_error'] ?? null );
+		$result        = ( new EmailOctopusSubscriber( $profile ) )->subscribe( $email_address, $all_values );
+		$error         = is_wp_error( $result ) ? $result : ( $result['fields_error'] ?? null );
 
 		if ( null !== $error ) {
 			update_post_meta(

@@ -50,7 +50,7 @@ The plugin's folder, shortcode and filters have new names, so a newer version in
 
     If your theme or custom code uses the shortcode, or the plugin's filters or CSS classes, change `emailoctopus_jetpack_forms` to `emailoctopus_for_jetpack_forms` there, and `emailoctopus-jetpack-forms` to `emailoctopus-for-jetpack-forms`.
 
-6. Install and activate the new version, and open its **Settings** tab. If your signups aren't there, don't add new ones, even if the screen says to, because that replaces the settings you copied. Deactivate the new version and activate the old one. Repeat steps 2 to 4, then activate the new version again.
+6. Install and activate the new version, and open its **Settings** tab. If your signups aren't there, don't add new ones, because that replaces the settings you copied. Deactivate the new version and activate the old one. Repeat steps 2 to 4, then activate the new version again.
 7. Clear any page cache, then fill in your form with the box ticked.
 8. Open each signup. Under **After they sign up**, empty **Existing subscriber message**, then save. Version 2.3.4 saved a message there that says when an address is already registered, so a stranger can find out who's on your list by entering their address. With the box empty, people already on your list see the same message as someone new.
 9. When everything works, delete the old plugin's files, then its settings:
