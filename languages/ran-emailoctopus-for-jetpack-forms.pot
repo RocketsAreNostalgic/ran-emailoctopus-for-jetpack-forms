@@ -689,41 +689,41 @@ msgstr ""
 msgid "EmailOctopus API returned an unexpected status (%d)."
 msgstr ""
 
-#: includes/EmailOctopusFieldMapper.php:44
+#: includes/EmailOctopusFieldMapper.php:51
 msgid "The whole answer"
 msgstr ""
 
-#: includes/EmailOctopusFieldMapper.php:45
+#: includes/EmailOctopusFieldMapper.php:52
 msgid "First word only"
 msgstr ""
 
-#: includes/EmailOctopusFieldMapper.php:46
+#: includes/EmailOctopusFieldMapper.php:53
 msgid "Everything after the first word"
 msgstr ""
 
-#: includes/EmailOctopusFieldMapper.php:47
+#: includes/EmailOctopusFieldMapper.php:54
 msgid "The whole answer, in lowercase"
 msgstr ""
 
 #. translators: %s: label of a consent field.
-#: includes/EmailOctopusFieldMapper.php:177
+#: includes/EmailOctopusFieldMapper.php:185
 #, php-format
 msgid "“%s” can't be used because it has no box to tick. In the form, set its “Permission to email” to “Add a privacy checkbox”, or add a checkbox instead."
 msgstr ""
 
 #. translators: %s: label of a checkbox.
-#: includes/EmailOctopusFieldMapper.php:179
+#: includes/EmailOctopusFieldMapper.php:187
 #, php-format
 msgid "“%s” can't be used because it's required. Make it optional in the form, or add another checkbox."
 msgstr ""
 
 #. translators: %s: label of a checkbox.
-#: includes/EmailOctopusFieldMapper.php:181
+#: includes/EmailOctopusFieldMapper.php:189
 #, php-format
 msgid "“%s” can't be used because it's already ticked. Turn off “Checked by default” in the form, or add another checkbox."
 msgstr ""
 
-#: includes/EmailOctopusFieldMapper.php:223
+#: includes/EmailOctopusFieldMapper.php:231
 msgid "renamed or removed field"
 msgstr ""
 

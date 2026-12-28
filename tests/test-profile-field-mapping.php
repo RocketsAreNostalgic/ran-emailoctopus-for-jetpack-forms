@@ -308,25 +308,52 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_U
 	}
 
 	/**
-	 * Only the text in a field with structured data is used.
+	 * Answers to file and image choice fields, as Jetpack submits them.
 	 *
+	 * @return array<string,array{array<string,mixed>}>
+	 */
+	public function provide_unsendable_answers() {
+		return array(
+			'file'         => array(
+				array(
+					'field_id' => 'g12-upload',
+					'files'    => array( array( 'name' => 'a.pdf' ) ),
+				),
+			),
+			'no file'      => array(
+				array(
+					'field_id' => 'g12-upload',
+					'files'    => array(),
+				),
+			),
+			'image choice' => array(
+				array(
+					'type'    => 'image-select',
+					'choices' => array( array( 'selected' => 'A' ) ),
+				),
+			),
+		);
+	}
+
+	/**
+	 * Nothing is sent for a file or image choice field that was matched before.
+	 *
+	 * @dataProvider provide_unsendable_answers
+	 *
+	 * @param array<string,mixed> $answer Submitted answer.
 	 * @return void
 	 */
-	public function test_structured_values_are_ignored() {
+	public function test_files_and_pictures_are_not_sent( $answer ) {
 		$this->assertSame(
-			array( 'File' => array( 'g12-upload' ) ),
+			array( 'Days' => array( 'Monday', 'Friday' ) ),
 			EmailOctopusFieldMapper::build_fields_payload(
 				array(
-					'1_File' => array(
-						'field_id' => 'g12-upload',
-						'files'    => array( array( 'name' => 'a.pdf' ) ),
-					),
+					'1_File' => $answer,
+					'2_Days' => array( 'Monday', 'Friday' ),
 				),
 				array(
-					'File' => array(
-						'source'    => 'file',
-						'transform' => 'as_is',
-					),
+					'File' => array( 'source' => 'file' ),
+					'Days' => array( 'source' => 'days' ),
 				)
 			)
 		);

@@ -119,6 +119,16 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCas
 			'case, spaces and punctuation'   => array( array( $this->field( 'text', 'Post-Code:' ) ), array( 'POSTCODE' => 'Where you live' ), '', '', array( 'POSTCODE' => array( 'post_code', 'as_is' ) ) ),
 			'label instead of tag'           => array( array( $this->field( 'text', 'Town' ) ), array( 'Field4' => 'TOWN' ), '', '', array( 'Field4' => array( 'town', 'as_is' ) ) ),
 			'nearly the same'                => array( array( $this->field( 'text', 'Home town' ) ), array( 'Town' => 'Town' ), '', '', array() ),
+			'files and pictures'             => array(
+				array( $this->field( 'file', 'CV' ) . $this->field( 'image-select', 'Seat' ) ),
+				array(
+					'CV'   => 'CV',
+					'Seat' => 'Seat',
+				),
+				'',
+				'',
+				array(),
+			),
 			'two exact matches'              => array( array( $this->field( 'text', 'Town' ) . $this->field( 'text', 'Place' ) ), array( 'Town' => 'Place' ), '', '', array() ),
 		);
 	}
@@ -285,6 +295,26 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCas
 		$this->assertStringContainsString( 'your name (can&#039;t be used now)', $markup );
 		$this->assertStringNotContainsString( 'We matched these', $markup );
 		$this->assertSame( $before['field_map'], Settings::get_profile( $profile_id )['field_map'] );
+	}
+
+	/**
+	 * File and image choice fields aren't offered, but one that was matched before stays visible.
+	 *
+	 * @return void
+	 */
+	public function test_files_and_pictures_are_not_offered() {
+		$form_id    = $this->create_form( $this->full_form() . $this->field( 'file', 'CV' ) . $this->field( 'image-select', 'Seat' ) );
+		$profile_id = $this->create_finished_profile( $form_id );
+		$markup     = $this->render_profile( $profile_id );
+
+		$this->assertStringNotContainsString( '>CV', $markup );
+		$this->assertStringNotContainsString( '>Seat', $markup );
+
+		$store = Settings::get_store();
+		$store['profiles'][ $profile_id ]['field_map']['FirstName']['source'] = 'cv';
+		update_option( Settings::OPTION_NAME, $store );
+
+		$this->assertStringContainsString( '>CV (can&#039;t be used now)</option>', $this->render_profile( $profile_id ) );
 	}
 
 	/**

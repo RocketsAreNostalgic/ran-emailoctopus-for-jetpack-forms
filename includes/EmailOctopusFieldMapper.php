@@ -30,6 +30,13 @@ final class EmailOctopusFieldMapper {
 	const EMAIL_SOURCE_FIELD_TYPES = array( 'email' );
 
 	/**
+	 * Jetpack field types whose answers are files or pictures, which EmailOctopus can't use.
+	 *
+	 * @var array<int,string>
+	 */
+	const UNSENDABLE_FIELD_TYPES = array( 'file', 'image-select' );
+
+	/**
 	 * Start of the key given to a label with letters from another alphabet, or with no letters or digits.
 	 */
 	const HASHED_KEY_PREFIX = 'label_';
@@ -52,12 +59,13 @@ final class EmailOctopusFieldMapper {
 	 * Get the fields that have the same key and type on every valid form, for the mapping menus.
 	 *
 	 * A key that two fields on one form share is left out, because it can't say which is meant.
+	 * So are file and image choice fields, because build_fields_payload() sends nothing for them.
 	 *
 	 * @param array<int,int> $form_ids Saved form IDs.
 	 * @return list<array{key:string,label:string,type:string,refusal:string,ambiguous:string}> Fields.
 	 */
 	public static function get_source_fields( $form_ids ): array {
-		return self::get_compatible_source_fields( $form_ids, null, false );
+		return self::get_compatible_source_fields( $form_ids, static fn( $field ) => ! in_array( $field['type'], self::UNSENDABLE_FIELD_TYPES, true ), false );
 	}
 
 	/**
@@ -367,10 +375,15 @@ final class EmailOctopusFieldMapper {
 			}
 
 			$transform = (string) ( $mapping['transform'] ?? 'as_is' );
+			$submitted = (array) self::get_submitted_value_raw( $all_values, $source );
 			$values    = array();
 
-			foreach ( (array) self::get_submitted_value_raw( $all_values, $source ) as $value ) {
-				// Uploads and image choices hold more than text, which EmailOctopus can't use.
+			// Jetpack describes an upload or image choice in named parts. Answers people can read are a plain list.
+			if ( array_values( $submitted ) !== $submitted ) {
+				continue;
+			}
+
+			foreach ( $submitted as $value ) {
 				$value = is_scalar( $value ) ? self::transform_value( sanitize_text_field( (string) $value ), $transform ) : '';
 
 				if ( '' !== $value ) {
