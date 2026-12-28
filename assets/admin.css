@@ -205,6 +205,14 @@
 	margin: 0 0 16px;
 }
 
+/* The note about single opt-in applies only while a list that uses it is chosen. */
+.ran-emailoctopus-jetpack-forms-admin
+	.ran-group:not(:has(option[data-single-opt-in]:checked))
+	.ran-single-opt-in
+	> .notice {
+	display: none;
+}
+
 /* What's on the form is on the left, and the EmailOctopus field it goes to on the right. */
 .ran-emailoctopus-jetpack-forms-admin .ran-map__row {
 	align-items: center;

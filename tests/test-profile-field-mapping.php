@@ -707,6 +707,19 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	}
 
 	/**
+	 * Jetpack's own details about a message are never sent in place of a field.
+	 *
+	 * @return void
+	 */
+	public function test_values_jetpack_adds_are_not_fields() {
+		$field_map = array( 'Title' => array( 'source' => 'entry_title' ) );
+		$details   = array( 'entry_title' => 'Contact page' );
+
+		$this->assertSame( array(), EmailOctopusFieldMapper::build_fields_payload( $details, $field_map ) );
+		$this->assertSame( array( 'Title' => array( 'My story' ) ), EmailOctopusFieldMapper::build_fields_payload( $details + array( '3_Entry title' => 'My story' ), $field_map ) );
+	}
+
+	/**
 	 * A refusal without fields isn't retried, and names what EmailOctopus objected to.
 	 *
 	 * @return void
@@ -785,7 +798,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 * @return void
 	 */
 	public function test_all_pages_of_lists_are_read() {
-		$api            = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'one', 'One' )->with_list( 'two', 'Two' )->with_list( 'three', '' );
+		$api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'one', 'One' )->with_list( 'two', 'Two', true )->with_list( 'three', '' );
+		unset( $api->lists['three']['double_opt_in'] );
 		$api->page_size = 2;
 		$seen           = array();
 		$record         = static function ( $response, $args, $url ) use ( &$seen ) {
@@ -801,16 +815,19 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 		$this->assertSame(
 			array(
 				array(
-					'id'   => 'one',
-					'name' => 'One',
+					'id'            => 'one',
+					'name'          => 'One',
+					'single_opt_in' => true,
 				),
 				array(
-					'id'   => 'two',
-					'name' => 'Two',
+					'id'            => 'two',
+					'name'          => 'Two',
+					'single_opt_in' => false,
 				),
 				array(
-					'id'   => 'three',
-					'name' => '',
+					'id'            => 'three',
+					'name'          => '',
+					'single_opt_in' => false,
 				),
 			),
 			$lists

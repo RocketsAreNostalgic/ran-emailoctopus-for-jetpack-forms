@@ -49,7 +49,7 @@ To run them on a network, add `WP_MULTISITE=1`. They use a stand-in for Jetpack 
 
 ## Checks that run only in CI
 
-- CI installs the ZIP on the oldest and newest supported WordPress, PHP and Jetpack versions, on a single site and then on a network. To run the network check yourself, use `scripts/check-multisite-install.sh` with a WordPress install you can throw away, because the script turns it into a network.
+- CI installs the ZIP on the oldest and newest supported WordPress, PHP and Jetpack versions, on a single site and then on a network. To run the network check yourself, use `scripts/check-multisite-install.sh` with a WordPress install you can throw away, because the script turns it into a network. The install also needs Jetpack and the official EmailOctopus plugin.
 - [Plugin Check](https://github.com/RocketsAreNostalgic/.github/blob/main/docs/quality/QUALITY_WORKFLOWS.md#plugin-check) runs on the ZIP, and fails on errors and warnings. `.github/plugin-check-exceptions.json` lists each accepted finding and why it's accepted.
 
 ## Where next

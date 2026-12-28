@@ -58,7 +58,7 @@ final class EmailOctopusApi {
 	/**
 	 * Get the account's lists.
 	 *
-	 * @return list<array{id:string,name:string}>|\WP_Error Lists, or why they couldn't be read.
+	 * @return list<array{id:string,name:string,single_opt_in:bool}>|\WP_Error Lists, or why they couldn't be read.
 	 */
 	public static function get_lists(): array|\WP_Error {
 		$lists = array();
@@ -76,8 +76,9 @@ final class EmailOctopusApi {
 
 				if ( '' !== $id ) {
 					$lists[] = array(
-						'id'   => $id,
-						'name' => sanitize_text_field( (string) ( $list['name'] ?? '' ) ),
+						'id'            => $id,
+						'name'          => sanitize_text_field( (string) ( $list['name'] ?? '' ) ),
+						'single_opt_in' => false === ( $list['double_opt_in'] ?? null ),
 					);
 				}
 			}

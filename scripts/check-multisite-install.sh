@@ -5,7 +5,8 @@
 # plugin removes its data from every site.
 #
 # Usage: bash scripts/check-multisite-install.sh <wordpress-path>
-# The install must already contain Jetpack and this plugin from a release ZIP.
+# The install must already contain Jetpack, the official EmailOctopus plugin and
+# this plugin from a release ZIP.
 # This changes the install permanently, so never point it at a site you want
 # to keep.
 
@@ -67,7 +68,7 @@ main_url="$(wp option get siteurl --path="$wp_path")"
 second_url="${main_url%/}/second"
 third_url="${main_url%/}/third"
 
-wp plugin deactivate "$plugin" jetpack --path="$wp_path"
+wp plugin deactivate "$plugin" emailoctopus jetpack --path="$wp_path"
 wp core multisite-convert --path="$wp_path"
 wp core is-installed --network --path="$wp_path" || fail 'WordPress is not running as a network.'
 site "$main_url" site create --slug=second
@@ -75,6 +76,8 @@ site "$main_url" site create --slug=third
 
 # Active on one site only.
 site "$second_url" plugin activate jetpack
+# The EmailOctopus plugin ends the command that activates it, so it gets its own.
+site "$second_url" plugin activate emailoctopus
 site "$second_url" plugin activate "$plugin"
 save_site_data "$second_url" second
 assert_site_data "$second_url" second
@@ -82,8 +85,9 @@ main_status="$(site "$main_url" plugin get "$plugin" --field=status)"
 [ "$main_status" = 'inactive' ] || fail "Expected the plugin to be inactive on the main site, but it is ${main_status}."
 
 # Active on every site.
-site "$second_url" plugin deactivate "$plugin" jetpack
+site "$second_url" plugin deactivate "$plugin" emailoctopus jetpack
 site "$main_url" plugin activate jetpack --network
+site "$main_url" plugin activate emailoctopus --network
 site "$main_url" plugin activate "$plugin" --network
 save_site_data "$main_url" main
 save_site_data "$third_url" third

@@ -18,12 +18,12 @@ Jetpack still runs the form, sends your notifications and saves the responses. I
 - PHP 8.0 or newer.
 - Jetpack, with its forms turned on.
 - An EmailOctopus account with at least one list. You don't need to make a form in EmailOctopus.
-- The official EmailOctopus plugin, with your API key in it. This plugin uses the same key. If EmailOctopus labels your key "legacy", as it does for keys made before October 2024, create a new one. The new key works with both plugins.
+- The official EmailOctopus plugin, installed and active, with your API key in it. This plugin uses the same key, and WordPress won't activate it without that plugin. If EmailOctopus labels your key "legacy", as it does for keys made before October 2024, create a new one. The new key works with both plugins.
 
 ## Install
 
 1. Install and activate Jetpack, and turn on its forms.
-2. Install the official EmailOctopus plugin and add your API key.
+2. Install and activate the official EmailOctopus plugin, and add your API key.
 3. Download `ran-emailoctopus-jetpack-forms-<version>.zip` from [Releases](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms/releases). Don't use GitHub's **Source code** archives.
 4. In WordPress, open **Plugins → Add Plugin → Upload Plugin**, upload the ZIP, and activate **RAN EmailOctopus for Jetpack Forms**.
 
@@ -83,10 +83,10 @@ A field's key is its label in lowercase, with anything other than a to z and 0 t
 - **We recommend double opt-in:** it checks that the address works and that its owner wants your emails. It matters most if you have readers in the UK or EU, and it stops someone signing up another person's address. In EmailOctopus, open your list's **Consent & customisation** tab, choose **Double opt-in email** and turn it on. EmailOctopus then emails a link to each new person, who is on your list as "Pending" until they click it. Your success page asks them to look for the email.
 - **Field labels:** each field you use needs its own label, in any alphabet. Forms that share a signup need the same labels, on the same kinds of field.
 - **Fields with a set format:** a value that doesn't fit the field in EmailOctopus is left out, and the person is still added. A number field needs a whole number, and a choice has to match one of the choices in your list exactly. A date field needs a date like 2026-12-31, so set the date field on your Jetpack form to that format.
-- **People already on your list:** they aren't added again, and their details in EmailOctopus don't change. By default they see the same message as someone new. A different message can reveal who's on your mailing list, because a malicious actor only has to sign up with someone else's address to find out. This is called enumeration. Someone who unsubscribed is added back if they tick the box again. If your list uses double opt-in, they have to confirm first.
+- **People already on your list:** they aren't added again, and their details in EmailOctopus don't change. By default they see the same message as someone new. A different message can reveal who's on your mailing list, because a malicious actor only has to sign up with someone else's address to find out. This is called enumeration. Someone who unsubscribed is added back if they sign up again. With single opt-in, that means anyone who types in their address can add them back. With double opt-in, EmailOctopus asks the owner of the address first, so it's the safer choice.
 - **Your record of each signup:** Jetpack's saved response shows when someone sent the form and what they ticked. The plugin saves the ID of the list they asked to join, and whether the signup worked, with that response in your site's database. Those two don't appear on Jetpack's screens. If you delete the response, you delete the whole record, so keep it if you may need to show that someone agreed. Leave **Save responses** on for your form too, or Jetpack deletes each response after about a day.
 - **Page caching:** people are added even if they use an old copy of your page, including one saved before you set up the signup. If you change the form itself, such as the words beside the box, clear your page cache so that visitors see the new version.
-- **On multisite:** each site has its own signups and its own EmailOctopus key. To activate the plugin for the whole network, activate Jetpack for the network first.
+- **On multisite:** each site has its own signups and its own EmailOctopus key. To activate the plugin for the whole network, activate Jetpack and the official EmailOctopus plugin for the network first.
 - **Deleting the plugin:** this removes the signups you set up, the EmailOctopus names it saved, and its notes about who signed up from your saved responses, on every site if you use a network. The responses, your EmailOctopus key and the people on your list stay.
 
 ## What's sent to EmailOctopus
