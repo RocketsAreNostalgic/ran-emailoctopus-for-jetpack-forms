@@ -60,30 +60,14 @@ final class Settings {
 	 * @return bool Whether this call added the option.
 	 */
 	public static function initialize_store(): bool {
-		global $wpdb;
-
 		if ( false !== get_option( self::OPTION_NAME, false ) ) {
 			return false;
 		}
 
-		$inserted = $wpdb->query(
-			$wpdb->prepare(
-				"INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, %s)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core options table name is trusted.
-				self::OPTION_NAME,
-				maybe_serialize( self::get_empty_store() ),
-				'no'
-			)
-		);
-
-		wp_cache_delete( self::OPTION_NAME, 'options' );
+		// An object cache can wrongly say the option is missing, and add_option() would believe it and replace every profile.
 		wp_cache_delete( 'notoptions', 'options' );
-		wp_cache_delete( 'alloptions', 'options' );
 
-		if ( 1 === $inserted ) {
-			return true;
-		}
-
-		return false;
+		return add_option( self::OPTION_NAME, self::get_empty_store(), '', false );
 	}
 
 	/**
@@ -613,8 +597,8 @@ final class Settings {
 		$input = is_array( $input ) ? $input : array();
 
 		return array(
-			'email_source'   => self::normalize_source_key( $input['email_source'] ?? '' ),
-			'consent_source' => self::normalize_source_key( $input['consent_source'] ?? '' ),
+			'email_source'   => EmailOctopusFieldMapper::normalize_source_key( (string) ( $input['email_source'] ?? '' ) ),
+			'consent_source' => EmailOctopusFieldMapper::normalize_source_key( (string) ( $input['consent_source'] ?? '' ) ),
 			'field_map'      => self::sanitize_field_map( $input['field_map'] ?? array() ),
 		);
 	}
@@ -680,7 +664,7 @@ final class Settings {
 			}
 
 			$tag       = sanitize_text_field( (string) $tag );
-			$source    = self::normalize_source_key( $mapping['source'] ?? '' );
+			$source    = EmailOctopusFieldMapper::normalize_source_key( (string) ( $mapping['source'] ?? '' ) );
 			$transform = sanitize_key( (string) ( $mapping['transform'] ?? 'as_is' ) );
 
 			if ( '' === $tag || '' === $source ) {
@@ -698,19 +682,6 @@ final class Settings {
 		}
 
 		return $field_map;
-	}
-
-	/**
-	 * Turn a field key into the plain form used to compare them.
-	 *
-	 * @param mixed $value Submitted or stored key.
-	 * @return string Lowercase key with underscores.
-	 */
-	private static function normalize_source_key( mixed $value ): string {
-		$value = strtolower( trim( (string) $value ) );
-		$value = preg_replace( '/[^a-z0-9]+/', '_', $value );
-
-		return is_string( $value ) ? trim( $value, '_' ) : '';
 	}
 
 	/**
@@ -808,9 +779,9 @@ final class Settings {
 			&& is_array( $profile['destination'] )
 			&& $destination === $profile['destination']
 			&& is_string( $profile['email_source'] )
-			&& self::normalize_source_key( $profile['email_source'] ) === $profile['email_source']
+			&& EmailOctopusFieldMapper::normalize_source_key( $profile['email_source'] ) === $profile['email_source']
 			&& is_string( $profile['consent_source'] )
-			&& self::normalize_source_key( $profile['consent_source'] ) === $profile['consent_source']
+			&& EmailOctopusFieldMapper::normalize_source_key( $profile['consent_source'] ) === $profile['consent_source']
 			&& is_array( $profile['field_map'] )
 			&& $field_map === $profile['field_map']
 			&& is_int( $profile['success_page_id'] )

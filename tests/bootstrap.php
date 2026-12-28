@@ -34,6 +34,14 @@ tests_add_filter(
 	}
 );
 
+// Jetpack registers this only when its forms are turned on.
+tests_add_filter(
+	'init',
+	static function () {
+		register_post_type( 'feedback', array( 'public' => false ) );
+	}
+);
+
 require $ran_emailoctopus_jetpack_forms_tests_dir . '/includes/bootstrap.php';
 
 require_once __DIR__ . '/class-emailoctopus-api-double.php';

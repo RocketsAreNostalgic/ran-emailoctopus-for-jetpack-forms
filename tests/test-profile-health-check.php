@@ -5,6 +5,7 @@
  * @package RAN_EmailOctopus_Jetpack_Forms
  */
 
+use RAN\EmailOctopusJetpackForms\EmailOctopusApi;
 use RAN\EmailOctopusJetpackForms\HealthCheck;
 use RAN\EmailOctopusJetpackForms\Settings;
 
@@ -62,6 +63,40 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Health_Check_Test extends WP_UnitTe
 		$this->assertSame( 0, $result['checked_at'] );
 		$this->assertSame( 'pass', $this->find_row( $result['global_checks'], 'Jetpack feedback identity' )['status'] );
 		$this->assertSame( 'pass', $this->find_row( $result['profile_checks'], 'EmailOctopus destination' )['status'] );
+	}
+
+	/**
+	 * With Jetpack's forms turned off nobody can sign up, and the first problem says how to fix it.
+	 *
+	 * @return void
+	 */
+	public function test_forms_turned_off_is_reported() {
+		$form_id = $this->create_saved_form( 'Alpha form' );
+		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $this->create_success_page(), 'list-alpha' ) ) );
+		update_option( 'emailoctopus_api_key', 'test-key' );
+		$this->assertSame( 'pass', $this->find_row( HealthCheck::get_profile_summary( self::PROFILE_A )['checks'], 'Jetpack Forms' )['status'] );
+
+		unregister_post_type( 'feedback' );
+		$result = HealthCheck::get_profile_summary( self::PROFILE_A );
+		register_post_type( 'feedback', array( 'public' => false ) );
+
+		$this->assertSame( 'broken', $result['overall'] );
+		$this->assertSame( 0, $result['subscription_count'] );
+		$this->assertSame( 'error', $result['checks'][0]['status'] );
+		$this->assertStringContainsString( 'Activate Forms in Jetpack’s list of modules: ' . admin_url( 'admin.php?page=jetpack_modules' ), $result['checks'][0]['message'] );
+	}
+
+	/**
+	 * A missing API key says which plugin keeps it, and gives an address that suits whether it's active.
+	 *
+	 * @return void
+	 */
+	public function test_missing_api_key_says_where_to_add_it() {
+		$this->assertStringContainsString( 'install and activate that, then add your key in its settings: ' . admin_url( 'plugin-install.php' ), EmailOctopusApi::describe_missing_key() );
+
+		define( 'EMAILOCTOPUS_VERSION', '3.1.11' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Stands in for the official plugin.
+		$this->assertStringEndsWith( 'settings: ' . admin_url( 'admin.php?page=emailoctopus-settings' ), EmailOctopusApi::describe_missing_key() );
+		$this->assertSame( EmailOctopusApi::describe_missing_key(), EmailOctopusApi::get_lists()->get_error_message() );
 	}
 
 	/**

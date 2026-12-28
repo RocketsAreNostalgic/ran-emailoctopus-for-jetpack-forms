@@ -76,7 +76,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Privacy_Text_Test extends WP_UnitTestCase {
 		$page_id = self::factory()->post->create( array( 'post_type' => 'page' ) );
 		update_option( 'wp_page_for_privacy_policy', $page_id );
 
-		$this->assertStringContainsString( 'href="' . esc_url( get_permalink( $page_id ) ) . '"', $this->form_note() );
+		$this->assertStringContainsString( 'You can unsubscribe at any time. <a href="' . esc_url( get_permalink( $page_id ) ) . '">Read our privacy policy</a>', $this->form_note() );
 		$this->assertStringContainsString( '"label":"Join our newsletter!"', Patterns::get_contact_form_content() );
 	}
 

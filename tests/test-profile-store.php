@@ -51,7 +51,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Store_Test extends WP_UnitTestCase 
 			),
 			Settings::get_store()
 		);
-		$this->assertSame( 'no', $this->get_option_autoload( Settings::OPTION_NAME ) );
+		$this->assertSame( 'off', $this->get_option_autoload( Settings::OPTION_NAME ) );
 	}
 
 	/**

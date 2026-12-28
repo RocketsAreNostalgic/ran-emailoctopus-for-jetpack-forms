@@ -39,7 +39,7 @@ If several forms need the same settings, they can share them.
 
 = What stays the same =
 
-Jetpack still runs the form, sends your notifications and saves the responses. If EmailOctopus can't be reached, you still get the message, and your thank-you page can tell the visitor that the signup didn't work.
+Jetpack still runs the form, sends your notifications and saves the responses. If EmailOctopus can't be reached, you still get the message, and your thank-you page can tell the visitor that the signup didn't work. The plugin doesn't try again, so add that person in EmailOctopus yourself.
 
 If Jetpack marks a message as spam, that person isn't added to your list.
 
@@ -64,18 +64,18 @@ Your form also has to be listed in **Jetpack → Forms**. Jetpack now puts new f
 3. In **Plugins → Add Plugin**, search for "RAN EmailOctopus for Jetpack Forms", then install and activate it.
 4. In **Jetpack → Forms**, choose or make a form with an email field and a checkbox. Publish it, and add it to a page.
 5. Make a page to thank people after they send the form. Add a Shortcode block with `[ran_emailoctopus_jetpack_forms_subscription_message]` in it, so that they can see if they've joined.
-6. Open **Settings → RAN EmailOctopus for Jetpack Forms**, or **RAN Apps → EmailOctopus** if you have that menu. Go to the plugin's own **Settings** tab and choose **Add a signup**. Tick your form, choose the list people join, and save.
-7. Check which fields go to EmailOctopus and which box people tick to join, then save. The plugin fills in the matches it's sure of, but doesn't use them until you save.
+6. Open **Settings → RAN EmailOctopus for Jetpack Forms**, or **RAN Apps → EmailOctopus** if you have that menu. On its **Settings** tab, choose **Add a signup**. Tick your form, choose the list people join, and save.
+7. Check which fields go to EmailOctopus and which box people tick to join, then save.
 8. Choose your thank-you page, then choose **Save and turn on**. Nobody is added to your list before this.
-9. Choose **Back to signups** and press **Health** to check the settings, then fill in the form yourself with the box ticked.
+9. Fill in the form yourself, with the box ticked.
 
 == Frequently Asked Questions ==
 
 = Do people have to tick a box? =
 
-Yes, and it has to be their choice. If they leave it empty, nothing about them goes to EmailOctopus.
+Yes, and it has to be their choice.
 
-The plugin only accepts Jetpack's checkbox or consent field, and only if people are free to leave the box empty. It won't use a box that's required, or one that's already ticked when the form opens. For the consent field, set "Permission to email" to "Add a privacy checkbox". The other choice has no box, and counts everyone who sends the form.
+The plugin only accepts Jetpack's checkbox or consent field, and only if people are free to leave the box empty. It won't use a box that's required, or one that's already ticked when the form opens. For the consent field, set "Permission to email" to "Add a privacy checkbox".
 
 The plugin can't judge the wording beside the box. What your form says, and following the law where you and your visitors are, is up to you.
 
@@ -89,7 +89,7 @@ EmailOctopus then emails a link to each new person. They're on your list as "Pen
 
 They aren't added again, and their details in EmailOctopus don't change. Your thank-you page shows them the same message as someone new.
 
-You can write a different message for them, but it can reveal who's on your mailing list, because a malicious actor only has to sign up with someone else's address to find out. This is called enumeration.
+You can write a different message for them, but then anyone can find out if a person is on your list by signing up with that person's address.
 
 Someone who unsubscribed is added back if they tick the box again. If your list uses double opt-in, they have to confirm first.
 
@@ -97,35 +97,23 @@ Someone who unsubscribed is added back if they tick the box again. If your list 
 
 Yes, as long as **Save responses** is on for your Jetpack form, which it is unless you turn it off. With it off, Jetpack deletes each response after about a day.
 
-The saved response shows when someone sent the form and what they ticked. The plugin saves the ID of the list they asked to join, and whether the signup worked, with that response in your site's database. Those two don't appear on Jetpack's screens.
+The saved response shows when someone sent the form and what they ticked. The plugin adds the ID of the list they asked to join, and whether the signup worked.
 
-If you delete the response, you delete the whole record, so keep it if you may need to show that someone agreed.
-
-= Why isn't my form in the settings? =
-
-It has to be listed in **Jetpack → Forms**, and published. If you built it into a page with an older version of Jetpack, make it again there and swap it in.
+Keep the response if you may need to show that someone agreed. Deleting it deletes the whole record.
 
 = Why aren't people being added? =
 
-Press **Health** next to the signup. It checks your form, your thank-you page, your field choices and your connection to EmailOctopus, and doesn't add anyone to your list. A common cause is a missing thank-you page.
+Press **Health** next to the signup. It checks your form, your thank-you page, your field choices and your connection to EmailOctopus, and doesn't add anyone to your list.
 
-If you've changed the form and your site uses a page cache, clear the cache. Visitors may still be using the old version of the form.
-
-= Does it add everyone who has already filled in my form? =
-
-No. It only works on messages sent after you've set it up.
-
-= Does it work with RAN Turnstile for Jetpack Forms? =
-
-Yes. Turnstile checks the visitor first, so a bot that it stops never reaches your list.
+If you've changed the form and your site uses a page cache, clear the cache.
 
 = Does it work on multisite? =
 
-Yes. Each site has its own settings and its own EmailOctopus key. To activate the plugin for the whole network, activate Jetpack for the network first.
+Yes. Each site has its own settings and its own EmailOctopus key.
 
 = What happens if I delete the plugin? =
 
-Your forms go back to being ordinary Jetpack forms. The plugin removes its settings, and its notes about who signed up from your saved responses, on every site if you use a network. Your responses, your EmailOctopus key and the people on your list all stay.
+The plugin removes its settings, and its notes about who signed up from your saved responses. Your responses, your EmailOctopus key and the people on your list all stay.
 
 == External services ==
 
@@ -142,7 +130,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 
 == Source code ==
 
-`assets/ran-collapsible-card.js` is minified. It's built from `src/ran-collapsible-card.js` and WordPress's own `@wordpress/ui` package. The source and the build command are [on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms).
+`assets/ran-collapsible-card.js` is minified. Its source and build command are [on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms).
 
 == Screenshots ==
 
@@ -153,29 +141,15 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 == Changelog ==
 
 = 2.4.0 =
-* The plugin now uses version 2 of EmailOctopus's API. If EmailOctopus labels your API key "legacy", create a new one there and save it in the EmailOctopus plugin. Until you do, nobody new is added to your list.
-* You can choose any list in your account, without making an EmailOctopus form for it first.
-* A box only counts as a yes if people are free to leave it empty. If your form's box can't be used, the settings say what to change.
-* A link to your page can't tick the box for someone. It always starts empty.
-* If a value doesn't fit its EmailOctopus field, such as a word in a number field, it's left out and the person is still added.
-* If someone ticks several choices in a field you've matched, all of them are sent, not only the first.
-* A ticked signup box now works on sites that aren't in English. Before, people who ticked it there may not have been added.
-* People are now added when they use an old, cached copy of your page. Before, they weren't after about a day, and nothing told you.
-* Fields are no longer missed because their label has a comma or other punctuation in it.
-* Setting up a signup is now three short steps on one page. The plugin matches the fields it's sure of for you to check, and nobody is added to your list until you save the last step.
-* When you add a signup, a form that's already set up links to its settings.
-* If you change a form or list so that your choices no longer fit, the settings say what to fix. Your saved choices stay until you change them.
-* What the settings called an "integration profile" is now a "signup".
-* The list of signups shows the names of your forms and lists, and an EmailOctopus list without a name appears as "Untitled".
-* Deleting the plugin now removes its settings, and its notes about who signed up, on every site if you use a network.
-* Someone who unsubscribed can now join again by ticking the box. Before, they were told they'd subscribed but weren't put back on the list.
-* Each saved form response now notes which list the person asked to join, even if you change the signup's list later.
-* People already on your list see the same message as someone new, so the message doesn't give away who's on it.
-* There's suggested wording for your privacy policy under Settings → Privacy → Policy Guide, and the ready-made form has a privacy note under its box.
-* The plugin has a new logo, and its settings page has a new header and colors.
-* In high contrast mode, the settings page now shows which tab you're on.
-* If you can open settings for more than one of our plugins, they're now together under RAN Apps in the sidebar.
-* Tested with WordPress 7.2.
+* The plugin needs a new API key if EmailOctopus labels yours "legacy". Until you replace it, nobody new is added to your list.
+* You can choose any list in your account.
+* Setting up a signup is now three short steps on one page.
+* A box only counts as a yes if people are free to leave it empty. If yours can't be used, the settings say what to change.
+* People are no longer missed on sites that aren't in English, or when they use an old, cached copy of your page.
+* Field labels can be in any alphabet, such as Cyrillic or Japanese.
+* Someone who unsubscribed can join again by ticking the box.
+* The health check says when Jetpack's forms are turned off, and its results can be translated.
+* If your API key is missing, the settings say where to add it.
 
 See the [full history on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms/blob/main/CHANGELOG.md).
 

@@ -57,6 +57,6 @@ final class Plugin {
 			) .
 			'</p>';
 
-		wp_add_privacy_policy_content( 'RAN EmailOctopus for Jetpack Forms', $content );
+		wp_add_privacy_policy_content( __( 'RAN EmailOctopus for Jetpack Forms', 'ran-emailoctopus-jetpack-forms' ), $content );
 	}
 }

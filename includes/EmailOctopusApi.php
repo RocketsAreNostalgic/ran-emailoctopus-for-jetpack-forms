@@ -42,6 +42,20 @@ final class EmailOctopusApi {
 	}
 
 	/**
+	 * Say that the API key is missing, and where to add it.
+	 *
+	 * @return string Translated text that ends with the address to go to.
+	 */
+	public static function describe_missing_key(): string {
+		// The official plugin sets this constant when it's active.
+		return defined( 'EMAILOCTOPUS_VERSION' )
+			/* translators: %s: address of the EmailOctopus plugin's settings. */
+			? sprintf( __( 'Your EmailOctopus API key is missing. Add it in the official EmailOctopus plugin\'s settings: %s', 'ran-emailoctopus-jetpack-forms' ), admin_url( 'admin.php?page=emailoctopus-settings' ) )
+			/* translators: %s: address of a search for the EmailOctopus plugin. */
+			: sprintf( __( 'Your EmailOctopus API key is missing. This plugin uses the key saved in the official EmailOctopus plugin, so install and activate that, then add your key in its settings: %s', 'ran-emailoctopus-jetpack-forms' ), admin_url( 'plugin-install.php?tab=search&s=emailoctopus' ) );
+	}
+
+	/**
 	 * Get the account's lists.
 	 *
 	 * @return list<array{id:string,name:string}>|\WP_Error Lists, or why they couldn't be read.
@@ -180,7 +194,7 @@ final class EmailOctopusApi {
 		$api_key = self::get_api_key();
 
 		if ( '' === $api_key ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_emailoctopus_missing_api_key', __( 'EmailOctopus API key is missing.', 'ran-emailoctopus-jetpack-forms' ) );
+			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_emailoctopus_missing_api_key', self::describe_missing_key() );
 		}
 
 		$arguments = array(

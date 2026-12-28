@@ -49,7 +49,6 @@ final class Admin {
 		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_delete_profile', array( __CLASS__, 'delete_profile' ) );
 		add_action( 'admin_post_ran_emailoctopus_jetpack_forms_run_health_check', array( __CLASS__, 'run_health_check' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_FILE ), array( __CLASS__, 'plugin_action_links' ) );
-		add_filter( 'plugin_row_meta', array( __CLASS__, 'plugin_row_meta' ), 10, 2 );
 	}
 
 	/**
@@ -66,7 +65,7 @@ final class Admin {
 		wp_enqueue_style( self::SHELL_STYLE_HANDLE, RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-admin-shell.css', array(), RAN_EMAILOCTOPUS_JETPACK_FORMS_VERSION );
 		wp_enqueue_style( self::UI_STYLE_HANDLE, RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-emailoctopus-ui.css', array(), RAN_EMAILOCTOPUS_JETPACK_FORMS_VERSION );
 		wp_enqueue_style( self::CARD_HANDLE, RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-collapsible-card.css', array(), RAN_EMAILOCTOPUS_JETPACK_FORMS_VERSION );
-		wp_enqueue_script( self::CARD_HANDLE, RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-collapsible-card.js', array( 'wp-element' ), RAN_EMAILOCTOPUS_JETPACK_FORMS_VERSION, true );
+		wp_enqueue_script( self::CARD_HANDLE, RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-collapsible-card.js', array( 'wp-compose', 'wp-element', 'wp-primitives' ), RAN_EMAILOCTOPUS_JETPACK_FORMS_VERSION, true );
 		wp_enqueue_style( self::ADMIN_STYLE_HANDLE, RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_URL . 'assets/admin.css', array( self::SHELL_STYLE_HANDLE, self::UI_STYLE_HANDLE, self::CARD_HANDLE ), RAN_EMAILOCTOPUS_JETPACK_FORMS_VERSION );
 	}
 
@@ -100,26 +99,6 @@ final class Admin {
 			$links,
 			sprintf( '<a href="%s">%s</a>', esc_url( self::page_url() ), esc_html__( 'Settings', 'ran-emailoctopus-jetpack-forms' ) )
 		);
-		return $links;
-	}
-
-	/**
-	 * Add a link to the RAN GitHub page under this plugin's description on the Plugins screen.
-	 *
-	 * Another plugin's filter can pass on something unexpected, so there are no native types.
-	 *
-	 * @param array<int|string,string> $links Existing links.
-	 * @param string                   $plugin_file Plugin the row is for.
-	 * @return array<int|string,string> Links, unchanged for other plugins.
-	 */
-	public static function plugin_row_meta( $links, $plugin_file ) {
-		if ( plugin_basename( RAN_EMAILOCTOPUS_JETPACK_FORMS_PLUGIN_FILE ) === $plugin_file ) {
-			$links[] = sprintf(
-				'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
-				esc_url( 'https://github.com/RocketsAreNostalgic/' ),
-				esc_html__( 'RAN GitHub', 'ran-emailoctopus-jetpack-forms' )
-			);
-		}
 		return $links;
 	}
 
@@ -289,7 +268,7 @@ final class Admin {
 	 *
 	 * @param 'forms'|'fields'|'outcome' $step Step that was saved.
 	 * @param string                     $profile_id Profile UUID, or an empty string for a new profile.
-	 * @param array<int|string,mixed>    $input Submitted values, not yet sanitized.
+	 * @param array<int|string,mixed>    $input Values from posted_profile_input().
 	 * @param string|\WP_Error           $result UUID of the saved profile, or why it wasn't saved.
 	 * @return void
 	 */
@@ -450,7 +429,7 @@ final class Admin {
 						}
 						?>
 					</td>
-					<td data-colname="<?php echo esc_attr( $columns['health'] ); ?>"><?php echo esc_html( $current ? ucfirst( (string) $health['overall'] ) : ( false === $health ? __( 'Not checked', 'ran-emailoctopus-jetpack-forms' ) : __( 'Stale', 'ran-emailoctopus-jetpack-forms' ) ) ); ?></td>
+					<td data-colname="<?php echo esc_attr( $columns['health'] ); ?>"><?php echo esc_html( $current ? self::health_state( (string) $health['overall'] ) : ( false === $health ? __( 'Not checked', 'ran-emailoctopus-jetpack-forms' ) : __( 'Stale', 'ran-emailoctopus-jetpack-forms' ) ) ); ?></td>
 					<td data-colname="<?php echo esc_attr( $columns['actions'] ); ?>"><div class="ran-actions">
 						<?php
 						self::render_row_link(
@@ -698,7 +677,7 @@ final class Admin {
 				: sprintf( __( 'Step %1$d is saved, but people can\'t join yet. %2$s', 'ran-emailoctopus-jetpack-forms' ), $number + 1, $problem );
 		}
 		?>
-		<div class="notice notice-<?php echo esc_attr( $type ); ?> is-dismissible inline" <?php echo array() === $left && null === $rejected ? 'id="ran-next" tabindex="-1"' : 'id="ran-step-notice"'; ?>><p><?php echo esc_html( $message ); ?></p></div>
+		<div class="notice notice-<?php echo esc_attr( $type ); ?> is-dismissible inline" <?php echo array() === $left && null === $rejected ? 'id="ran-next" tabindex="-1"' : 'id="ran-step-notice"'; ?>><p><?php echo wp_kses_post( make_clickable( esc_html( $message ) ) ); ?></p></div>
 		<?php
 	}
 
@@ -732,7 +711,7 @@ final class Admin {
 	 * @param IntegrationProfile|null                                                                   $profile Profile, or null for a new one.
 	 * @param list<array{id:string,name:string}>|\WP_Error                                              $lists EmailOctopus lists, or why they couldn't be read.
 	 * @param list<array{tag:string,type:string,label:string}>|\WP_Error                                $custom_fields Fields in the profile's list, or why they couldn't be read.
-	 * @param array<int|string,mixed>|null                                                              $input Values that were just refused, not yet sanitized, or null.
+	 * @param array<int|string,mixed>|null                                                              $input Values that were just refused, or null.
 	 * @return void
 	 */
 	private static function render_step_form( string $step, array $check, ?IntegrationProfile $profile, array|\WP_Error $lists, array|\WP_Error $custom_fields, ?array $input ): void {
@@ -927,10 +906,10 @@ final class Admin {
 				<?php if ( is_wp_error( $health ) ) : ?>
 					<?php self::render_error_box( $health->get_error_message() ); ?>
 				<?php else : ?>
-					<p><strong><?php esc_html_e( 'State:', 'ran-emailoctopus-jetpack-forms' ); ?></strong> <?php echo esc_html( ucfirst( (string) $health['overall'] ) ); ?></p>
+					<p><strong><?php esc_html_e( 'State:', 'ran-emailoctopus-jetpack-forms' ); ?></strong> <?php echo esc_html( self::health_state( (string) $health['overall'] ) ); ?></p>
 					<ul>
 					<?php foreach ( (array) $health['checks'] as $check ) : ?>
-						<li class="ran-health-<?php echo esc_attr( sanitize_html_class( (string) ( $check['status'] ?? '' ) ) ); ?>"><strong><?php echo esc_html( (string) ( $check['label'] ?? '' ) ); ?>:</strong> <?php echo esc_html( (string) ( $check['message'] ?? '' ) ); ?></li>
+						<li class="ran-health-<?php echo esc_attr( sanitize_html_class( (string) ( $check['status'] ?? '' ) ) ); ?>"><strong><?php echo esc_html( (string) ( $check['label'] ?? '' ) ); ?>:</strong> <?php echo wp_kses_post( make_clickable( esc_html( (string) ( $check['message'] ?? '' ) ) ) ); ?></li>
 					<?php endforeach; ?>
 					</ul>
 				<?php endif; ?>
@@ -939,6 +918,21 @@ final class Admin {
 			</div>
 		</section>
 		<?php
+	}
+
+	/**
+	 * Get the word for a health state.
+	 *
+	 * @param string $state State from HealthCheck.
+	 * @return string Translated word.
+	 */
+	private static function health_state( string $state ): string {
+		return match ( $state ) {
+			'healthy'    => _x( 'Healthy', 'health of a signup', 'ran-emailoctopus-jetpack-forms' ),
+			'degraded'   => _x( 'Degraded', 'health of a signup', 'ran-emailoctopus-jetpack-forms' ),
+			'incomplete' => _x( 'Incomplete', 'health of a signup', 'ran-emailoctopus-jetpack-forms' ),
+			default      => _x( 'Broken', 'health of a signup', 'ran-emailoctopus-jetpack-forms' ),
+		};
 	}
 
 	/**
@@ -1256,7 +1250,7 @@ final class Admin {
 		</select></p>
 		<p class="description" id="ran-profile-destination-description"><?php esc_html_e( 'Turn on double opt-in for your list in EmailOctopus if you want people to confirm by email before they’re subscribed. We recommend it if you have readers in the UK or EU, and to stop someone signing up another person’s address.', 'ran-emailoctopus-jetpack-forms' ); ?></p>
 		<?php if ( is_wp_error( $lists ) ) : ?>
-			<p class="description"><?php echo esc_html( $lists->get_error_message() ); ?></p>
+			<p class="description"><?php echo wp_kses_post( make_clickable( esc_html( $lists->get_error_message() ) ) ); ?></p>
 			<?php
 		endif;
 	}
@@ -1300,7 +1294,7 @@ final class Admin {
 		}
 
 		if ( is_wp_error( $custom_fields ) ) {
-			echo '<div class="notice notice-warning inline"><p>' . esc_html( $custom_fields->get_error_message() ) . ' ' . esc_html__( 'Your saved matches haven\'t changed.', 'ran-emailoctopus-jetpack-forms' ) . '</p></div>';
+			echo '<div class="notice notice-warning inline"><p>' . wp_kses_post( make_clickable( esc_html( $custom_fields->get_error_message() ) ) ) . ' ' . esc_html__( 'Your saved matches haven\'t changed.', 'ran-emailoctopus-jetpack-forms' ) . '</p></div>';
 		}
 
 		if ( '' === $email ) {
@@ -1426,20 +1420,19 @@ final class Admin {
 	/**
 	 * Pick out the step 1 values, and split the destination menu's value into a type and ID.
 	 *
-	 * @param array<int|string,mixed> $input Submitted profile values, not yet sanitized.
+	 * @param array<int|string,mixed> $input Values from posted_profile_input().
 	 * @return array{label:string,form_ids:mixed,destination:array{type:string,id:string}} Step 1 values.
 	 */
 	private static function forms_input( array $input ): array {
-		$value = sanitize_text_field( (string) ( $input['destination_value'] ?? self::destination_value( $input['destination'] ?? array() ) ) );
-		$type  = '';
-		$id    = '';
-		if ( preg_match( '/^list:(.+)$/', $value, $matches ) ) {
+		$type = '';
+		$id   = '';
+		if ( preg_match( '/^list:(.+)$/', $input['destination_value'], $matches ) ) {
 			$type = 'list';
-			$id   = sanitize_text_field( $matches[1] );
+			$id   = $matches[1];
 		}
 		return array(
-			'label'       => (string) ( $input['label'] ?? '' ),
-			'form_ids'    => $input['form_ids'] ?? array(),
+			'label'       => $input['label'],
+			'form_ids'    => $input['form_ids'],
 			'destination' => array(
 				'type' => $type,
 				'id'   => $id,
@@ -1472,7 +1465,7 @@ final class Admin {
 	 * Get the step and values from a save that was refused, once, so they don't have to be typed again.
 	 *
 	 * @param string $profile_id Profile UUID, or an empty string for a new profile.
-	 * @return array{profile_id:string,section:string,input:array<int|string,mixed>,message:string}|null Record with input that isn't sanitized yet, or null if there is none.
+	 * @return array{profile_id:string,section:string,input:array<int|string,mixed>,message:string}|null Record, or null if there is none.
 	 */
 	private static function take_rejected_step( string $profile_id ): ?array {
 		$state = self::rejected_state();
@@ -1489,7 +1482,7 @@ final class Admin {
 	 * @param \WP_Error               $error Why it was refused.
 	 * @param string                  $profile_id Profile UUID, or an empty string for a new profile.
 	 * @param string                  $section Part of the page it came from.
-	 * @param array<int|string,mixed> $input Submitted values, not yet sanitized.
+	 * @param array<int|string,mixed> $input Values from posted_profile_input().
 	 * @param string                  $view View to return to.
 	 * @return void
 	 */
@@ -1543,12 +1536,40 @@ final class Admin {
 	}
 
 	/**
-	 * Get the submitted profile values. Settings sanitizes them before they're saved.
+	 * Read and clean the profile values an administrator submitted.
 	 *
-	 * @return array<int|string,mixed> Values, or an empty array if there are none.
+	 * Only the fields on the three steps are read. A list sent in place of text counts as empty.
+	 *
+	 * @return array{label:string,form_ids:list<int>,destination_value:string,email_source:string,consent_source:string,field_map:array<int|string,array{source:string,transform:string}>,success_page_id:int,messages:array{pending:string,subscribed:string,existing:string,failed:string}} Values, empty where a step doesn't have the field.
 	 */
 	private static function posted_profile_input(): array {
-		return isset( $_POST['profile'] ) && is_array( $_POST['profile'] ) ? wp_unslash( $_POST['profile'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Every caller verifies its action-specific nonce first.
+		$posted    = isset( $_POST['profile'] ) && is_array( $_POST['profile'] ) ? map_deep( wp_unslash( $_POST['profile'] ), 'sanitize_textarea_field' ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Every caller verifies its action-specific nonce first.
+		$text      = static fn( string $name ) => sanitize_text_field( $posted[ $name ] ?? '' );
+		$message   = static fn( string $name ) => sanitize_textarea_field( $posted['messages'][ $name ] ?? '' );
+		$field_map = array();
+
+		foreach ( is_array( $posted['field_map'] ?? null ) ? $posted['field_map'] : array() as $tag => $mapping ) {
+			$field_map[ sanitize_text_field( (string) $tag ) ] = array(
+				'source'    => sanitize_text_field( $mapping['source'] ?? '' ),
+				'transform' => sanitize_text_field( $mapping['transform'] ?? '' ),
+			);
+		}
+
+		return array(
+			'label'             => $text( 'label' ),
+			'form_ids'          => array_values( wp_parse_id_list( $posted['form_ids'] ?? array() ) ),
+			'destination_value' => $text( 'destination_value' ),
+			'email_source'      => $text( 'email_source' ),
+			'consent_source'    => $text( 'consent_source' ),
+			'field_map'         => $field_map,
+			'success_page_id'   => absint( $text( 'success_page_id' ) ),
+			'messages'          => array(
+				'pending'    => $message( 'pending' ),
+				'subscribed' => $message( 'subscribed' ),
+				'existing'   => $message( 'existing' ),
+				'failed'     => $message( 'failed' ),
+			),
+		);
 	}
 
 	/**
@@ -1557,8 +1578,8 @@ final class Admin {
 	 * @return int Revision, or 0 if it isn't a positive whole number.
 	 */
 	private static function posted_revision(): int {
-		$value = isset( $_POST['profile_revision'] ) ? wp_unslash( $_POST['profile_revision'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Every caller verifies its action-specific nonce first.
-		return is_scalar( $value ) && preg_match( '/^[1-9]\d*$/', (string) $value ) ? (int) $value : 0;
+		$value = isset( $_POST['profile_revision'] ) ? sanitize_text_field( wp_unslash( $_POST['profile_revision'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Every caller verifies its action-specific nonce first.
+		return preg_match( '/^[1-9]\d*$/', $value ) ? (int) $value : 0;
 	}
 
 	/**
@@ -1701,10 +1722,10 @@ final class Admin {
 	/**
 	 * Show an error message on the page.
 	 *
-	 * @param string $message Message, escaped here.
+	 * @param string $message Message, escaped here. An address in it becomes a link.
 	 * @return void
 	 */
 	private static function render_error_box( $message ): void {
-		echo '<div class="notice notice-error inline"><p>' . esc_html( $message ) . '</p></div>';
+		echo '<div class="notice notice-error inline"><p>' . wp_kses_post( make_clickable( esc_html( $message ) ) ) . '</p></div>';
 	}
 }

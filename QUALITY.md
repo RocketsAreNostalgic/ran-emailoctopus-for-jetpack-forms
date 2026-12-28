@@ -27,10 +27,10 @@ pnpm release:verify
 ```
 
 - `composer check` covers the shared page header, coding standards, PHP syntax, and PHPStan at level 5. It also tests the checks themselves, such as that every PHP file is included.
-- `pnpm check` covers `package.json`, JavaScript, styles, formatting and the release workflow. It also checks that the card styles in `assets/` match `@wordpress/ui`. If they don't, run `pnpm run build:ui` and commit both files it writes. The built collapsible card is checked too, and `pnpm run build:card` updates it.
+- `pnpm check` covers `package.json`, JavaScript, styles, formatting and the release workflow. It also checks that the card styles in `assets/` match `@wordpress/ui`. If they don't, run `pnpm run build:ui` and commit both files it writes. The built collapsible card is checked too, and `pnpm run build:card` updates it. The card uses WordPress's own React, `wp-compose` and `wp-primitives`, so a new version of `@wordpress/ui` can only use what the oldest supported WordPress has in them.
 - Nothing tests the collapsible card's script automatically. After changing or rebuilding it, open a signup in a browser, and check that each step opens and closes, that saving one moves you to the next, and that a step still works with the script blocked.
 - `pnpm check:generated` updates the translation template, and fails if that changes it. The template records line numbers, so run this after any PHP change and commit the result.
-- `pnpm release:verify` builds the plugin ZIP twice in a temporary folder, and checks its contents and that both copies are identical.
+- `pnpm release:verify` builds the plugin ZIP twice in a temporary folder, and checks its contents and that both copies are identical. It fails if the ZIP has a Markdown or JSON file in it, because WordPress uses neither, or if `readme.txt` is 10,000 bytes or more, because WordPress.org may not read all of it.
 
 `composer standards:fix` fixes most PHP formatting problems for you, and `pnpm format` does the same for everything else.
 

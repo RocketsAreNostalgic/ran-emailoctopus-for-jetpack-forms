@@ -30,6 +30,11 @@ final class EmailOctopusFieldMapper {
 	const EMAIL_SOURCE_FIELD_TYPES = array( 'email' );
 
 	/**
+	 * Start of the key given to a label that has no letters from a to z, and no digits.
+	 */
+	const HASHED_KEY_PREFIX = 'label_';
+
+	/**
 	 * Get the ways a submitted value can be changed before it's sent.
 	 *
 	 * @return array<string,string> Translated labels keyed by transform.
@@ -194,7 +199,7 @@ final class EmailOctopusFieldMapper {
 	 *
 	 * @param array<int,int> $form_ids Saved form IDs.
 	 * @param string         $source Key of the field.
-	 * @return string Label on the first form that has the field. If none does, the key in words.
+	 * @return string Label on the first form that has the field. If none does, a description of the key.
 	 */
 	public static function get_source_label( $form_ids, string $source ): string {
 		foreach ( self::get_source_field_matrix( $form_ids ) as $fields ) {
@@ -205,7 +210,27 @@ final class EmailOctopusFieldMapper {
 			}
 		}
 
-		return str_replace( '_', ' ', $source );
+		return self::describe_missing_source( $source );
+	}
+
+	/**
+	 * Name a saved field that isn't on a form any more, from its key.
+	 *
+	 * @param string $source Key of the field.
+	 * @return string The key in words, or a translated description if the key is a hash.
+	 */
+	private static function describe_missing_source( string $source ): string {
+		return self::is_hashed_key( $source ) ? __( 'renamed or removed field', 'ran-emailoctopus-jetpack-forms' ) : str_replace( '_', ' ', $source );
+	}
+
+	/**
+	 * Whether a key is a hash, which says nothing about the label it came from.
+	 *
+	 * @param string $source Key of a field.
+	 * @return bool True for a key made from a label with no letters from a to z, and no digits.
+	 */
+	public static function is_hashed_key( string $source ): bool {
+		return 1 === preg_match( '/^' . self::HASHED_KEY_PREFIX . '[0-9a-f]{12}$/', $source );
 	}
 
 	/**
@@ -483,18 +508,24 @@ final class EmailOctopusFieldMapper {
 	/**
 	 * Turn a label or key into the plain form used to compare them.
 	 *
-	 * Only the letters a to z and digits are kept, so a label with none of them gives an
-	 * empty key.
+	 * Only the letters a to z and digits are kept. A label with none of them, such as one in
+	 * Russian or Japanese, gets a short hash of its own letters instead.
 	 *
-	 * @param string $value Label or key.
-	 * @return string Lowercase key with underscores.
+	 * @param string $value Label or key. A key stays as it is.
+	 * @return string Lowercase key with underscores, or an empty string if there was nothing in the label.
 	 */
 	public static function normalize_source_key( $value ): string {
-		$value = strtolower( trim( $value ) );
-		$value = preg_replace( '/[^a-z0-9]+/', '_', $value );
-		$value = is_string( $value ) ? trim( $value, '_' ) : '';
+		$value = trim( $value );
+		$key   = trim( (string) preg_replace( '/[^a-z0-9]+/', '_', strtolower( $value ) ), '_' );
 
-		return $value;
+		if ( '' !== $key || '' === $value ) {
+			return $key;
+		}
+
+		// Spaces and punctuation don't count here either, unless the label has nothing else.
+		$letters = trim( (string) preg_replace( '/[^\p{L}\p{M}\p{N}]+/u', '_', $value ), '_' );
+
+		return self::HASHED_KEY_PREFIX . substr( md5( '' !== $letters ? $letters : $value ), 0, 12 );
 	}
 
 	/**
@@ -645,7 +676,7 @@ final class EmailOctopusFieldMapper {
 			'kind'          => $kind,
 			'tag'           => $tag,
 			'source'        => $source,
-			'label'         => $indexed[ $source ]['label'] ?? str_replace( '_', ' ', $source ),
+			'label'         => $indexed[ $source ]['label'] ?? self::describe_missing_source( $source ),
 			'reason'        => $reason,
 			'expected_type' => $expected_label,
 			'actual_type'   => $actual_type,
@@ -675,7 +706,7 @@ final class EmailOctopusFieldMapper {
 	/**
 	 * Add the fields in a block, and in the blocks inside it, to the ones found so far.
 	 *
-	 * A field whose label gives an empty key is skipped, so it can't be chosen in the settings.
+	 * A field without a label is skipped, so it can't be chosen in the settings.
 	 *
 	 * @param array<string,mixed>                                                                          $block Parsed block data.
 	 * @param array<int|string,array{key:string,label:string,type:string,refusal:string,ambiguous:string}> $fields Fields found so far, by key.
