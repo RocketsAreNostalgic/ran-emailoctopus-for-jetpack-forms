@@ -324,6 +324,24 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Health_Check_Test extends WP_Un
 	}
 
 	/**
+	 * A failure counts while Jetpack still has the response, even if the form doesn't save responses.
+	 *
+	 * @return void
+	 */
+	public function test_failure_on_a_form_that_does_not_save_responses_is_counted() {
+		register_post_status( 'jp-temp-feedback', array( 'exclude_from_search' => true ) );
+		$form_id = $this->create_saved_form( 'Alpha form' );
+		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $this->create_success_page(), 'list-alpha' ) ) );
+		$this->create_response( $form_id, 'failed', array( 'code' => 'http_request_failed' ), '-1 minute', 'jp-temp-feedback' );
+
+		$row = $this->run_and_find_failures();
+		unset( $GLOBALS['wp_post_statuses']['jp-temp-feedback'] );
+
+		$this->assertSame( 'warning', $row['status'] );
+		$this->assertStringStartsWith( '1 signup failed in the last 30 days, on ', $row['message'] );
+	}
+
+	/**
 	 * Text from EmailOctopus or a connection error is never shown, because it could have an address in it.
 	 *
 	 * @testWith ["ran_emailoctopus_for_jetpack_forms_emailoctopus_refused", "EmailOctopus refused the signup"]

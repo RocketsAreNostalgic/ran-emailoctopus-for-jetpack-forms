@@ -1050,85 +1050,85 @@ msgstr ""
 msgid "The configured EmailOctopus list resolves through the provider API."
 msgstr ""
 
-#: includes/HealthCheck.php:512
+#: includes/HealthCheck.php:513
 msgid "Recent signups"
 msgstr ""
 
-#: includes/HealthCheck.php:527
+#: includes/HealthCheck.php:528
 msgid "None of the form responses saved in the last 30 days has a failed signup."
 msgstr ""
 
 #. translators: 1: number of signups, 2: date of the latest one, 3: why it failed, as a sentence.
-#: includes/HealthCheck.php:532
+#: includes/HealthCheck.php:533
 #, php-format
 msgid "%1$s signup failed in the last 30 days, on %2$s. %3$s"
 msgid_plural "%1$s signups failed in the last 30 days. The latest was on %2$s. %3$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/HealthCheck.php:538
-msgid "Anyone affected ticked the box but may not be on your list. You can find their answers in Jetpack’s form responses, and add them to the list yourself."
-msgstr ""
-
-#: includes/HealthCheck.php:553
-msgid "EmailOctopus refused the signup, most likely because of the email address."
+#: includes/HealthCheck.php:539
+msgid "Anyone affected ticked the box but may not be on your list. If the form saves responses, look for their address in Jetpack’s form responses and add them to the list yourself."
 msgstr ""
 
 #: includes/HealthCheck.php:554
+msgid "EmailOctopus refused the signup, most likely because of the email address."
+msgstr ""
+
+#: includes/HealthCheck.php:555
 msgid "EmailOctopus had a problem and didn't save the signup."
 msgstr ""
 
-#: includes/HealthCheck.php:556
+#: includes/HealthCheck.php:557
 msgid "This site couldn't connect to EmailOctopus."
 msgstr ""
 
-#: includes/HealthCheck.php:557
+#: includes/HealthCheck.php:558
 msgid "The reason isn't known."
 msgstr ""
 
 #. translators: %s: label of a form field.
-#: includes/HealthCheck.php:581
+#: includes/HealthCheck.php:582
 #, php-format
 msgid "source \"%s\" is missing"
 msgstr ""
 
 #. translators: %s: label of a form field.
-#: includes/HealthCheck.php:583
+#: includes/HealthCheck.php:584
 #, php-format
 msgid "source \"%s\" is ambiguous"
 msgstr ""
 
 #. translators: %s: label of a form field.
-#: includes/HealthCheck.php:585
+#: includes/HealthCheck.php:586
 #, php-format
 msgid "source \"%s\" is a box that people aren't free to leave empty"
 msgstr ""
 
 #. translators: %s: label of a form field.
-#: includes/HealthCheck.php:587
+#: includes/HealthCheck.php:588
 #, php-format
 msgid "source \"%s\" has an incompatible field type"
 msgstr ""
 
 #. translators: %s: diagnostic reason code.
-#: includes/HealthCheck.php:594
+#: includes/HealthCheck.php:595
 #, php-format
 msgid "EmailOctopus is skipped because routing is unavailable (%s)."
 msgstr ""
 
 #. translators: %s: diagnostic reason code.
-#: includes/HealthCheck.php:595
+#: includes/HealthCheck.php:596
 msgid "EmailOctopus is skipped because the configured mapping is incomplete."
 msgstr ""
 
 #. translators: %s: semicolon-separated failure descriptions.
-#: includes/HealthCheck.php:598
+#: includes/HealthCheck.php:599
 #, php-format
 msgid "EmailOctopus is skipped because %s."
 msgstr ""
 
 #. translators: 1: active count, 2: selected count, 3: coverage description.
-#: includes/HealthCheck.php:650
+#: includes/HealthCheck.php:651
 #, php-format
 msgid "%1$d of %2$d %3$s."
 msgstr ""
@@ -1270,7 +1270,7 @@ msgid "Your message has been sent, but we could not add you to the newsletter. P
 msgstr ""
 
 #: includes/Settings.php:850
-msgid "Your saved signups can't be read, so nobody is being signed up. Adding a new signup deletes the saved ones. If you want to keep them, restore your settings first."
+msgid "Your saved signups can't be read, so nobody is being signed up. Adding a new signup deletes the saved ones. If you want to keep them, restore them from a backup first."
 msgstr ""
 
 #. translators: %s: form name.

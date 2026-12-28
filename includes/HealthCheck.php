@@ -503,7 +503,8 @@ final class HealthCheck {
 	 *
 	 * Jetpack saves the form as each response's parent, and a form belongs to only one profile. The
 	 * list saved with the response wouldn't do, because two profiles can share one. Spam and
-	 * responses in the Trash aren't counted.
+	 * responses in the Trash aren't counted. A form that doesn't save responses keeps each one for
+	 * about a day, as `jp-temp-feedback`, so its failures are only counted that long.
 	 *
 	 * @param IntegrationProfile $profile Profile with at least one form.
 	 * @return array{status:string,label:string,message:string} Check row.
@@ -513,7 +514,7 @@ final class HealthCheck {
 		$query = new \WP_Query(
 			array(
 				'post_type'       => 'feedback',
-				'post_status'     => 'publish',
+				'post_status'     => array( 'publish', 'jp-temp-feedback' ),
 				'post_parent__in' => $profile->get_form_ids(),
 				'posts_per_page'  => 1,
 				'orderby'         => 'date ID',
@@ -535,7 +536,7 @@ final class HealthCheck {
 			self::describe_failure( get_post_meta( $query->posts[0]->ID, '_ran_emailoctopus_subscription_error', true ) )
 		);
 
-		return self::row( 'warning', $label, $message . ' ' . __( 'Anyone affected ticked the box but may not be on your list. You can find their answers in Jetpack’s form responses, and add them to the list yourself.', 'ran-emailoctopus-for-jetpack-forms' ) );
+		return self::row( 'warning', $label, $message . ' ' . __( 'Anyone affected ticked the box but may not be on your list. If the form saves responses, look for their address in Jetpack’s form responses and add them to the list yourself.', 'ran-emailoctopus-for-jetpack-forms' ) );
 	}
 
 	/**
