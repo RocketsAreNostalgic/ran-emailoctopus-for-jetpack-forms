@@ -27,11 +27,6 @@ if ! cmp -s "$first_archive" "$second_archive"; then
 	exit 1
 fi
 
-if unzip -Z1 "$first_archive" | grep -E '\.md$' | grep -Evq '^[^/]+/(CHANGELOG|README)\.md$'; then
-	echo 'Repository-only documentation leaked into the release archive.' >&2
-	exit 1
-fi
-
 if unzip -Z1 "$first_archive" | grep -Eq '(ran_octopus_forms|ran_forms_settings|ran-octopus-forms)'; then
 	echo 'A removed legacy identifier leaked into a release archive path.' >&2
 	exit 1

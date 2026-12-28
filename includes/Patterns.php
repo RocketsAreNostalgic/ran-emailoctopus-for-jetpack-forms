@@ -89,7 +89,8 @@ final class Patterns {
 		$privacy_url       = get_privacy_policy_url();
 
 		if ( '' !== $privacy_url ) {
-			$privacy_note .= sprintf( ' <a href="%1$s">%2$s</a>', esc_url( $privacy_url ), esc_html__( 'Read our privacy policy', 'ran-emailoctopus-jetpack-forms' ) );
+			/* translators: %s: address of the site's privacy policy. */
+			$privacy_note = sprintf( wp_kses_post( __( 'We use EmailOctopus to send our newsletter. You can unsubscribe at any time. <a href="%s">Read our privacy policy</a>', 'ran-emailoctopus-jetpack-forms' ) ), esc_url( $privacy_url ) );
 		}
 
 		return trim(

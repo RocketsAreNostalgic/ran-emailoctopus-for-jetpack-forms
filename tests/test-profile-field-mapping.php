@@ -5,16 +5,22 @@
  * @package RAN_EmailOctopus_Jetpack_Forms
  */
 
+use Automattic\Jetpack\Forms\ContactForm\Feedback;
 use RAN\EmailOctopusJetpackForms\EmailOctopusApi;
 use RAN\EmailOctopusJetpackForms\EmailOctopusFieldMapper;
 use RAN\EmailOctopusJetpackForms\EmailOctopusSubscriber;
+use RAN\EmailOctopusJetpackForms\FieldSuggestions;
+use RAN\EmailOctopusJetpackForms\HealthCheck;
 use RAN\EmailOctopusJetpackForms\IntegrationResolver;
+use RAN\EmailOctopusJetpackForms\JetpackForms;
 use RAN\EmailOctopusJetpackForms\Settings;
 
 /**
  * Prove mappings and provider resolution remain profile-local.
  */
 class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitTestCase {
+	use RAN_EmailOctopus_Jetpack_Forms_Rendered_Form;
+
 	/**
 	 * Immutable test profile UUID.
 	 */
@@ -164,6 +170,127 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 
 		$this->assertCount( 1, $fields );
 		$this->assertTrue( EmailOctopusFieldMapper::has_submitted_consent( array( $submitted_key => 'Yes' ), array( $box ), $fields[0]['key'] ) );
+	}
+
+	/**
+	 * A label with letters from any alphabet gets a key from all of them, and saving the key keeps it.
+	 *
+	 * @return void
+	 */
+	public function test_labels_in_any_alphabet_have_their_own_key() {
+		$labels = array( 'Новости', 'Имя', 'ニュースレター', 'お名前', '★', '☆', 'Ваш e-mail', 'Новости на e-mail', 'Имя 2' );
+		$keys   = array_map( array( EmailOctopusFieldMapper::class, 'normalize_source_key' ), $labels );
+
+		$this->assertCount( count( $labels ), array_unique( $keys ) );
+
+		foreach ( $keys as $key ) {
+			$this->assertMatchesRegularExpression( '/^label_[0-9a-f]{12}$/', $key );
+			$this->assertSame( $key, EmailOctopusFieldMapper::normalize_source_key( $key ) );
+		}
+
+		$this->assertSame( 'renamed or removed field', EmailOctopusFieldMapper::get_source_label( array(), $keys[0] ) );
+	}
+
+	/**
+	 * Saved profiles depend on these keys, so they can't change.
+	 *
+	 * @return void
+	 */
+	public function test_other_labels_keep_their_key() {
+		$keys = array(
+			'First name' => 'first_name',
+			' E-mail: '  => 'e_mail',
+			'Prénom'     => 'pr_nom',
+			'Größe 2 ©'  => 'gr_e_2',
+			'label_news' => 'label_news',
+			'  '         => '',
+			''           => '',
+		);
+
+		foreach ( $keys as $label => $key ) {
+			$this->assertSame( $key, EmailOctopusFieldMapper::normalize_source_key( (string) $label ), 'Label: ' . $label );
+		}
+	}
+
+	/**
+	 * A form with labels in another alphabet, or with a percent sign, signs people up, from the settings to EmailOctopus.
+	 *
+	 * @dataProvider provide_form_labels
+	 *
+	 * @param array<int,string> $labels Labels of the name field, the email field and the box.
+	 * @return void
+	 */
+	public function test_form_in_another_alphabet_signs_people_up( $labels ) {
+		$fields     = array(
+			'name'     => 'label',
+			'email'    => 'label',
+			'checkbox' => 'option',
+		);
+		$blocks     = '';
+		$all_values = array();
+		$sent       = array();
+
+		foreach ( array_keys( $fields ) as $index => $type ) {
+			$blocks .= '<!-- wp:jetpack/field-' . $type . ' --><div><!-- wp:jetpack/' . $fields[ $type ] . ' ' . serialize_block_attributes( array( 'label' => $labels[ $index ] ) ) . ' /--></div><!-- /wp:jetpack/field-' . $type . ' -->';
+			$sent[]  = array(
+				'label' => $labels[ $index ],
+				'type'  => $type,
+			);
+
+			$all_values[ ( $index + 1 ) . '_' . esc_html( $labels[ $index ] ) ] = array( 'Ada', 'ada@example.com', 'Yes' )[ $index ];
+		}
+
+		$form_id    = self::factory()->post->create(
+			array(
+				'post_type'    => 'jetpack_form',
+				'post_status'  => 'publish',
+				'post_content' => wp_slash( '<!-- wp:jetpack/contact-form --><div>' . $blocks . '</div><!-- /wp:jetpack/contact-form -->' ),
+			)
+		);
+		$custom     = array(
+			'tag'   => 'Name',
+			'type'  => 'text',
+			'label' => $labels[0],
+		);
+		$profile_id = Settings::create_profile(
+			array(
+				'label'       => $labels[0],
+				'form_ids'    => array( $form_id ),
+				'destination' => array(
+					'type' => 'list',
+					'id'   => 'list-one',
+				),
+			)
+		);
+		Settings::update_profile_step( $profile_id, 1, 'fields', FieldSuggestions::get( array( $form_id ), array( $custom ) ) );
+		Settings::update_profile_step( $profile_id, 2, 'outcome', array( 'success_page_id' => self::factory()->post->create( array( 'post_type' => 'page' ) ) ) );
+
+		$api         = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-one', 'List', false, array( $custom ) );
+		$feedback_id = self::factory()->post->create();
+
+		Feedback::$form_ids[ $feedback_id ] = $form_id;
+		$this->send_fields( $feedback_id, $sent );
+		JetpackForms::subscribe_newsletter_opt_in( $feedback_id, array(), '', '', array(), $all_values, array() );
+		$api->stop();
+
+		$this->assertSame( 'subscribed', get_post_meta( $feedback_id, '_ran_emailoctopus_subscription_status', true ) );
+		$this->assertCount( 1, $api->contacts() );
+		$this->assertSame( array( 'Name' => 'Ada' ), $api->contacts()[0]['body']['fields'] );
+		$this->assertContains( 'Configured source "' . html_entity_decode( sanitize_text_field( $labels[2] ), ENT_QUOTES ) . '" is compatible with every routable form in this signup.', array_map( 'html_entity_decode', array_column( HealthCheck::get_profile_summary( $profile_id )['checks'], 'message' ) ) );
+	}
+
+	/**
+	 * Labels of a name field, an email field and a box, with punctuation that Jetpack encodes.
+	 *
+	 * @return array<string,array{array<int,string>}>
+	 */
+	public function provide_form_labels() {
+		return array(
+			'Russian'  => array( array( 'Имя', 'Эл. почта', 'Подпишите меня на новости, «театр» & кино!' ) ),
+			'Japanese' => array( array( 'お名前', 'メールアドレス', 'ニュースレターを受け取る（無料）' ) ),
+			'mixed'    => array( array( 'Имя', 'Ваш e-mail', 'Новости на e-mail, скидка %50' ) ),
+			'Turkish'  => array( array( 'Name', 'E-posta', 'Haberler ve %20 indirim istiyorum' ) ),
+		);
 	}
 
 	/**

@@ -116,6 +116,85 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	}
 
 	/**
+	 * Lists where text is expected count as empty, and fields the page doesn't have are ignored.
+	 *
+	 * @return void
+	 */
+	public function test_unexpected_types_are_treated_as_empty() {
+		$form_id = $this->create_saved_form( 'Bookings' );
+		$this->use_uuid_sequence( array( '10000000-0000-4000-8000-000000000001' ) );
+		$list  = array( 'x' );
+		$_POST = array(
+			'_wpnonce' => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_create_profile' ),
+			'profile'  => array(
+				'label'             => $list,
+				'form_ids'          => array( $list, (string) $form_id ),
+				'destination_value' => $list,
+				'revision'          => '9',
+			),
+		);
+
+		$_REQUEST = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Test request mirrors the nonce-protected POST.
+		Admin::create_profile();
+
+		$profile = Settings::get_profile( '10000000-0000-4000-8000-000000000001' );
+		$this->assertSame( array( 'Bookings', array( $form_id ), 1 ), array( $profile['label'], $profile['form_ids'], $profile['revision'] ) );
+		$this->assertSame( '', $profile['destination']['id'] );
+
+		$steps = array(
+			'fields'  => array(
+				'email_source'   => $list,
+				'consent_source' => $list,
+				'field_map'      => array(
+					'FirstName' => 'x',
+					'LastName'  => array( 'source' => $list ),
+				),
+			),
+			'outcome' => array(
+				'success_page_id' => $list,
+				'messages'        => array( 'pending' => $list ),
+			),
+		);
+
+		foreach ( $steps as $step => $input ) {
+			$_POST    = array(
+				'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_save_' . $step . '_10000000-0000-4000-8000-000000000001' ),
+				'step'             => $step,
+				'profile_id'       => '10000000-0000-4000-8000-000000000001',
+				'profile_revision' => (string) Settings::get_profile( '10000000-0000-4000-8000-000000000001' )['revision'],
+				'profile'          => $input,
+			);
+			$_REQUEST = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Test request mirrors the nonce-protected POST.
+			Admin::save_step();
+		}
+
+		$profile = Settings::get_profile( '10000000-0000-4000-8000-000000000001' );
+		$this->assertSame( array( 3, '', '', array(), 0 ), array( $profile['revision'], $profile['email_source'], $profile['consent_source'], $profile['field_map'], $profile['success_page_id'] ) );
+		$this->assertSame( '', $profile['messages']['pending'] );
+	}
+
+	/**
+	 * The health state is a translated word, and not the plugin's own name for it.
+	 *
+	 * @return void
+	 */
+	public function test_health_state_is_translated() {
+		$profile_id = $this->create_profile( 'Newsletter', array( $this->create_saved_form() ) );
+		$translate  = static fn( $translation, $text, $context ) => 'health of a signup' === $context ? 'Unvollständig' : $translation;
+
+		add_filter( 'gettext_with_context_ran-emailoctopus-jetpack-forms', $translate, 10, 3 );
+		$markup = $this->render_view(
+			array(
+				'view'       => 'health',
+				'profile_id' => $profile_id,
+			)
+		);
+		remove_filter( 'gettext_with_context_ran-emailoctopus-jetpack-forms', $translate );
+
+		$this->assertStringContainsString( '<strong>State:</strong> Unvollständig</p>', $markup );
+	}
+
+	/**
 	 * Stage one preserves every behaviour value already saved in the profile.
 	 *
 	 * @return void

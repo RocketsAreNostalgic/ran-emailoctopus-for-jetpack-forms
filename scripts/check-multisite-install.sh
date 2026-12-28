@@ -29,10 +29,12 @@ fail() {
 	exit 1
 }
 
-# Create profiles and check their routing, then name one after this site. Leave
-# a write lock and a submission result behind too, as an interrupted save and a
-# failed subscription would.
+# Turn on Jetpack's forms, which are off on a new site. Create profiles and check
+# their routing, then name one after this site. Leave a write lock and a
+# submission result behind too, as an interrupted save and a failed subscription
+# would.
 save_site_data() {
+	site "$1" jetpack module activate contact-form
 	site "$1" eval-file "$smoke_script"
 	site "$1" option patch update "$option" profiles "$profile_id" label "$2"
 	site "$1" option update emailoctopus_api_key "$2-key"

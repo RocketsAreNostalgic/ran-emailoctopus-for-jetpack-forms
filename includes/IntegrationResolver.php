@@ -106,6 +106,18 @@ final class IntegrationResolver {
 	}
 
 	/**
+	 * Whether Jetpack's forms are turned on.
+	 *
+	 * Jetpack registers its feedback post type only when they are. Its form block isn't a safe
+	 * sign, because some versions register that either way.
+	 *
+	 * @return bool True if they are. Only right once `init` has run.
+	 */
+	public static function are_forms_on(): bool {
+		return post_type_exists( 'feedback' );
+	}
+
+	/**
 	 * Another name for supports_portable_forms().
 	 *
 	 * @return bool True if Jetpack can identify the form.
@@ -201,6 +213,10 @@ final class IntegrationResolver {
 
 		if ( null === $profile ) {
 			return 'profile_not_configured';
+		}
+
+		if ( ! self::are_forms_on() ) {
+			return 'forms_off';
 		}
 
 		if ( ! self::supports_portable_forms() ) {

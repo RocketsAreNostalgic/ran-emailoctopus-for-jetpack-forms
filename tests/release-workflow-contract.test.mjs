@@ -1,11 +1,23 @@
 /**
- * Checks that the release workflows keep the safeguards they rely on.
+ * Checks that the release workflows keep the safeguards they rely on, and that the check of
+ * the plugin ZIP refuses what it should.
  *
  * It reads the workflow files as text, and doesn't run them.
  */
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 
@@ -69,5 +81,67 @@ test('WordPress.org observes immutable releases', () => {
 	assert.doesNotMatch(
 		read('scripts/deploy-wordpress-org.sh'),
 		/--allow-disabled/
+	);
+});
+
+/**
+ * Runs the archive check on a ZIP with a readme.txt and one other file.
+ *
+ * @param {string} path   Path of the other file inside the plugin's folder.
+ * @param {string} readme Contents of readme.txt.
+ * @return {{status: number, stderr: string}} Exit code and error text.
+ */
+function checkArchive(path, readme) {
+	const slug = 'ran-emailoctopus-jetpack-forms';
+	const directory = mkdtempSync(join(tmpdir(), 'ran-archive-'));
+
+	try {
+		for (const [name, contents] of [
+			['readme.txt', readme],
+			[path, 'text'],
+		]) {
+			const file = join(directory, slug, name);
+			mkdirSync(dirname(file), { recursive: true });
+			writeFileSync(file, contents);
+		}
+
+		spawnSync('zip', ['-rq', 'plugin.zip', slug], { cwd: directory });
+		const { status, stderr } = spawnSync(
+			'sh',
+			[
+				fileURLToPath(
+					new URL('scripts/check-release-archive.sh', root)
+				),
+				join(directory, 'plugin.zip'),
+			],
+			{ encoding: 'utf8' }
+		);
+		return { status, stderr };
+	} finally {
+		rmSync(directory, { recursive: true });
+	}
+}
+
+test('the plugin ZIP has no files WordPress never uses', () => {
+	assert.equal(checkArchive('includes/Plugin.php', 'Text').status, 0);
+
+	for (const path of [
+		'README.md',
+		'CHANGELOG.MD',
+		'notes.markdown',
+		'assets/ran-emailoctopus-ui.json',
+		'includes/generated/ran-admin-shell.provenance.json',
+	]) {
+		const { status, stderr } = checkArchive(path, 'Text');
+		assert.equal(status, 1, path);
+		assert.match(stderr, /WordPress never uses these files/);
+	}
+});
+
+test('readme.txt stays under 10,000 bytes', () => {
+	assert.equal(checkArchive('LICENSE', 'a'.repeat(9999)).status, 0);
+	assert.match(
+		checkArchive('LICENSE', 'a'.repeat(10000)).stderr,
+		/readme\.txt has 10000 bytes/
 	);
 });

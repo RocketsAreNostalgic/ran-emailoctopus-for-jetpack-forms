@@ -10,7 +10,7 @@ RAN EmailOctopus for Jetpack Forms lets people join your EmailOctopus list from 
 
 For example, suppose a small theater has a form for group bookings, with a box that says "Send me news about shows and tickets". A teacher fills it in and ticks the box. The theater gets the inquiry, and the teacher joins its newsletter list. The next person leaves the box empty. The theater gets that inquiry too, and nothing goes to EmailOctopus.
 
-Jetpack still runs the form, sends your notifications and saves the responses. If EmailOctopus can't be reached, you still get the message.
+Jetpack still runs the form, sends your notifications and saves the responses. If EmailOctopus can't be reached, you still get the message, but the signup isn't tried again. Add that person in EmailOctopus yourself.
 
 ## What you need
 
@@ -72,7 +72,7 @@ Developers can change what a signup uses. Each filter receives the saved value, 
 | `ran_emailoctopus_jetpack_forms_emailoctopus_field_map`    | Array of matched fields, keyed by EmailOctopus tag. Each has a `source` (the form field's key) and a `transform`. |
 | `ran_emailoctopus_jetpack_forms_contact_success_url`       | Address of the success page.                                                                                      |
 
-A field's key is its label in lowercase, with anything other than a to z and 0 to 9 replaced by underscores. "First name" becomes `first_name`. If you change the success page's address, the shortcode still only works on the page chosen in the settings.
+A field's key is its label in lowercase, with anything other than a to z and 0 to 9 replaced by underscores. "First name" becomes `first_name`. If the label has letters from another alphabet, as with "Новости" or "Ваш e-mail", or has no letters or digits, the key is `label_` and a short hash of it. If you change the success page's address, the shortcode still only works on the page chosen in the settings.
 
 ## Limits worth knowing first
 
@@ -81,7 +81,7 @@ A field's key is its label in lowercase, with anything other than a to z and 0 t
 - **Only a box that people are free to leave empty counts as a yes:** use a Jetpack checkbox that isn't required and isn't already ticked, or Jetpack's consent field with its **Permission to email** set to **Add a privacy checkbox**. The field's other setting counts everyone who sends the form, so the plugin won't use it. You can't use a dropdown or a set of choices. The box always starts empty, even if a link to the page asks Jetpack to tick it.
 - **The wording beside the box is up to you:** the plugin can't judge it. What your form says, and following the law where you and your visitors are, is your responsibility.
 - **We recommend double opt-in:** it checks that the address works and that its owner wants your emails. It matters most if you have readers in the UK or EU, and it stops someone signing up another person's address. In EmailOctopus, open your list's **Consent & customisation** tab, choose **Double opt-in email** and turn it on. EmailOctopus then emails a link to each new person, who is on your list as "Pending" until they click it. Your success page asks them to look for the email.
-- **Field labels:** each field you use needs its own label, with at least one letter from a to z, or a number, in it. A label written entirely in another alphabet, such as "Новости", can't be chosen in the settings. Forms that share a signup need the same labels, on the same kinds of field.
+- **Field labels:** each field you use needs its own label, in any alphabet. Forms that share a signup need the same labels, on the same kinds of field.
 - **Fields with a set format:** a value that doesn't fit the field in EmailOctopus is left out, and the person is still added. A number field needs a whole number, and a choice has to match one of the choices in your list exactly. A date field needs a date like 2026-12-31, so set the date field on your Jetpack form to that format.
 - **People already on your list:** they aren't added again, and their details in EmailOctopus don't change. By default they see the same message as someone new. A different message can reveal who's on your mailing list, because a malicious actor only has to sign up with someone else's address to find out. This is called enumeration. Someone who unsubscribed is added back if they tick the box again. If your list uses double opt-in, they have to confirm first.
 - **Your record of each signup:** Jetpack's saved response shows when someone sent the form and what they ticked. The plugin saves the ID of the list they asked to join, and whether the signup worked, with that response in your site's database. Those two don't appear on Jetpack's screens. If you delete the response, you delete the whole record, so keep it if you may need to show that someone agreed. Leave **Save responses** on for your form too, or Jetpack deletes each response after about a day.

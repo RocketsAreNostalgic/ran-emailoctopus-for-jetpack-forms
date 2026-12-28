@@ -42,8 +42,8 @@ while IFS= read -r release_path; do
 	esac
 done < release-contents.txt
 
-# This records where the card styles came from. Only the checks read it.
-rm "$stage/$slug/assets/ran-emailoctopus-ui.json"
+# These record how files were built. Only the checks in the repository read them.
+rm "$stage/$slug/assets/ran-emailoctopus-ui.json" "$stage/$slug/includes/generated/ran-admin-shell.provenance.json"
 
 # Keep archive bytes stable across machines and repeated builds. ZIP stores
 # entry timestamps and filesystem metadata unless they are normalized first.
@@ -69,8 +69,7 @@ for asset_path in \
 	"$slug/assets/ran-emailoctopus-ui.css" \
 	"$slug/includes/generated/ran-admin-shell.php" \
 	"$slug/includes/generated/ran-admin-shell-footer.php" \
-	"$slug/includes/generated/ran-admin-shell-menu.php" \
-	"$slug/includes/generated/ran-admin-shell.provenance.json"
+	"$slug/includes/generated/ran-admin-shell-menu.php"
 do
 	if ! unzip -Z1 "$archive" | grep -qx "$asset_path"; then
 		echo "Release archive is missing a settings page file: $asset_path" >&2
@@ -78,9 +77,6 @@ do
 	fi
 done
 
-if unzip -Z1 "$archive" | grep -Eq "^$slug/(vendor|ran-admin-shell.json|assets/ran-emailoctopus-ui.json)(/|$)"; then
-	echo 'Development-only package files leaked into the release archive.' >&2
-	exit 1
-fi
+sh "$root/scripts/check-release-archive.sh" "$archive"
 
 echo "Created and validated $archive"

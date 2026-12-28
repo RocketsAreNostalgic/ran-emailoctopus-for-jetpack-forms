@@ -296,7 +296,7 @@ final class SetupSteps {
 
 		$problems = array(
 			/* translators: 1: form name, 2: label of a field on the form. */
-			'missing'   => __( '“%1$s” no longer has a field called “%2$s”.', 'ran-emailoctopus-jetpack-forms' ),
+			'missing'   => EmailOctopusFieldMapper::is_hashed_key( $failure['source'] ) ? __( '“%1$s” no longer has a field you chose.', 'ran-emailoctopus-jetpack-forms' ) : __( '“%1$s” no longer has a field called “%2$s”.', 'ran-emailoctopus-jetpack-forms' ),
 			/* translators: 1: form name, 2: label of a field on the form. */
 			'ambiguous' => __( '“%1$s” has more than one field called “%2$s”.', 'ran-emailoctopus-jetpack-forms' ),
 		);

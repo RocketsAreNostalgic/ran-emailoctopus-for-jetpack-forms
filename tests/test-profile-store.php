@@ -73,6 +73,36 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Store_Test extends WP_UnitTestCase 
 	}
 
 	/**
+	 * A profile saved by another request, after this one found nothing saved, is kept.
+	 *
+	 * @return void
+	 */
+	public function test_initialization_keeps_a_store_saved_at_the_same_time() {
+		global $wpdb;
+		$saved             = Settings::get_empty_store();
+		$saved['revision'] = 7;
+		delete_option( Settings::OPTION_NAME );
+
+		$other_request = static function ( $query ) use ( &$other_request, $saved, $wpdb ) {
+			if ( str_starts_with( $query, 'INSERT' ) && str_contains( $query, Settings::OPTION_NAME ) ) {
+				remove_filter( 'query', $other_request );
+				$wpdb->insert(
+					$wpdb->options,
+					array(
+						'option_name'  => Settings::OPTION_NAME,
+						'option_value' => maybe_serialize( $saved ),
+					)
+				);
+			}
+			return $query;
+		};
+		add_filter( 'query', $other_request );
+
+		$this->assertFalse( Settings::initialize_store() );
+		$this->assertSame( $saved, get_option( Settings::OPTION_NAME ) );
+	}
+
+	/**
 	 * Accurately cached stores avoid direct insert and cache invalidation work.
 	 *
 	 * @return void

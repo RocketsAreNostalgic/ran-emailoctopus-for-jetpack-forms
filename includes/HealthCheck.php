@@ -121,15 +121,24 @@ final class HealthCheck {
 	}
 
 	/**
-	 * Check what every profile needs: a recent enough Jetpack and an EmailOctopus API key.
+	 * Check what every profile needs: Jetpack's forms, a recent enough Jetpack and an EmailOctopus API key.
 	 *
 	 * @return list<array{status:string,label:string,message:string}> Check rows.
 	 */
 	private static function get_global_prerequisite_checks(): array {
+		$forms_on = IntegrationResolver::are_forms_on();
 		$portable = IntegrationResolver::supports_portable_forms();
 		$api_key  = EmailOctopusApi::get_api_key();
 
 		return array(
+			self::row(
+				$forms_on ? 'pass' : 'error',
+				__( 'Jetpack Forms', 'ran-emailoctopus-jetpack-forms' ),
+				$forms_on
+					? __( 'Jetpack’s forms are turned on.', 'ran-emailoctopus-jetpack-forms' )
+					/* translators: %s: address of Jetpack's list of modules. */
+					: sprintf( __( 'Jetpack’s forms are turned off, so nobody can sign up. Activate Forms in Jetpack’s list of modules: %s', 'ran-emailoctopus-jetpack-forms' ), admin_url( 'admin.php?page=jetpack_modules' ) )
+			),
 			self::row(
 				$portable ? 'pass' : 'error',
 				__( 'Jetpack feedback identity', 'ran-emailoctopus-jetpack-forms' ),
@@ -142,7 +151,7 @@ final class HealthCheck {
 				__( 'EmailOctopus API key', 'ran-emailoctopus-jetpack-forms' ),
 				'' !== $api_key
 					? __( 'The EmailOctopus API key is available.', 'ran-emailoctopus-jetpack-forms' )
-					: __( 'The EmailOctopus API key is missing. Jetpack routing can continue, but EmailOctopus subscriptions are disabled.', 'ran-emailoctopus-jetpack-forms' )
+					: __( 'Your forms still work, but nobody is added to your list.', 'ran-emailoctopus-jetpack-forms' ) . ' ' . EmailOctopusApi::describe_missing_key()
 			),
 		);
 	}
@@ -311,6 +320,7 @@ final class HealthCheck {
 		$messages = array(
 			'target_ownership_conflict'       => __( 'This form is assigned to more than one signup. Routing fails closed for this form only.', 'ran-emailoctopus-jetpack-forms' ),
 			'target_profile_mismatch'         => __( 'This form is owned by another signup. Routing fails closed for this form.', 'ran-emailoctopus-jetpack-forms' ),
+			'forms_off'                       => __( 'Jetpack’s forms are turned off, so this form doesn’t work.', 'ran-emailoctopus-jetpack-forms' ),
 			'feedback_identity_unavailable'   => __( 'Jetpack cannot provide authoritative feedback identity for this saved form.', 'ran-emailoctopus-jetpack-forms' ),
 			'success_destination_unavailable' => __( 'This signup does not have a valid published success page, so the form cannot be routed.', 'ran-emailoctopus-jetpack-forms' ),
 			'target_missing'                  => __( 'The selected saved form was deleted or is unavailable. Its stored ID is preserved until an administrator removes it.', 'ran-emailoctopus-jetpack-forms' ),
@@ -408,15 +418,16 @@ final class HealthCheck {
 			}
 
 			$failed_ids = Settings::normalize_form_ids( $failed_ids );
+			$name       = EmailOctopusFieldMapper::get_source_label( $form_ids, $source );
 
 			if ( empty( $failed_ids ) ) {
-				$checks[] = self::row( 'pass', $details['label'], sprintf( /* translators: %s: configured source key. */ __( 'Configured source "%s" is compatible with every routable form in this signup.', 'ran-emailoctopus-jetpack-forms' ), $source ) );
+				$checks[] = self::row( 'pass', $details['label'], sprintf( /* translators: %s: label of a form field. */ __( 'Configured source "%s" is compatible with every routable form in this signup.', 'ran-emailoctopus-jetpack-forms' ), $name ) );
 				continue;
 			}
 
 			$message = '' === $source
 				? sprintf( /* translators: %s: comma-separated form IDs. */ __( 'No source is configured. Affected saved form(s): %s.', 'ran-emailoctopus-jetpack-forms' ), implode( ', ', $failed_ids ) )
-				: sprintf( /* translators: 1: source key, 2: comma-separated form IDs. */ __( 'Configured source "%1$s" is missing, ambiguous, or type-incompatible on saved form(s): %2$s.', 'ran-emailoctopus-jetpack-forms' ), $source, implode( ', ', $failed_ids ) );
+				: sprintf( /* translators: 1: label of a form field, 2: comma-separated form IDs. */ __( 'Configured source "%1$s" is missing, ambiguous, or type-incompatible on saved form(s): %2$s.', 'ran-emailoctopus-jetpack-forms' ), $name, implode( ', ', $failed_ids ) );
 
 			// A refused box is there and has the right type, so say what's wrong with it instead.
 			if ( array() !== $refusals && ! in_array( '', $refusals, true ) ) {
@@ -488,19 +499,19 @@ final class HealthCheck {
 				continue;
 			}
 
-			$source = (string) ( $failure['source'] ?? '' );
+			$source = (string) ( $failure['label'] ?? '' );
 			$tag    = (string) ( $failure['tag'] ?? '' );
 			$name   = '' !== $tag ? sprintf( '%s (%s)', $source, $tag ) : $source;
 			$reason = (string) ( $failure['reason'] ?? '' );
 
 			if ( 'missing' === $reason ) {
-				$messages[] = sprintf( /* translators: %s: source key. */ __( 'source "%s" is missing', 'ran-emailoctopus-jetpack-forms' ), $name );
+				$messages[] = sprintf( /* translators: %s: label of a form field. */ __( 'source "%s" is missing', 'ran-emailoctopus-jetpack-forms' ), $name );
 			} elseif ( 'ambiguous' === $reason ) {
-				$messages[] = sprintf( /* translators: %s: source key. */ __( 'source "%s" is ambiguous', 'ran-emailoctopus-jetpack-forms' ), $name );
+				$messages[] = sprintf( /* translators: %s: label of a form field. */ __( 'source "%s" is ambiguous', 'ran-emailoctopus-jetpack-forms' ), $name );
 			} elseif ( in_array( $reason, array( 'implicit', 'required', 'preticked' ), true ) ) {
-				$messages[] = sprintf( /* translators: %s: source key. */ __( 'source "%s" is a box that people aren\'t free to leave empty', 'ran-emailoctopus-jetpack-forms' ), $name );
+				$messages[] = sprintf( /* translators: %s: label of a form field. */ __( 'source "%s" is a box that people aren\'t free to leave empty', 'ran-emailoctopus-jetpack-forms' ), $name );
 			} else {
-				$messages[] = sprintf( /* translators: %s: source key. */ __( 'source "%s" has an incompatible field type', 'ran-emailoctopus-jetpack-forms' ), $name );
+				$messages[] = sprintf( /* translators: %s: label of a form field. */ __( 'source "%s" has an incompatible field type', 'ran-emailoctopus-jetpack-forms' ), $name );
 			}
 		}
 
