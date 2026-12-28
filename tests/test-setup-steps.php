@@ -315,6 +315,7 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCas
 		update_option( Settings::OPTION_NAME, $store );
 
 		$this->assertStringContainsString( '>CV (can&#039;t be used now)</option>', $this->render_profile( $profile_id ) );
+		$this->assertStringContainsString( 'This signup is on.', $this->submit( 'outcome', $this->outcome_choices(), $profile_id ), 'People can still join.' );
 	}
 
 	/**
@@ -663,7 +664,7 @@ class RAN_EmailOctopus_For_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCas
 		register_post_type( 'feedback', array( 'public' => false ) );
 		register_post_type( 'jetpack_form', array( 'public' => false ) );
 
-		$this->assertStringContainsString( 'Update Jetpack to 15.7.1 or newer, then come back here.', $old );
+		$this->assertStringContainsString( 'This plugin needs Jetpack 15.7.1 or newer.', $old );
 		$this->assertStringContainsString( admin_url( 'plugins.php' ), $old );
 		$this->assertStringContainsString( 'Activate Forms in Jetpack’s list of modules, then come back here.', $off );
 		$this->assertStringContainsString( admin_url( 'admin.php?page=jetpack_modules' ), $off );

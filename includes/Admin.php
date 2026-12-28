@@ -694,7 +694,8 @@ final class Admin {
 			return $summary->get_error_message();
 		}
 
-		if ( 'healthy' === $summary['overall'] ) {
+		// A warning can be about a field that isn't sent, which doesn't stop anyone from joining.
+		if ( 0 < $summary['selected_count'] && $summary['subscription_count'] === $summary['selected_count'] && ! in_array( 'error', array_column( $summary['checks'], 'status' ), true ) ) {
 			return '';
 		}
 
@@ -1039,7 +1040,7 @@ final class Admin {
 						<?php endforeach; ?>
 					</ul>
 				</fieldset>
-			<?php elseif ( ! IntegrationResolver::are_forms_on() ) : ?>
+			<?php elseif ( defined( 'JETPACK__VERSION' ) && ! IntegrationResolver::are_forms_on() ) : ?>
 				<p>
 					<strong><?php esc_html_e( 'Jetpack’s forms are turned off.', 'ran-emailoctopus-for-jetpack-forms' ); ?></strong>
 					<?php esc_html_e( 'Activate Forms in Jetpack’s list of modules, then come back here.', 'ran-emailoctopus-for-jetpack-forms' ); ?>
@@ -1047,8 +1048,8 @@ final class Admin {
 				</p>
 			<?php elseif ( ! post_type_exists( 'jetpack_form' ) ) : ?>
 				<p>
-					<strong><?php esc_html_e( 'This plugin needs a newer version of Jetpack.', 'ran-emailoctopus-for-jetpack-forms' ); ?></strong>
-					<?php esc_html_e( 'Update Jetpack to 15.7.1 or newer, then come back here.', 'ran-emailoctopus-for-jetpack-forms' ); ?>
+					<strong><?php esc_html_e( 'This plugin needs Jetpack 15.7.1 or newer.', 'ran-emailoctopus-for-jetpack-forms' ); ?></strong>
+					<?php esc_html_e( 'Install or update Jetpack, then come back here.', 'ran-emailoctopus-for-jetpack-forms' ); ?>
 					<a href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>"><?php esc_html_e( 'Open Plugins', 'ran-emailoctopus-for-jetpack-forms' ); ?></a>
 				</p>
 			<?php elseif ( array() !== $taken ) : ?>

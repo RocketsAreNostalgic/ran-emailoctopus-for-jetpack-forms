@@ -388,7 +388,9 @@ final class HealthCheck {
 			);
 		}
 
-		$checks = array();
+		$checks     = array();
+		$fields     = array_merge( ...array_values( EmailOctopusFieldMapper::get_source_field_matrix( $form_ids ) ) );
+		$unsendable = array_column( array_filter( $fields, static fn( $field ) => in_array( $field['type'], EmailOctopusFieldMapper::UNSENDABLE_FIELD_TYPES, true ) ), 'key' );
 
 		foreach ( $sources as $kind => $details ) {
 			$source     = trim( $details['source'] );
@@ -420,6 +422,11 @@ final class HealthCheck {
 			$failed_ids = Settings::normalize_form_ids( $failed_ids );
 			$name       = EmailOctopusFieldMapper::get_source_label( $form_ids, $source );
 
+			if ( empty( $failed_ids ) && in_array( $source, $unsendable, true ) ) {
+				$checks[] = self::row( 'warning', $details['label'], sprintf( /* translators: %s: label of a form field. */ __( '“%s” can\'t be used, because EmailOctopus doesn\'t take files or pictures. Nothing is sent for it, but people are still added. Choose another field, or “Don\'t send”.', 'ran-emailoctopus-for-jetpack-forms' ), $name ) );
+				continue;
+			}
+
 			if ( empty( $failed_ids ) ) {
 				$checks[] = self::row( 'pass', $details['label'], sprintf( /* translators: %s: label of a form field. */ __( 'Configured source "%s" is compatible with every routable form in this signup.', 'ran-emailoctopus-for-jetpack-forms' ), $name ) );
 				continue;
@@ -439,7 +446,7 @@ final class HealthCheck {
 
 		foreach ( $compatibility as $form_id => $result ) {
 			if ( ! empty( $result['eligible'] ) ) {
-				$checks[] = self::row( 'pass', sprintf( /* translators: %d: saved form ID. */ __( 'Subscription mapping for form #%d', 'ran-emailoctopus-for-jetpack-forms' ), $form_id ), __( 'Every configured source is present, unambiguous, and type-compatible.', 'ran-emailoctopus-for-jetpack-forms' ) );
+				$checks[] = self::row( 'pass', sprintf( /* translators: %d: saved form ID. */ __( 'Subscription mapping for form #%d', 'ran-emailoctopus-for-jetpack-forms' ), $form_id ), __( 'This form has everything a signup needs.', 'ran-emailoctopus-for-jetpack-forms' ) );
 				continue;
 			}
 
@@ -554,7 +561,8 @@ final class HealthCheck {
 			}
 		}
 
-		if ( $global_error || $routing < $selected || $subscription < $selected ) {
+		// A field that can't be sent is only a warning, because people are still added.
+		if ( $global_error || $routing < $selected || $subscription < $selected || in_array( 'warning', array_column( $diagnostics['checks'], 'status' ), true ) ) {
 			return 'degraded';
 		}
 

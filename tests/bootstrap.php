@@ -34,6 +34,9 @@ tests_add_filter(
 	}
 );
 
+// Jetpack is there, in the oldest version that works.
+define( 'JETPACK__VERSION', '15.7.1' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Jetpack's own name.
+
 // Jetpack registers these only when its forms are turned on. Versions before 15.7.1 leave out the saved forms.
 tests_add_filter(
 	'init',
