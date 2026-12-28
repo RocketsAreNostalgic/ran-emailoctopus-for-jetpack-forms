@@ -6,14 +6,14 @@
 	"packages": {
 		".": {
 			"release-type": "php",
-			"package-name": "ran-emailoctopus-jetpack-forms",
+			"package-name": "ran-emailoctopus-for-jetpack-forms",
 			"changelog-path": "CHANGELOG.md",
 			"include-component-in-tag": false,
 			"include-v-in-tag": true,
 			"extra-files": [
 				{
 					"type": "generic",
-					"path": "ran-emailoctopus-jetpack-forms.php"
+					"path": "ran-emailoctopus-for-jetpack-forms.php"
 				},
 				{
 					"type": "generic",
@@ -26,7 +26,7 @@
 				},
 				{
 					"type": "generic",
-					"path": "languages/ran-emailoctopus-jetpack-forms.pot"
+					"path": "languages/ran-emailoctopus-for-jetpack-forms.pot"
 				}
 			]
 		}

@@ -2,16 +2,16 @@
 /**
  * Canonical profile store coverage.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-use RAN\EmailOctopusJetpackForms\IntegrationResolver;
-use RAN\EmailOctopusJetpackForms\Settings;
+use RAN\EmailOctopusForJetpackForms\IntegrationResolver;
+use RAN\EmailOctopusForJetpackForms\Settings;
 
 /**
  * Prove clean-cutover schema, isolation, and optimistic concurrency behavior.
  */
-class RAN_EmailOctopus_Jetpack_Forms_Profile_Store_Test extends WP_UnitTestCase {
+class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Store_Test extends WP_UnitTestCase {
 	/**
 	 * Reset profile state.
 	 *
@@ -140,7 +140,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Store_Test extends WP_UnitTestCase 
 		$result = Settings::get_store();
 
 		$this->assertWPError( $result );
-		$this->assertSame( 'ran_emailoctopus_jetpack_forms_store_invalid', $result->get_error_code() );
+		$this->assertSame( 'ran_emailoctopus_for_jetpack_forms_store_invalid', $result->get_error_code() );
 		$this->assertSame( $flat, get_option( Settings::OPTION_NAME ) );
 		$this->assertSame( array(), Settings::get_profiles() );
 	}
@@ -246,12 +246,12 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Store_Test extends WP_UnitTestCase 
 
 		$stale = Settings::update_profile_step( $profile_id, 1, 'forms', $this->stage_one( 'Stale', array( 92 ), 'list', 'wrong' ) );
 		$this->assertWPError( $stale );
-		$this->assertSame( 'ran_emailoctopus_jetpack_forms_profile_conflict', $stale->get_error_code() );
+		$this->assertSame( 'ran_emailoctopus_for_jetpack_forms_profile_conflict', $stale->get_error_code() );
 		$this->assertSame( $before, Settings::get_store() );
 
 		$invalid = Settings::delete_profile( $profile_id, -2 );
 		$this->assertWPError( $invalid );
-		$this->assertSame( 'ran_emailoctopus_jetpack_forms_profile_revision_invalid', $invalid->get_error_code() );
+		$this->assertSame( 'ran_emailoctopus_for_jetpack_forms_profile_revision_invalid', $invalid->get_error_code() );
 		$this->assertSame( $before, Settings::get_store() );
 	}
 
@@ -273,7 +273,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Store_Test extends WP_UnitTestCase 
 
 		$this->assertIsString( $first_id );
 		$this->assertWPError( $result );
-		$this->assertSame( 'ran_emailoctopus_jetpack_forms_form_already_assigned', $result->get_error_code() );
+		$this->assertSame( 'ran_emailoctopus_for_jetpack_forms_form_already_assigned', $result->get_error_code() );
 		$this->assertSame( $before, Settings::get_store() );
 	}
 

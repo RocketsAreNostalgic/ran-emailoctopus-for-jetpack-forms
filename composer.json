@@ -1,5 +1,5 @@
 {
-	"name": "rocketsarenostalgic/ran-emailoctopus-jetpack-forms",
+	"name": "rocketsarenostalgic/ran-emailoctopus-for-jetpack-forms",
 	"description": "EmailOctopus subscriptions from selected compatible saved Jetpack forms.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",

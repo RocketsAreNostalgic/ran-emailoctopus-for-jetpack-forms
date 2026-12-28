@@ -1,5 +1,5 @@
 {
-	"name": "ran-emailoctopus-jetpack-forms",
+	"name": "ran-emailoctopus-for-jetpack-forms",
 	"version": "2.3.4",
 	"private": true,
 	"description": "Connects opted-in Jetpack Forms submissions to EmailOctopus.",
@@ -11,13 +11,13 @@
 		"jetpack",
 		"emailoctopus"
 	],
-	"homepage": "https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms",
+	"homepage": "https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms.git"
+		"url": "https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms.git"
 	},
 	"bugs": {
-		"url": "https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms"
+		"url": "https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms"
 	},
 	"engines": {
 		"node": ">=24.21.0 <25"
@@ -54,7 +54,7 @@
 		"build:ui": "wp-ui-static --prefix ran-emailoctopus-ui --only box-sizing,card --out assets/ran-emailoctopus-ui.css",
 		"build:card": "node scripts/build-collapsible-card.mjs",
 		"make-pot": "node scripts/make-pot.mjs",
-		"check:generated": "composer admin-shell:check && pnpm make-pot && git diff --exit-code -- languages/ran-emailoctopus-jetpack-forms.pot",
+		"check:generated": "composer admin-shell:check && pnpm make-pot && git diff --exit-code -- languages/ran-emailoctopus-for-jetpack-forms.pot",
 		"release": "sh scripts/build-release.sh",
 		"release:verify": "sh scripts/verify-release.sh",
 		"release:assets": "sh scripts/create-release-assets.sh",

@@ -2,10 +2,10 @@
 /**
  * EmailOctopus field mapping helpers.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-namespace RAN\EmailOctopusJetpackForms;
+namespace RAN\EmailOctopusForJetpackForms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -41,10 +41,10 @@ final class EmailOctopusFieldMapper {
 	 */
 	public static function get_transform_options(): array {
 		return array(
-			'as_is'           => __( 'The whole answer', 'ran-emailoctopus-jetpack-forms' ),
-			'first_word'      => __( 'First word only', 'ran-emailoctopus-jetpack-forms' ),
-			'remaining_words' => __( 'Everything after the first word', 'ran-emailoctopus-jetpack-forms' ),
-			'lowercase'       => __( 'The whole answer, in lowercase', 'ran-emailoctopus-jetpack-forms' ),
+			'as_is'           => __( 'The whole answer', 'ran-emailoctopus-for-jetpack-forms' ),
+			'first_word'      => __( 'First word only', 'ran-emailoctopus-for-jetpack-forms' ),
+			'remaining_words' => __( 'Everything after the first word', 'ran-emailoctopus-for-jetpack-forms' ),
+			'lowercase'       => __( 'The whole answer, in lowercase', 'ran-emailoctopus-for-jetpack-forms' ),
 		);
 	}
 
@@ -174,11 +174,11 @@ final class EmailOctopusFieldMapper {
 	public static function describe_consent_refusal( string $label, string $refusal ): string {
 		$messages = array(
 			/* translators: %s: label of a consent field. */
-			'implicit'  => __( '“%s” can\'t be used because it has no box to tick. In the form, set its “Permission to email” to “Add a privacy checkbox”, or add a checkbox instead.', 'ran-emailoctopus-jetpack-forms' ),
+			'implicit'  => __( '“%s” can\'t be used because it has no box to tick. In the form, set its “Permission to email” to “Add a privacy checkbox”, or add a checkbox instead.', 'ran-emailoctopus-for-jetpack-forms' ),
 			/* translators: %s: label of a checkbox. */
-			'required'  => __( '“%s” can\'t be used because it\'s required. Make it optional in the form, or add another checkbox.', 'ran-emailoctopus-jetpack-forms' ),
+			'required'  => __( '“%s” can\'t be used because it\'s required. Make it optional in the form, or add another checkbox.', 'ran-emailoctopus-for-jetpack-forms' ),
 			/* translators: %s: label of a checkbox. */
-			'preticked' => __( '“%s” can\'t be used because it\'s already ticked. Turn off “Checked by default” in the form, or add another checkbox.', 'ran-emailoctopus-jetpack-forms' ),
+			'preticked' => __( '“%s” can\'t be used because it\'s already ticked. Turn off “Checked by default” in the form, or add another checkbox.', 'ran-emailoctopus-for-jetpack-forms' ),
 		);
 
 		return isset( $messages[ $refusal ] ) ? sprintf( $messages[ $refusal ], $label ) : '';
@@ -220,7 +220,7 @@ final class EmailOctopusFieldMapper {
 	 * @return string The key in words, or a translated description if the key is a hash.
 	 */
 	private static function describe_missing_source( string $source ): string {
-		return self::is_hashed_key( $source ) ? __( 'renamed or removed field', 'ran-emailoctopus-jetpack-forms' ) : str_replace( '_', ' ', $source );
+		return self::is_hashed_key( $source ) ? __( 'renamed or removed field', 'ran-emailoctopus-for-jetpack-forms' ) : str_replace( '_', ' ', $source );
 	}
 
 	/**

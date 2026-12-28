@@ -2,11 +2,11 @@
 	"schemaVersion": 1,
 	"enabled": false,
 	"wordpressOrgSlug": "",
-	"packageSlug": "ran-emailoctopus-jetpack-forms",
-	"mainPluginFile": "ran-emailoctopus-jetpack-forms.php",
+	"packageSlug": "ran-emailoctopus-for-jetpack-forms",
+	"mainPluginFile": "ran-emailoctopus-for-jetpack-forms.php",
 	"buildCommand": "sh scripts/build-release.sh \"$OUTPUT_DIRECTORY\"",
 	"verifyCommand": "sh scripts/verify-release.sh",
-	"archivePath": "dist/ran-emailoctopus-jetpack-forms-{version}.zip",
+	"archivePath": "dist/ran-emailoctopus-for-jetpack-forms-{version}.zip",
 	"listingAssetsDirectory": "wordpress-org/assets",
 	"syncListingAssets": false
 }

@@ -2,7 +2,7 @@
 /**
  * Jetpack Feedback contract used by portable integration tests.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
 namespace Automattic\Jetpack\Forms\ContactForm; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- Stands in for Jetpack's own class.

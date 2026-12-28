@@ -1,4 +1,4 @@
-![RAN EmailOctopus for Jetpack Forms. Add a mailing list signup to your Jetpack forms.](https://raw.githubusercontent.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms/main/wordpress-org/assets/banner-1544x500.png)
+![RAN EmailOctopus for Jetpack Forms. Add a mailing list signup to your Jetpack forms.](https://raw.githubusercontent.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/main/wordpress-org/assets/banner-1544x500.png)
 
 # RAN EmailOctopus for Jetpack Forms
 
@@ -24,7 +24,7 @@ Jetpack still runs the form, sends your notifications and saves the responses. I
 
 1. Install and activate Jetpack, and turn on its forms.
 2. Install and activate the official EmailOctopus plugin, and add your API key.
-3. Download `ran-emailoctopus-jetpack-forms-<version>.zip` from [Releases](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms/releases). Don't use GitHub's **Source code** archives.
+3. Download `ran-emailoctopus-for-jetpack-forms-<version>.zip` from [Releases](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/releases). Don't use GitHub's **Source code** archives.
 4. In WordPress, open **Plugins → Add Plugin → Upload Plugin**, upload the ZIP, and activate **RAN EmailOctopus for Jetpack Forms**.
 
 The plugin doesn't update itself. To update, upload the ZIP from a newer release the same way, and let WordPress replace the installed version. Your settings are kept.
@@ -32,7 +32,7 @@ The plugin doesn't update itself. To update, upload the ZIP from a newer release
 ## Set up a form
 
 1. In **Jetpack → Forms**, choose or make a form with an email field and a checkbox. Publish it, and add it to a page.
-2. Make a page to thank people after they send the form. Add a Shortcode block with `[ran_emailoctopus_jetpack_forms_subscription_message]` in it, so that they can see if they've joined.
+2. Make a page to thank people after they send the form. Add a Shortcode block with `[ran_emailoctopus_for_jetpack_forms_subscription_message]` in it, so that they can see if they've joined.
 3. Open **Settings → RAN EmailOctopus for Jetpack Forms**, or **RAN Apps → EmailOctopus** if you have that menu. Go to the **Settings** tab and choose **Add a signup**. The three steps are on one page, and each has its own save button:
     1. **Form and list:** tick your form, and choose the list people join. The signup gets the form's name unless you enter another.
     2. **Match the fields:** check which fields go to EmailOctopus, and which box people tick to join. The plugin fills in the matches it's sure of, but doesn't use them until you save.
@@ -64,13 +64,13 @@ Both plugins can work on the same form. Turnstile checks the visitor first, so a
 
 Developers can change what a signup uses. Each filter receives the saved value, then the signup's ID:
 
-| Filter                                                     | Value                                                                                                             |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `ran_emailoctopus_jetpack_forms_emailoctopus_list_id`      | ID of the EmailOctopus list.                                                                                      |
-| `ran_emailoctopus_jetpack_forms_emailoctopus_email_source` | Key of the form's email field.                                                                                    |
-| `ran_emailoctopus_jetpack_forms_newsletter_source`         | Key of the checkbox or consent field.                                                                             |
-| `ran_emailoctopus_jetpack_forms_emailoctopus_field_map`    | Array of matched fields, keyed by EmailOctopus tag. Each has a `source` (the form field's key) and a `transform`. |
-| `ran_emailoctopus_jetpack_forms_contact_success_url`       | Address of the success page.                                                                                      |
+| Filter                                                         | Value                                                                                                             |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `ran_emailoctopus_for_jetpack_forms_emailoctopus_list_id`      | ID of the EmailOctopus list.                                                                                      |
+| `ran_emailoctopus_for_jetpack_forms_emailoctopus_email_source` | Key of the form's email field.                                                                                    |
+| `ran_emailoctopus_for_jetpack_forms_newsletter_source`         | Key of the checkbox or consent field.                                                                             |
+| `ran_emailoctopus_for_jetpack_forms_emailoctopus_field_map`    | Array of matched fields, keyed by EmailOctopus tag. Each has a `source` (the form field's key) and a `transform`. |
+| `ran_emailoctopus_for_jetpack_forms_contact_success_url`       | Address of the success page.                                                                                      |
 
 A field's key is its label in lowercase, with anything other than a to z and 0 to 9 replaced by underscores. "First name" becomes `first_name`. If the label has letters from another alphabet, as with "Новости" or "Ваш e-mail", or has no letters or digits, the key is `label_` and a short hash of it. If you change the success page's address, the shortcode still only works on the page chosen in the settings.
 
@@ -98,8 +98,8 @@ You're responsible for your own EmailOctopus and Jetpack accounts, and for telli
 
 ## Where next
 
-- [Quality checks](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms/blob/main/QUALITY.md): how to run the checks on your own computer.
-- [Releases](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms/blob/main/RELEASE.md): how a version is built and published.
+- [Quality checks](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/blob/main/QUALITY.md): how to run the checks on your own computer.
+- [Releases](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/blob/main/RELEASE.md): how a version is built and published.
 - [Support](https://github.com/RocketsAreNostalgic/.github/blob/main/SUPPORT.md): what to include in a question or bug report, and what to leave out.
 - [Contributing](https://github.com/RocketsAreNostalgic/.github/blob/main/CONTRIBUTING.md): how to report issues and suggest changes.
 - [Security](https://github.com/RocketsAreNostalgic/.github/blob/main/SECURITY.md): how to report a security problem privately.

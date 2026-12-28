@@ -2,16 +2,16 @@
 /**
  * Profile-aware public configuration contract coverage.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-use RAN\EmailOctopusJetpackForms\IntegrationResolver;
-use RAN\EmailOctopusJetpackForms\Settings;
+use RAN\EmailOctopusForJetpackForms\IntegrationResolver;
+use RAN\EmailOctopusForJetpackForms\Settings;
 
 /**
  * Lock the canonical filter surface and immutable profile context.
  */
-class RAN_EmailOctopus_Jetpack_Forms_Profile_Public_Contract_Test extends WP_UnitTestCase {
+class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Public_Contract_Test extends WP_UnitTestCase {
 	/**
 	 * Immutable test profile UUID.
 	 */
@@ -23,11 +23,11 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Public_Contract_Test extends WP_Uni
 	 * @var array<int,string>
 	 */
 	private $filters = array(
-		'ran_emailoctopus_jetpack_forms_emailoctopus_list_id',
-		'ran_emailoctopus_jetpack_forms_contact_success_url',
-		'ran_emailoctopus_jetpack_forms_emailoctopus_email_source',
-		'ran_emailoctopus_jetpack_forms_emailoctopus_field_map',
-		'ran_emailoctopus_jetpack_forms_newsletter_source',
+		'ran_emailoctopus_for_jetpack_forms_emailoctopus_list_id',
+		'ran_emailoctopus_for_jetpack_forms_contact_success_url',
+		'ran_emailoctopus_for_jetpack_forms_emailoctopus_email_source',
+		'ran_emailoctopus_for_jetpack_forms_emailoctopus_field_map',
+		'ran_emailoctopus_for_jetpack_forms_newsletter_source',
 	);
 
 	/**

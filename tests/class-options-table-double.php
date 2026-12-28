@@ -2,13 +2,13 @@
 /**
  * In-memory options table used by the write-lock tests.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
 /**
  * Answers the mutex's direct option-table queries without a database.
  */
-final class RAN_EmailOctopus_Jetpack_Forms_Options_Table_Double extends wpdb {
+final class RAN_EmailOctopus_For_Jetpack_Forms_Options_Table_Double extends wpdb {
 	/**
 	 * Table name.
 	 *

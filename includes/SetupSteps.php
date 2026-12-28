@@ -2,10 +2,10 @@
 /**
  * Progress through the three steps of setting up a profile.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-namespace RAN\EmailOctopusJetpackForms;
+namespace RAN\EmailOctopusForJetpackForms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -110,9 +110,9 @@ final class SetupSteps {
 			$refusals = $is_email ? array() : self::get_refusals( array( $form_id ) );
 			$message  = $is_email
 				/* translators: %s: form name. */
-				? __( '“%s” has no email field to use. Add one, with a label that no other field on the form has.', 'ran-emailoctopus-jetpack-forms' )
+				? __( '“%s” has no email field to use. Add one, with a label that no other field on the form has.', 'ran-emailoctopus-for-jetpack-forms' )
 				/* translators: %s: form name. */
-				: __( '“%s” has no box to tick. Add a checkbox, with a label that no other field on the form has.', 'ran-emailoctopus-jetpack-forms' );
+				: __( '“%s” has no box to tick. Add a checkbox, with a label that no other field on the form has.', 'ran-emailoctopus-for-jetpack-forms' );
 
 			array_push( $gaps, ...( array() !== $refusals ? $refusals : array( self::item( sprintf( $message, Settings::get_form_name( $form_id ) ), $form_id ) ) ) );
 		}
@@ -120,8 +120,8 @@ final class SetupSteps {
 		if ( array() === $gaps ) {
 			$gaps[] = self::item(
 				$is_email
-					? __( 'These forms don\'t share an email field. Give it the same label on each form.', 'ran-emailoctopus-jetpack-forms' )
-					: __( 'These forms don\'t share a box to tick. Give it the same label on each form.', 'ran-emailoctopus-jetpack-forms' )
+					? __( 'These forms don\'t share an email field. Give it the same label on each form.', 'ran-emailoctopus-for-jetpack-forms' )
+					: __( 'These forms don\'t share a box to tick. Give it the same label on each form.', 'ran-emailoctopus-for-jetpack-forms' )
 			);
 		}
 
@@ -176,11 +176,11 @@ final class SetupSteps {
 		$problems = array();
 
 		if ( array() === $form_ids ) {
-			$missing[] = __( 'Choose a form.', 'ran-emailoctopus-jetpack-forms' );
+			$missing[] = __( 'Choose a form.', 'ran-emailoctopus-for-jetpack-forms' );
 		}
 
 		if ( '' === self::setting( $profile, 'emailoctopus_list_id' ) ) {
-			$missing[] = __( 'Choose an EmailOctopus list.', 'ran-emailoctopus-jetpack-forms' );
+			$missing[] = __( 'Choose an EmailOctopus list.', 'ran-emailoctopus-for-jetpack-forms' );
 		}
 
 		foreach ( array_diff( $form_ids, Settings::get_usable_form_ids( $form_ids ) ) as $form_id ) {
@@ -188,9 +188,9 @@ final class SetupSteps {
 				sprintf(
 					Settings::is_valid_published_saved_form( $form_id )
 						/* translators: %s: form name. */
-						? __( '“%s” can\'t be used, because it isn\'t a single form. Untick it, or remove the extra form from it.', 'ran-emailoctopus-jetpack-forms' )
+						? __( '“%s” can\'t be used, because it isn\'t a single form. Untick it, or remove the extra form from it.', 'ran-emailoctopus-for-jetpack-forms' )
 						/* translators: %s: form name. */
-						: __( '“%s” isn\'t published any more. Untick it, or publish it again.', 'ran-emailoctopus-jetpack-forms' ),
+						: __( '“%s” isn\'t published any more. Untick it, or publish it again.', 'ran-emailoctopus-for-jetpack-forms' ),
 					Settings::get_form_name( $form_id )
 				),
 				$form_id
@@ -217,15 +217,15 @@ final class SetupSteps {
 		$names    = self::get_list_field_names( $custom_fields );
 
 		if ( '' === self::setting( $profile, 'emailoctopus_email_source' ) ) {
-			$missing[] = self::get_field_gaps( $form_ids, 'email' )[0]['message'] ?? __( 'Choose the email field.', 'ran-emailoctopus-jetpack-forms' );
+			$missing[] = self::get_field_gaps( $form_ids, 'email' )[0]['message'] ?? __( 'Choose the email field.', 'ran-emailoctopus-for-jetpack-forms' );
 		}
 
 		if ( '' === self::setting( $profile, 'newsletter_source' ) ) {
-			$missing[] = self::get_field_gaps( $form_ids, 'newsletter' )[0]['message'] ?? __( 'Choose the box people tick to join.', 'ran-emailoctopus-jetpack-forms' );
+			$missing[] = self::get_field_gaps( $form_ids, 'newsletter' )[0]['message'] ?? __( 'Choose the box people tick to join.', 'ran-emailoctopus-for-jetpack-forms' );
 		}
 
 		if ( array() === $form_ids && self::has_saved_values( 'fields', $profile->get_stored_profile() ) ) {
-			$problems[] = self::item( __( 'Finish step 1 first. These choices need a form that can be used.', 'ran-emailoctopus-jetpack-forms' ) );
+			$problems[] = self::item( __( 'Finish step 1 first. These choices need a form that can be used.', 'ran-emailoctopus-for-jetpack-forms' ) );
 		}
 
 		foreach ( EmailOctopusFieldMapper::get_source_failures( $form_ids, $profile->get_configuration() ) as $form_id => $failures ) {
@@ -241,7 +241,7 @@ final class SetupSteps {
 				$problems[] = self::item(
 					sprintf(
 						/* translators: 1: EmailOctopus field tag, 2: label of a field on the form. */
-						__( 'Your list has no “%1$s” field, so “%2$s” isn\'t sent. Save this step to remove that match.', 'ran-emailoctopus-jetpack-forms' ),
+						__( 'Your list has no “%1$s” field, so “%2$s” isn\'t sent. Save this step to remove that match.', 'ran-emailoctopus-for-jetpack-forms' ),
 						$tag,
 						EmailOctopusFieldMapper::get_source_label( $form_ids, $mapping['source'] )
 					)
@@ -268,9 +268,9 @@ final class SetupSteps {
 		$problems = array();
 
 		if ( 0 === $page_id ) {
-			$missing[] = __( 'Choose the page people land on.', 'ran-emailoctopus-jetpack-forms' );
+			$missing[] = __( 'Choose the page people land on.', 'ran-emailoctopus-for-jetpack-forms' );
 		} elseif ( ! $page instanceof \WP_Post || 'page' !== $page->post_type || 'publish' !== $page->post_status ) {
-			$problems[] = self::item( __( 'The page people land on isn\'t published any more. Choose another, or publish it again.', 'ran-emailoctopus-jetpack-forms' ) );
+			$problems[] = self::item( __( 'The page people land on isn\'t published any more. Choose another, or publish it again.', 'ran-emailoctopus-for-jetpack-forms' ) );
 		}
 
 		return array(
@@ -296,17 +296,17 @@ final class SetupSteps {
 
 		$problems = array(
 			/* translators: 1: form name, 2: label of a field on the form. */
-			'missing'   => EmailOctopusFieldMapper::is_hashed_key( $failure['source'] ) ? __( '“%1$s” no longer has a field you chose.', 'ran-emailoctopus-jetpack-forms' ) : __( '“%1$s” no longer has a field called “%2$s”.', 'ran-emailoctopus-jetpack-forms' ),
+			'missing'   => EmailOctopusFieldMapper::is_hashed_key( $failure['source'] ) ? __( '“%1$s” no longer has a field you chose.', 'ran-emailoctopus-for-jetpack-forms' ) : __( '“%1$s” no longer has a field called “%2$s”.', 'ran-emailoctopus-for-jetpack-forms' ),
 			/* translators: 1: form name, 2: label of a field on the form. */
-			'ambiguous' => __( '“%1$s” has more than one field called “%2$s”.', 'ran-emailoctopus-jetpack-forms' ),
+			'ambiguous' => __( '“%1$s” has more than one field called “%2$s”.', 'ran-emailoctopus-for-jetpack-forms' ),
 		);
 		/* translators: 1: form name, 2: label of a field on the form. */
-		$problem = $problems[ $failure['reason'] ] ?? __( 'On “%1$s”, “%2$s” is the wrong kind of field.', 'ran-emailoctopus-jetpack-forms' );
+		$problem = $problems[ $failure['reason'] ] ?? __( 'On “%1$s”, “%2$s” is the wrong kind of field.', 'ran-emailoctopus-for-jetpack-forms' );
 		$remedy  = match ( $failure['kind'] ) {
-			'email'      => __( 'Choose the email field again.', 'ran-emailoctopus-jetpack-forms' ),
-			'newsletter' => __( 'Choose the box again.', 'ran-emailoctopus-jetpack-forms' ),
+			'email'      => __( 'Choose the email field again.', 'ran-emailoctopus-for-jetpack-forms' ),
+			'newsletter' => __( 'Choose the box again.', 'ran-emailoctopus-for-jetpack-forms' ),
 			/* translators: %s: name of an EmailOctopus field. */
-			default      => sprintf( __( 'Choose again what to send as “%s”.', 'ran-emailoctopus-jetpack-forms' ), $names[ $failure['tag'] ] ?? $failure['tag'] ),
+			default      => sprintf( __( 'Choose again what to send as “%s”.', 'ran-emailoctopus-for-jetpack-forms' ), $names[ $failure['tag'] ] ?? $failure['tag'] ),
 		};
 
 		return sprintf( $problem, $form_name, $failure['label'] ) . ' ' . $remedy;

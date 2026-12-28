@@ -2,29 +2,29 @@
 /**
  * Coverage for the three setup steps and the choices they start with.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
 use Automattic\Jetpack\Forms\ContactForm\Feedback;
-use RAN\EmailOctopusJetpackForms\Admin;
-use RAN\EmailOctopusJetpackForms\EmailOctopusFieldMapper;
-use RAN\EmailOctopusJetpackForms\FieldSuggestions;
-use RAN\EmailOctopusJetpackForms\IntegrationResolver;
-use RAN\EmailOctopusJetpackForms\JetpackForms;
-use RAN\EmailOctopusJetpackForms\Settings;
-use RAN\EmailOctopusJetpackForms\SetupSteps;
-use RAN\EmailOctopusJetpackForms\SubmissionMessages;
+use RAN\EmailOctopusForJetpackForms\Admin;
+use RAN\EmailOctopusForJetpackForms\EmailOctopusFieldMapper;
+use RAN\EmailOctopusForJetpackForms\FieldSuggestions;
+use RAN\EmailOctopusForJetpackForms\IntegrationResolver;
+use RAN\EmailOctopusForJetpackForms\JetpackForms;
+use RAN\EmailOctopusForJetpackForms\Settings;
+use RAN\EmailOctopusForJetpackForms\SetupSteps;
+use RAN\EmailOctopusForJetpackForms\SubmissionMessages;
 
 /**
  * Prove that suggestions are never used until saved, and that a save never claims too much.
  */
-class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
-	use RAN_EmailOctopus_Jetpack_Forms_Rendered_Form;
+class RAN_EmailOctopus_For_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
+	use RAN_EmailOctopus_For_Jetpack_Forms_Rendered_Form;
 
 	/**
 	 * Stand-in for EmailOctopus, with a list called News.
 	 *
-	 * @var RAN_EmailOctopus_Jetpack_Forms_Api_Double
+	 * @var RAN_EmailOctopus_For_Jetpack_Forms_Api_Double
 	 */
 	private $api;
 
@@ -45,7 +45,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 		delete_option( Settings::OPTION_NAME );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		add_filter( 'wp_redirect', array( $this, 'capture_redirect' ) );
-		$this->api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list(
+		$this->api = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list(
 			'list-one',
 			'News',
 			false,
@@ -652,7 +652,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Setup_Steps_Test extends WP_UnitTestCase {
 	 */
 	private function submit( $action, $input, $profile_id = '', $revision = 0, $is_signed = true ) {
 		$is_step = in_array( $action, SetupSteps::STEPS, true );
-		$nonce   = 'ran_emailoctopus_jetpack_forms_' . ( $is_step ? 'save_' : '' ) . $action;
+		$nonce   = 'ran_emailoctopus_for_jetpack_forms_' . ( $is_step ? 'save_' : '' ) . $action;
 
 		if ( '' !== $profile_id ) {
 			$nonce   .= '_' . $profile_id;

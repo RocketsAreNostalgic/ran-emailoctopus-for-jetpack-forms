@@ -2,19 +2,19 @@
 /**
  * Profile-explicit rendering and submission coverage.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
 use Automattic\Jetpack\Forms\ContactForm\Feedback;
-use RAN\EmailOctopusJetpackForms\JetpackForms;
-use RAN\EmailOctopusJetpackForms\Settings;
-use RAN\EmailOctopusJetpackForms\SubmissionMessages;
+use RAN\EmailOctopusForJetpackForms\JetpackForms;
+use RAN\EmailOctopusForJetpackForms\Settings;
+use RAN\EmailOctopusForJetpackForms\SubmissionMessages;
 
 /**
  * Prove independent profiles cannot bleed or forge runtime context.
  */
-class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_UnitTestCase {
-	use RAN_EmailOctopus_Jetpack_Forms_Rendered_Form;
+class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_UnitTestCase {
+	use RAN_EmailOctopus_For_Jetpack_Forms_Rendered_Form;
 
 	/**
 	 * First immutable profile UUID.
@@ -102,7 +102,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 
 		$success = $this->create_success_page();
 		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $success, 'list-alpha' ) ) );
-		$api      = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-alpha' );
+		$api      = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'list-alpha' );
 		$feedback = $this->submit(
 			$form_id,
 			array(
@@ -125,7 +125,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 	public function test_form_preview_signs_nobody_up() {
 		$form_id = $this->create_saved_form();
 		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $this->create_success_page(), 'list-alpha' ) ) );
-		$api         = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-alpha' );
+		$api         = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'list-alpha' );
 		$feedback_id = self::factory()->post->create();
 
 		Feedback::$form_ids[ $feedback_id ] = $form_id;
@@ -166,8 +166,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		$form_id = $this->create_saved_form();
 		$this->store_profiles( array( self::PROFILE_A => $this->profile( 'Alpha', array( $form_id ), $this->create_success_page(), 'list-alpha' ) ) );
 		$_POST = array(
-			'ran_emailoctopus_jetpack_forms_profile'  => self::PROFILE_A,
-			'ran_emailoctopus_jetpack_forms_form_ref' => (string) $form_id,
+			'ran_emailoctopus_for_jetpack_forms_profile'  => self::PROFILE_A,
+			'ran_emailoctopus_for_jetpack_forms_form_ref' => (string) $form_id,
 		);
 
 		$this->assertSame( self::NATIVE_URL, $this->redirect( 0 ) );
@@ -247,7 +247,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 				self::PROFILE_B => $profile_b,
 			)
 		);
-		$api = new RAN_EmailOctopus_Jetpack_Forms_Api_Double();
+		$api = new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double();
 		$api->with_list(
 			'list-alpha',
 			'List',
@@ -315,7 +315,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 			'1_Email'   => 'reader@example.com',
 			'2_Consent' => 'Yes',
 		);
-		$api     = new RAN_EmailOctopus_Jetpack_Forms_Api_Double();
+		$api     = new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double();
 		$api->with_list( 'list-alpha' );
 		$api->with_list( 'list-bravo' );
 
@@ -352,7 +352,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 				self::PROFILE_B => $profile_b,
 			)
 		);
-		$api = new RAN_EmailOctopus_Jetpack_Forms_Api_Double();
+		$api = new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double();
 		$api->with_list(
 			'list-broken',
 			'List',
@@ -413,7 +413,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		$profile     = $this->profile( 'Shared', array( $broken_form, $valid_form ), $success, 'list-shared', 'email', 'consent', 'name', 'Name' );
 
 		$this->store_profiles( array( self::PROFILE_A => $profile ) );
-		$api = new RAN_EmailOctopus_Jetpack_Forms_Api_Double();
+		$api = new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double();
 		$api->with_list(
 			'list-shared',
 			'List',
@@ -461,7 +461,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 		$profile = $this->profile( 'Alpha', array( $form_id ), $success, 'list-alpha' );
 
 		$this->store_profiles( array( self::PROFILE_A => $profile ) );
-		$api = new RAN_EmailOctopus_Jetpack_Forms_Api_Double();
+		$api = new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double();
 		$api->with_list(
 			'list-alpha',
 			'List',
@@ -502,8 +502,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Runtime_Isolation_Test extends WP_U
 				'type' => 'text',
 			),
 		);
-		$api    = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-alpha', 'List', false, $fields );
-		$refuse = static fn( $response, $args ) => str_contains( (string) ( $args['body'] ?? '' ), '"fields"' ) ? RAN_EmailOctopus_Jetpack_Forms_Api_Double::problem( 422, 'Unprocessable content.', '/fields/Name' ) : $response;
+		$api    = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'list-alpha', 'List', false, $fields );
+		$refuse = static fn( $response, $args ) => str_contains( (string) ( $args['body'] ?? '' ), '"fields"' ) ? RAN_EmailOctopus_For_Jetpack_Forms_Api_Double::problem( 422, 'Unprocessable content.', '/fields/Name' ) : $response;
 		add_filter( 'pre_http_request', $refuse, 20, 2 );
 
 		$feedback = $this->submit(

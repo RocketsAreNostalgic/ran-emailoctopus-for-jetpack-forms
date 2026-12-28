@@ -3,7 +3,7 @@ parameters:
     phpVersion: 80000
     treatPhpDocTypesAsCertain: false
     paths:
-        - ran-emailoctopus-jetpack-forms.php
+        - ran-emailoctopus-for-jetpack-forms.php
         - includes
         - uninstall.php
         - scripts

@@ -2,10 +2,10 @@
 /**
  * Profile-explicit diagnostics for RAN EmailOctopus for Jetpack Forms.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-namespace RAN\EmailOctopusJetpackForms;
+namespace RAN\EmailOctopusForJetpackForms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -34,7 +34,7 @@ final class HealthCheck {
 		$profile = IntegrationResolver::get_profile( $profile_id );
 
 		if ( null === $profile ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_health_profile_missing', __( 'The signup no longer exists.', 'ran-emailoctopus-jetpack-forms' ) );
+			return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_health_profile_missing', __( 'The signup no longer exists.', 'ran-emailoctopus-for-jetpack-forms' ) );
 		}
 
 		$global_checks = self::get_global_prerequisite_checks();
@@ -75,7 +75,7 @@ final class HealthCheck {
 		$profile = IntegrationResolver::get_profile( $profile_id );
 
 		if ( null === $profile ) {
-			return new \WP_Error( 'ran_emailoctopus_jetpack_forms_health_profile_missing', __( 'The signup no longer exists.', 'ran-emailoctopus-jetpack-forms' ) );
+			return new \WP_Error( 'ran_emailoctopus_for_jetpack_forms_health_profile_missing', __( 'The signup no longer exists.', 'ran-emailoctopus-for-jetpack-forms' ) );
 		}
 
 		$provider = self::check_provider( $profile );
@@ -133,25 +133,25 @@ final class HealthCheck {
 		return array(
 			self::row(
 				$forms_on ? 'pass' : 'error',
-				__( 'Jetpack Forms', 'ran-emailoctopus-jetpack-forms' ),
+				__( 'Jetpack Forms', 'ran-emailoctopus-for-jetpack-forms' ),
 				$forms_on
-					? __( 'Jetpack’s forms are turned on.', 'ran-emailoctopus-jetpack-forms' )
+					? __( 'Jetpack’s forms are turned on.', 'ran-emailoctopus-for-jetpack-forms' )
 					/* translators: %s: address of Jetpack's list of modules. */
-					: sprintf( __( 'Jetpack’s forms are turned off, so nobody can sign up. Activate Forms in Jetpack’s list of modules: %s', 'ran-emailoctopus-jetpack-forms' ), admin_url( 'admin.php?page=jetpack_modules' ) )
+					: sprintf( __( 'Jetpack’s forms are turned off, so nobody can sign up. Activate Forms in Jetpack’s list of modules: %s', 'ran-emailoctopus-for-jetpack-forms' ), admin_url( 'admin.php?page=jetpack_modules' ) )
 			),
 			self::row(
 				$portable ? 'pass' : 'error',
-				__( 'Jetpack feedback identity', 'ran-emailoctopus-jetpack-forms' ),
+				__( 'Jetpack feedback identity', 'ran-emailoctopus-for-jetpack-forms' ),
 				$portable
-					? __( 'Jetpack can authoritatively identify the saved form behind a feedback submission.', 'ran-emailoctopus-jetpack-forms' )
-					: __( 'Jetpack cannot authoritatively identify saved-form feedback. Signups are unavailable until Jetpack is updated.', 'ran-emailoctopus-jetpack-forms' )
+					? __( 'Jetpack can authoritatively identify the saved form behind a feedback submission.', 'ran-emailoctopus-for-jetpack-forms' )
+					: __( 'Jetpack cannot authoritatively identify saved-form feedback. Signups are unavailable until Jetpack is updated.', 'ran-emailoctopus-for-jetpack-forms' )
 			),
 			self::row(
 				'' !== $api_key ? 'pass' : 'error',
-				__( 'EmailOctopus API key', 'ran-emailoctopus-jetpack-forms' ),
+				__( 'EmailOctopus API key', 'ran-emailoctopus-for-jetpack-forms' ),
 				'' !== $api_key
-					? __( 'The EmailOctopus API key is available.', 'ran-emailoctopus-jetpack-forms' )
-					: __( 'Your forms still work, but nobody is added to your list.', 'ran-emailoctopus-jetpack-forms' ) . ' ' . EmailOctopusApi::describe_missing_key()
+					? __( 'The EmailOctopus API key is available.', 'ran-emailoctopus-for-jetpack-forms' )
+					: __( 'Your forms still work, but nobody is added to your list.', 'ran-emailoctopus-for-jetpack-forms' ) . ' ' . EmailOctopusApi::describe_missing_key()
 			),
 		);
 	}
@@ -172,14 +172,14 @@ final class HealthCheck {
 
 		$checks[] = self::row(
 			0 < $selected_count ? 'pass' : 'skipped',
-			__( 'Selected saved forms', 'ran-emailoctopus-jetpack-forms' ),
+			__( 'Selected saved forms', 'ran-emailoctopus-for-jetpack-forms' ),
 			0 < $selected_count
 				? sprintf(
 					/* translators: %d: number of selected forms. */
-					_n( '%d saved form is assigned to this signup.', '%d saved forms are assigned to this signup.', $selected_count, 'ran-emailoctopus-jetpack-forms' ),
+					_n( '%d saved form is assigned to this signup.', '%d saved forms are assigned to this signup.', $selected_count, 'ran-emailoctopus-for-jetpack-forms' ),
 					$selected_count
 				)
-				: __( 'No saved forms are assigned. The signup is incomplete.', 'ran-emailoctopus-jetpack-forms' )
+				: __( 'No saved forms are assigned. The signup is incomplete.', 'ran-emailoctopus-for-jetpack-forms' )
 		);
 
 		if ( 0 === $selected_count ) {
@@ -237,16 +237,16 @@ final class HealthCheck {
 		$subscription_ids  = $destination_ready && $api_ready ? array_values( array_intersect( $routable_ids, $compatible_ids ) ) : array();
 
 		$checks[] = self::count_row(
-			__( 'Routing coverage', 'ran-emailoctopus-jetpack-forms' ),
+			__( 'Routing coverage', 'ran-emailoctopus-for-jetpack-forms' ),
 			count( $routable_ids ),
 			$selected_count,
-			__( 'selected form(s) can use this signup', 'ran-emailoctopus-jetpack-forms' )
+			__( 'selected form(s) can use this signup', 'ran-emailoctopus-for-jetpack-forms' )
 		);
 		$checks[] = self::count_row(
-			__( 'Subscription coverage', 'ran-emailoctopus-jetpack-forms' ),
+			__( 'Subscription coverage', 'ran-emailoctopus-for-jetpack-forms' ),
 			count( $subscription_ids ),
 			$selected_count,
-			__( 'selected form(s) can send an EmailOctopus subscription', 'ran-emailoctopus-jetpack-forms' )
+			__( 'selected form(s) can send an EmailOctopus subscription', 'ran-emailoctopus-for-jetpack-forms' )
 		);
 
 		return array(
@@ -268,20 +268,20 @@ final class HealthCheck {
 		$page_id = $profile->get_success_page_id();
 
 		if ( 0 === $page_id ) {
-			return self::row( 'skipped', __( 'Success page', 'ran-emailoctopus-jetpack-forms' ), __( 'No success page is selected. Choose one in step 3 of the settings before routing can begin.', 'ran-emailoctopus-jetpack-forms' ) );
+			return self::row( 'skipped', __( 'Success page', 'ran-emailoctopus-for-jetpack-forms' ), __( 'No success page is selected. Choose one in step 3 of the settings before routing can begin.', 'ran-emailoctopus-for-jetpack-forms' ) );
 		}
 
 		$page = get_post( $page_id );
 
 		if ( ! $page instanceof \WP_Post ) {
-			return self::row( 'error', __( 'Success page', 'ran-emailoctopus-jetpack-forms' ), sprintf( /* translators: %d: missing page ID. */ __( 'Success page #%d is unavailable.', 'ran-emailoctopus-jetpack-forms' ), $page_id ) );
+			return self::row( 'error', __( 'Success page', 'ran-emailoctopus-for-jetpack-forms' ), sprintf( /* translators: %d: missing page ID. */ __( 'Success page #%d is unavailable.', 'ran-emailoctopus-for-jetpack-forms' ), $page_id ) );
 		}
 
 		if ( 'page' !== $page->post_type || 'publish' !== $page->post_status ) {
-			return self::row( 'error', __( 'Success page', 'ran-emailoctopus-jetpack-forms' ), sprintf( /* translators: 1: page ID, 2: post status. */ __( 'Success destination #%1$d is not a published page (status: %2$s).', 'ran-emailoctopus-jetpack-forms' ), $page_id, $page->post_status ) );
+			return self::row( 'error', __( 'Success page', 'ran-emailoctopus-for-jetpack-forms' ), sprintf( /* translators: 1: page ID, 2: post status. */ __( 'Success destination #%1$d is not a published page (status: %2$s).', 'ran-emailoctopus-for-jetpack-forms' ), $page_id, $page->post_status ) );
 		}
 
-		return self::row( 'pass', __( 'Success page', 'ran-emailoctopus-jetpack-forms' ), sprintf( /* translators: %d: published page ID. */ __( 'Published success page #%d is available.', 'ran-emailoctopus-jetpack-forms' ), $page_id ) );
+		return self::row( 'pass', __( 'Success page', 'ran-emailoctopus-for-jetpack-forms' ), sprintf( /* translators: %d: published page ID. */ __( 'Published success page #%d is available.', 'ran-emailoctopus-for-jetpack-forms' ), $page_id ) );
 	}
 
 	/**
@@ -294,10 +294,10 @@ final class HealthCheck {
 		$list_id = trim( (string) ( $configuration['emailoctopus_list_id'] ?? '' ) );
 
 		if ( '' === $list_id ) {
-			return self::row( 'skipped', __( 'EmailOctopus destination', 'ran-emailoctopus-jetpack-forms' ), __( 'No EmailOctopus list is selected. Routing can continue, but subscriptions are not configured.', 'ran-emailoctopus-jetpack-forms' ) );
+			return self::row( 'skipped', __( 'EmailOctopus destination', 'ran-emailoctopus-for-jetpack-forms' ), __( 'No EmailOctopus list is selected. Routing can continue, but subscriptions are not configured.', 'ran-emailoctopus-for-jetpack-forms' ) );
 		}
 
-		return self::row( 'pass', __( 'EmailOctopus destination', 'ran-emailoctopus-jetpack-forms' ), sprintf( /* translators: %s: EmailOctopus list ID. */ __( 'EmailOctopus list "%s" is configured for this signup.', 'ran-emailoctopus-jetpack-forms' ), $list_id ) );
+		return self::row( 'pass', __( 'EmailOctopus destination', 'ran-emailoctopus-for-jetpack-forms' ), sprintf( /* translators: %s: EmailOctopus list ID. */ __( 'EmailOctopus list "%s" is configured for this signup.', 'ran-emailoctopus-for-jetpack-forms' ), $list_id ) );
 	}
 
 	/**
@@ -308,28 +308,28 @@ final class HealthCheck {
 	 * @return array{status:string,label:string,message:string} Check row.
 	 */
 	private static function get_target_check( int $form_id, string $reason ): array {
-		$label = sprintf( /* translators: %d: saved Jetpack form ID. */ __( 'Saved Jetpack form #%d', 'ran-emailoctopus-jetpack-forms' ), $form_id );
+		$label = sprintf( /* translators: %d: saved Jetpack form ID. */ __( 'Saved Jetpack form #%d', 'ran-emailoctopus-for-jetpack-forms' ), $form_id );
 
 		if ( '' === $reason ) {
 			$form  = get_post( $form_id );
-			$title = $form instanceof \WP_Post && '' !== trim( (string) $form->post_title ) ? $form->post_title : __( 'Untitled saved form', 'ran-emailoctopus-jetpack-forms' );
+			$title = $form instanceof \WP_Post && '' !== trim( (string) $form->post_title ) ? $form->post_title : __( 'Untitled saved form', 'ran-emailoctopus-for-jetpack-forms' );
 
-			return self::row( 'pass', $label, sprintf( /* translators: %s: saved form title. */ __( 'Published saved form "%s" is structurally valid and routable.', 'ran-emailoctopus-jetpack-forms' ), $title ) );
+			return self::row( 'pass', $label, sprintf( /* translators: %s: saved form title. */ __( 'Published saved form "%s" is structurally valid and routable.', 'ran-emailoctopus-for-jetpack-forms' ), $title ) );
 		}
 
 		$messages = array(
-			'target_ownership_conflict'       => __( 'This form is assigned to more than one signup. Routing fails closed for this form only.', 'ran-emailoctopus-jetpack-forms' ),
-			'target_profile_mismatch'         => __( 'This form is owned by another signup. Routing fails closed for this form.', 'ran-emailoctopus-jetpack-forms' ),
-			'forms_off'                       => __( 'Jetpack’s forms are turned off, so this form doesn’t work.', 'ran-emailoctopus-jetpack-forms' ),
-			'feedback_identity_unavailable'   => __( 'Jetpack cannot provide authoritative feedback identity for this saved form.', 'ran-emailoctopus-jetpack-forms' ),
-			'success_destination_unavailable' => __( 'This signup does not have a valid published success page, so the form cannot be routed.', 'ran-emailoctopus-jetpack-forms' ),
-			'target_missing'                  => __( 'The selected saved form was deleted or is unavailable. Its stored ID is preserved until an administrator removes it.', 'ran-emailoctopus-jetpack-forms' ),
-			'target_wrong_type'               => __( 'The selected post is not a saved Jetpack form. Its stored ID is preserved for repair or removal.', 'ran-emailoctopus-jetpack-forms' ),
-			'target_not_published'            => __( 'The selected saved Jetpack form is not published. Publish it or remove it from this signup.', 'ran-emailoctopus-jetpack-forms' ),
-			'target_invalid_structure'        => __( 'The selected saved form must contain exactly one Jetpack contact-form block.', 'ran-emailoctopus-jetpack-forms' ),
+			'target_ownership_conflict'       => __( 'This form is assigned to more than one signup. Routing fails closed for this form only.', 'ran-emailoctopus-for-jetpack-forms' ),
+			'target_profile_mismatch'         => __( 'This form is owned by another signup. Routing fails closed for this form.', 'ran-emailoctopus-for-jetpack-forms' ),
+			'forms_off'                       => __( 'Jetpack’s forms are turned off, so this form doesn’t work.', 'ran-emailoctopus-for-jetpack-forms' ),
+			'feedback_identity_unavailable'   => __( 'Jetpack cannot provide authoritative feedback identity for this saved form.', 'ran-emailoctopus-for-jetpack-forms' ),
+			'success_destination_unavailable' => __( 'This signup does not have a valid published success page, so the form cannot be routed.', 'ran-emailoctopus-for-jetpack-forms' ),
+			'target_missing'                  => __( 'The selected saved form was deleted or is unavailable. Its stored ID is preserved until an administrator removes it.', 'ran-emailoctopus-for-jetpack-forms' ),
+			'target_wrong_type'               => __( 'The selected post is not a saved Jetpack form. Its stored ID is preserved for repair or removal.', 'ran-emailoctopus-for-jetpack-forms' ),
+			'target_not_published'            => __( 'The selected saved Jetpack form is not published. Publish it or remove it from this signup.', 'ran-emailoctopus-for-jetpack-forms' ),
+			'target_invalid_structure'        => __( 'The selected saved form must contain exactly one Jetpack contact-form block.', 'ran-emailoctopus-for-jetpack-forms' ),
 		);
 
-		return self::row( 'error', $label, $messages[ $reason ] ?? __( 'The selected saved form is unavailable for this signup.', 'ran-emailoctopus-jetpack-forms' ) );
+		return self::row( 'error', $label, $messages[ $reason ] ?? __( 'The selected saved form is unavailable for this signup.', 'ran-emailoctopus-for-jetpack-forms' ) );
 	}
 
 	/**
@@ -341,7 +341,7 @@ final class HealthCheck {
 	private static function get_field_compatibility_checks( array $form_ids ): array {
 		if ( empty( $form_ids ) ) {
 			return array(
-				self::row( 'skipped', __( 'Shared field compatibility', 'ran-emailoctopus-jetpack-forms' ), __( 'Shared fields cannot be evaluated until at least one selected form is routable.', 'ran-emailoctopus-jetpack-forms' ) ),
+				self::row( 'skipped', __( 'Shared field compatibility', 'ran-emailoctopus-for-jetpack-forms' ), __( 'Shared fields cannot be evaluated until at least one selected form is routable.', 'ran-emailoctopus-for-jetpack-forms' ) ),
 			);
 		}
 
@@ -350,9 +350,9 @@ final class HealthCheck {
 		$newsletter = EmailOctopusFieldMapper::get_newsletter_source_fields( $form_ids );
 
 		return array(
-			self::row( ! empty( $fields ) ? 'pass' : 'warning', __( 'Shared field compatibility', 'ran-emailoctopus-jetpack-forms' ), ! empty( $fields ) ? sprintf( /* translators: %d: compatible shared fields. */ __( '%d unambiguous field(s) share the same normalized key and type across every routable form.', 'ran-emailoctopus-jetpack-forms' ), count( $fields ) ) : __( 'The routable forms do not share an unambiguous field with the same key and type.', 'ran-emailoctopus-jetpack-forms' ) ),
-			self::row( ! empty( $email ) ? 'pass' : 'error', __( 'Shared email source choices', 'ran-emailoctopus-jetpack-forms' ), ! empty( $email ) ? __( 'At least one compatible email field is shared across every routable form.', 'ran-emailoctopus-jetpack-forms' ) : __( 'No compatible email field is shared across every routable form.', 'ran-emailoctopus-jetpack-forms' ) ),
-			self::row( ! empty( $newsletter ) ? 'pass' : 'error', __( 'Shared consent source choices', 'ran-emailoctopus-jetpack-forms' ), ! empty( $newsletter ) ? __( 'At least one compatible checkbox or consent field is shared across every routable form.', 'ran-emailoctopus-jetpack-forms' ) : __( 'No compatible checkbox or consent field is shared across every routable form.', 'ran-emailoctopus-jetpack-forms' ) ),
+			self::row( ! empty( $fields ) ? 'pass' : 'warning', __( 'Shared field compatibility', 'ran-emailoctopus-for-jetpack-forms' ), ! empty( $fields ) ? sprintf( /* translators: %d: compatible shared fields. */ __( '%d unambiguous field(s) share the same normalized key and type across every routable form.', 'ran-emailoctopus-for-jetpack-forms' ), count( $fields ) ) : __( 'The routable forms do not share an unambiguous field with the same key and type.', 'ran-emailoctopus-for-jetpack-forms' ) ),
+			self::row( ! empty( $email ) ? 'pass' : 'error', __( 'Shared email source choices', 'ran-emailoctopus-for-jetpack-forms' ), ! empty( $email ) ? __( 'At least one compatible email field is shared across every routable form.', 'ran-emailoctopus-for-jetpack-forms' ) : __( 'No compatible email field is shared across every routable form.', 'ran-emailoctopus-for-jetpack-forms' ) ),
+			self::row( ! empty( $newsletter ) ? 'pass' : 'error', __( 'Shared consent source choices', 'ran-emailoctopus-for-jetpack-forms' ), ! empty( $newsletter ) ? __( 'At least one compatible checkbox or consent field is shared across every routable form.', 'ran-emailoctopus-for-jetpack-forms' ) : __( 'No compatible checkbox or consent field is shared across every routable form.', 'ran-emailoctopus-for-jetpack-forms' ) ),
 		);
 	}
 
@@ -368,11 +368,11 @@ final class HealthCheck {
 		$form_ids      = $profile->get_form_ids();
 		$sources       = array(
 			'email'      => array(
-				'label'  => __( 'Email source', 'ran-emailoctopus-jetpack-forms' ),
+				'label'  => __( 'Email source', 'ran-emailoctopus-for-jetpack-forms' ),
 				'source' => (string) ( $configuration['emailoctopus_email_source'] ?? '' ),
 			),
 			'newsletter' => array(
-				'label'  => __( 'Consent source', 'ran-emailoctopus-jetpack-forms' ),
+				'label'  => __( 'Consent source', 'ran-emailoctopus-for-jetpack-forms' ),
 				'source' => (string) ( $configuration['newsletter_source'] ?? '' ),
 			),
 		);
@@ -383,7 +383,7 @@ final class HealthCheck {
 			}
 
 			$sources[ 'custom:' . $tag ] = array(
-				'label'  => sprintf( /* translators: %s: EmailOctopus field tag. */ __( 'Custom source for %s', 'ran-emailoctopus-jetpack-forms' ), $tag ),
+				'label'  => sprintf( /* translators: %s: EmailOctopus field tag. */ __( 'Custom source for %s', 'ran-emailoctopus-for-jetpack-forms' ), $tag ),
 				'source' => (string) $mapping['source'],
 			);
 		}
@@ -421,13 +421,13 @@ final class HealthCheck {
 			$name       = EmailOctopusFieldMapper::get_source_label( $form_ids, $source );
 
 			if ( empty( $failed_ids ) ) {
-				$checks[] = self::row( 'pass', $details['label'], sprintf( /* translators: %s: label of a form field. */ __( 'Configured source "%s" is compatible with every routable form in this signup.', 'ran-emailoctopus-jetpack-forms' ), $name ) );
+				$checks[] = self::row( 'pass', $details['label'], sprintf( /* translators: %s: label of a form field. */ __( 'Configured source "%s" is compatible with every routable form in this signup.', 'ran-emailoctopus-for-jetpack-forms' ), $name ) );
 				continue;
 			}
 
 			$message = '' === $source
-				? sprintf( /* translators: %s: comma-separated form IDs. */ __( 'No source is configured. Affected saved form(s): %s.', 'ran-emailoctopus-jetpack-forms' ), implode( ', ', $failed_ids ) )
-				: sprintf( /* translators: 1: label of a form field, 2: comma-separated form IDs. */ __( 'Configured source "%1$s" is missing, ambiguous, or type-incompatible on saved form(s): %2$s.', 'ran-emailoctopus-jetpack-forms' ), $name, implode( ', ', $failed_ids ) );
+				? sprintf( /* translators: %s: comma-separated form IDs. */ __( 'No source is configured. Affected saved form(s): %s.', 'ran-emailoctopus-for-jetpack-forms' ), implode( ', ', $failed_ids ) )
+				: sprintf( /* translators: 1: label of a form field, 2: comma-separated form IDs. */ __( 'Configured source "%1$s" is missing, ambiguous, or type-incompatible on saved form(s): %2$s.', 'ran-emailoctopus-for-jetpack-forms' ), $name, implode( ', ', $failed_ids ) );
 
 			// A refused box is there and has the right type, so say what's wrong with it instead.
 			if ( array() !== $refusals && ! in_array( '', $refusals, true ) ) {
@@ -439,11 +439,11 @@ final class HealthCheck {
 
 		foreach ( $compatibility as $form_id => $result ) {
 			if ( ! empty( $result['eligible'] ) ) {
-				$checks[] = self::row( 'pass', sprintf( /* translators: %d: saved form ID. */ __( 'Subscription mapping for form #%d', 'ran-emailoctopus-jetpack-forms' ), $form_id ), __( 'Every configured source is present, unambiguous, and type-compatible.', 'ran-emailoctopus-jetpack-forms' ) );
+				$checks[] = self::row( 'pass', sprintf( /* translators: %d: saved form ID. */ __( 'Subscription mapping for form #%d', 'ran-emailoctopus-for-jetpack-forms' ), $form_id ), __( 'Every configured source is present, unambiguous, and type-compatible.', 'ran-emailoctopus-for-jetpack-forms' ) );
 				continue;
 			}
 
-			$checks[] = self::row( 'error', sprintf( /* translators: %d: saved form ID. */ __( 'Subscription mapping for form #%d', 'ran-emailoctopus-jetpack-forms' ), $form_id ), self::get_source_failure_message( $result ) );
+			$checks[] = self::row( 'error', sprintf( /* translators: %d: saved form ID. */ __( 'Subscription mapping for form #%d', 'ran-emailoctopus-for-jetpack-forms' ), $form_id ), self::get_source_failure_message( $result ) );
 		}
 
 		return $checks;
@@ -462,14 +462,14 @@ final class HealthCheck {
 		if ( '' === EmailOctopusApi::get_api_key() ) {
 			return array(
 				'available' => false,
-				'checks'    => array( self::row( 'skipped', __( 'EmailOctopus provider reachability', 'ran-emailoctopus-jetpack-forms' ), __( 'Provider reachability was not tested because the API key is missing.', 'ran-emailoctopus-jetpack-forms' ) ) ),
+				'checks'    => array( self::row( 'skipped', __( 'EmailOctopus provider reachability', 'ran-emailoctopus-for-jetpack-forms' ), __( 'Provider reachability was not tested because the API key is missing.', 'ran-emailoctopus-for-jetpack-forms' ) ) ),
 			);
 		}
 
 		if ( '' === $list_id ) {
 			return array(
 				'available' => false,
-				'checks'    => array( self::row( 'skipped', __( 'EmailOctopus provider reachability', 'ran-emailoctopus-jetpack-forms' ), __( 'Provider reachability was not tested because this signup has no destination.', 'ran-emailoctopus-jetpack-forms' ) ) ),
+				'checks'    => array( self::row( 'skipped', __( 'EmailOctopus provider reachability', 'ran-emailoctopus-for-jetpack-forms' ), __( 'Provider reachability was not tested because this signup has no destination.', 'ran-emailoctopus-for-jetpack-forms' ) ) ),
 			);
 		}
 
@@ -479,8 +479,8 @@ final class HealthCheck {
 			'available' => ! is_wp_error( $list ),
 			'checks'    => array(
 				is_wp_error( $list )
-					? self::row( 'error', __( 'EmailOctopus provider reachability', 'ran-emailoctopus-jetpack-forms' ), $list->get_error_message() )
-					: self::row( 'pass', __( 'EmailOctopus provider reachability', 'ran-emailoctopus-jetpack-forms' ), __( 'The configured EmailOctopus list resolves through the provider API.', 'ran-emailoctopus-jetpack-forms' ) ),
+					? self::row( 'error', __( 'EmailOctopus provider reachability', 'ran-emailoctopus-for-jetpack-forms' ), $list->get_error_message() )
+					: self::row( 'pass', __( 'EmailOctopus provider reachability', 'ran-emailoctopus-for-jetpack-forms' ), __( 'The configured EmailOctopus list resolves through the provider API.', 'ran-emailoctopus-for-jetpack-forms' ) ),
 			),
 		);
 	}
@@ -505,24 +505,24 @@ final class HealthCheck {
 			$reason = (string) ( $failure['reason'] ?? '' );
 
 			if ( 'missing' === $reason ) {
-				$messages[] = sprintf( /* translators: %s: label of a form field. */ __( 'source "%s" is missing', 'ran-emailoctopus-jetpack-forms' ), $name );
+				$messages[] = sprintf( /* translators: %s: label of a form field. */ __( 'source "%s" is missing', 'ran-emailoctopus-for-jetpack-forms' ), $name );
 			} elseif ( 'ambiguous' === $reason ) {
-				$messages[] = sprintf( /* translators: %s: label of a form field. */ __( 'source "%s" is ambiguous', 'ran-emailoctopus-jetpack-forms' ), $name );
+				$messages[] = sprintf( /* translators: %s: label of a form field. */ __( 'source "%s" is ambiguous', 'ran-emailoctopus-for-jetpack-forms' ), $name );
 			} elseif ( in_array( $reason, array( 'implicit', 'required', 'preticked' ), true ) ) {
-				$messages[] = sprintf( /* translators: %s: label of a form field. */ __( 'source "%s" is a box that people aren\'t free to leave empty', 'ran-emailoctopus-jetpack-forms' ), $name );
+				$messages[] = sprintf( /* translators: %s: label of a form field. */ __( 'source "%s" is a box that people aren\'t free to leave empty', 'ran-emailoctopus-for-jetpack-forms' ), $name );
 			} else {
-				$messages[] = sprintf( /* translators: %s: label of a form field. */ __( 'source "%s" has an incompatible field type', 'ran-emailoctopus-jetpack-forms' ), $name );
+				$messages[] = sprintf( /* translators: %s: label of a form field. */ __( 'source "%s" has an incompatible field type', 'ran-emailoctopus-for-jetpack-forms' ), $name );
 			}
 		}
 
 		if ( empty( $messages ) ) {
 			$routing_reason = (string) ( $result['routing_reason'] ?? '' );
 			return '' !== $routing_reason
-				? sprintf( /* translators: %s: diagnostic reason code. */ __( 'EmailOctopus is skipped because routing is unavailable (%s).', 'ran-emailoctopus-jetpack-forms' ), $routing_reason )
-				: __( 'EmailOctopus is skipped because the configured mapping is incomplete.', 'ran-emailoctopus-jetpack-forms' );
+				? sprintf( /* translators: %s: diagnostic reason code. */ __( 'EmailOctopus is skipped because routing is unavailable (%s).', 'ran-emailoctopus-for-jetpack-forms' ), $routing_reason )
+				: __( 'EmailOctopus is skipped because the configured mapping is incomplete.', 'ran-emailoctopus-for-jetpack-forms' );
 		}
 
-		return sprintf( /* translators: %s: semicolon-separated failure descriptions. */ __( 'EmailOctopus is skipped because %s.', 'ran-emailoctopus-jetpack-forms' ), implode( '; ', $messages ) );
+		return sprintf( /* translators: %s: semicolon-separated failure descriptions. */ __( 'EmailOctopus is skipped because %s.', 'ran-emailoctopus-for-jetpack-forms' ), implode( '; ', $messages ) );
 	}
 
 	/**
@@ -573,7 +573,7 @@ final class HealthCheck {
 	private static function count_row( $label, int $active, int $total, $description ): array {
 		$status = 0 === $total ? 'skipped' : ( $active === $total ? 'pass' : ( 0 < $active ? 'warning' : 'error' ) );
 
-		return self::row( $status, $label, sprintf( /* translators: 1: active count, 2: selected count, 3: coverage description. */ __( '%1$d of %2$d %3$s.', 'ran-emailoctopus-jetpack-forms' ), $active, $total, $description ) );
+		return self::row( $status, $label, sprintf( /* translators: 1: active count, 2: selected count, 3: coverage description. */ __( '%1$d of %2$d %3$s.', 'ran-emailoctopus-for-jetpack-forms' ), $active, $total, $description ) );
 	}
 
 	/**

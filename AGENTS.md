@@ -9,7 +9,7 @@ messages, branch names, release notes, source, and docs. Editing a post doesn't 
   `file://...`, a worktree, or a temporary folder), a computer or login name (GitHub usernames are
   fine), a local site's name or URL (plain `localhost` is fine), or a link that only opens on one
   machine (`t3-thread://...`). This includes pasted commands, test output, and screenshots.
-- **Write instead** a path inside the repository, or `/path/to/ran-emailoctopus-jetpack-forms` if it has to be absolute.
+- **Write instead** a path inside the repository, or `/path/to/ran-emailoctopus-for-jetpack-forms` if it has to be absolute.
   To link to a file, use its full `https://github.com/...` address at a commit.
 - **Check before you commit or post.** Search the exact text for your home folder, login name, and
   local site names, then run this on it:
@@ -81,7 +81,7 @@ pnpm release:verify
 ```
 
 The translation template,
-`languages/ran-emailoctopus-jetpack-forms.pot`, is generated. Rebuild it
+`languages/ran-emailoctopus-for-jetpack-forms.pot`, is generated. Rebuild it
 with `pnpm make-pot` when relevant source changes require it, then review and
 stage the result. The pre-commit hook checks POT freshness for its configured
 source paths; tooling, documentation, and release-only changes must not cause
@@ -136,7 +136,7 @@ operating this repository's release workflow.
 
 This is a standalone GitHub repository. Release Please should run from `main`
 with a manifest-driven PHP release configuration. The WordPress plugin header
-and runtime constant in `ran-emailoctopus-jetpack-forms.php`, `readme.txt` stable tag,
+and runtime constant in `ran-emailoctopus-for-jetpack-forms.php`, `readme.txt` stable tag,
 `package.json`, tracked POT project version, and `CHANGELOG.md` must agree
 with the release version. The normal PHP strategy does not update those
 WordPress-specific sources automatically; configure and test explicit

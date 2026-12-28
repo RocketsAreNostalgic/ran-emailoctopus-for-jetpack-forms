@@ -2,15 +2,15 @@
 /**
  * Renders and sends a saved form the way Jetpack does.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-use RAN\EmailOctopusJetpackForms\JetpackForms;
+use RAN\EmailOctopusForJetpackForms\JetpackForms;
 
 /**
  * Checks whether the plugin takes over a form, and sends one.
  */
-trait RAN_EmailOctopus_Jetpack_Forms_Rendered_Form {
+trait RAN_EmailOctopus_For_Jetpack_Forms_Rendered_Form {
 	/**
 	 * Render one saved form, and see whether the plugin handles it.
 	 *

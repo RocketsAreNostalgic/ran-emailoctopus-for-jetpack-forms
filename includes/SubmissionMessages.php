@@ -2,10 +2,10 @@
 /**
  * Visitor-facing EmailOctopus subscription outcome messages.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-namespace RAN\EmailOctopusJetpackForms;
+namespace RAN\EmailOctopusForJetpackForms;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -18,17 +18,17 @@ final class SubmissionMessages {
 	/**
 	 * Shortcode that shows the signup result. Every profile's success page uses the same one.
 	 */
-	const SHORTCODE = 'ran_emailoctopus_jetpack_forms_subscription_message';
+	const SHORTCODE = 'ran_emailoctopus_for_jetpack_forms_subscription_message';
 
 	/**
 	 * Query argument carrying a one-time result token.
 	 */
-	const RESULT_QUERY_ARG = 'ran_emailoctopus_jetpack_forms_result';
+	const RESULT_QUERY_ARG = 'ran_emailoctopus_for_jetpack_forms_result';
 
 	/**
 	 * Transient key prefix for one-time result tokens.
 	 */
-	const RESULT_TRANSIENT_PREFIX = 'ran_emailoctopus_jetpack_forms_result_';
+	const RESULT_TRANSIENT_PREFIX = 'ran_emailoctopus_for_jetpack_forms_result_';
 
 	/**
 	 * Add the shortcode and the hooks that show a signup result.
@@ -112,7 +112,7 @@ final class SubmissionMessages {
 		delete_transient( self::RESULT_TRANSIENT_PREFIX . $token );
 
 		return sprintf(
-			'<p class="ran-emailoctopus-jetpack-forms-subscription-message" role="status">%s</p>',
+			'<p class="ran-emailoctopus-for-jetpack-forms-subscription-message" role="status">%s</p>',
 			esc_html( $message )
 		);
 	}

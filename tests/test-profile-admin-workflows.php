@@ -2,17 +2,17 @@
 /**
  * Profile administration workflow coverage.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-use RAN\EmailOctopusJetpackForms\Admin;
-use RAN\EmailOctopusJetpackForms\EmailOctopusApi;
-use RAN\EmailOctopusJetpackForms\Settings;
+use RAN\EmailOctopusForJetpackForms\Admin;
+use RAN\EmailOctopusForJetpackForms\EmailOctopusApi;
+use RAN\EmailOctopusForJetpackForms\Settings;
 
 /**
  * Prove server-rendered profile edits remain isolated and conflict safe.
  */
-class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_UnitTestCase {
+class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_UnitTestCase {
 	/**
 	 * Administrator who makes each change.
 	 *
@@ -90,7 +90,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$form_id = $this->create_saved_form();
 		$this->use_uuid_sequence( array( '10000000-0000-4000-8000-000000000001' ) );
 		$_POST    = array(
-			'_wpnonce' => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_create_profile' ),
+			'_wpnonce' => wp_create_nonce( 'ran_emailoctopus_for_jetpack_forms_create_profile' ),
 			'profile'  => array(
 				'label'             => 'Newsletter',
 				'form_ids'          => array( $form_id ),
@@ -125,7 +125,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$this->use_uuid_sequence( array( '10000000-0000-4000-8000-000000000001' ) );
 		$list  = array( 'x' );
 		$_POST = array(
-			'_wpnonce' => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_create_profile' ),
+			'_wpnonce' => wp_create_nonce( 'ran_emailoctopus_for_jetpack_forms_create_profile' ),
 			'profile'  => array(
 				'label'             => $list,
 				'form_ids'          => array( $list, (string) $form_id ),
@@ -158,7 +158,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 
 		foreach ( $steps as $step => $input ) {
 			$_POST    = array(
-				'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_save_' . $step . '_10000000-0000-4000-8000-000000000001' ),
+				'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_for_jetpack_forms_save_' . $step . '_10000000-0000-4000-8000-000000000001' ),
 				'step'             => $step,
 				'profile_id'       => '10000000-0000-4000-8000-000000000001',
 				'profile_revision' => (string) Settings::get_profile( '10000000-0000-4000-8000-000000000001' )['revision'],
@@ -182,14 +182,14 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$profile_id = $this->create_profile( 'Newsletter', array( $this->create_saved_form() ) );
 		$translate  = static fn( $translation, $text, $context ) => 'health of a signup' === $context ? 'Unvollständig' : $translation;
 
-		add_filter( 'gettext_with_context_ran-emailoctopus-jetpack-forms', $translate, 10, 3 );
+		add_filter( 'gettext_with_context_ran-emailoctopus-for-jetpack-forms', $translate, 10, 3 );
 		$markup = $this->render_view(
 			array(
 				'view'       => 'health',
 				'profile_id' => $profile_id,
 			)
 		);
-		remove_filter( 'gettext_with_context_ran-emailoctopus-jetpack-forms', $translate );
+		remove_filter( 'gettext_with_context_ran-emailoctopus-for-jetpack-forms', $translate );
 
 		$this->assertStringContainsString( '<strong>State:</strong> Unvollständig</p>', $markup );
 	}
@@ -224,7 +224,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			)
 		);
 		$_POST      = array(
-			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_save_forms_' . $profile_id ),
+			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_for_jetpack_forms_save_forms_' . $profile_id ),
 			'step'             => 'forms',
 			'profile_id'       => $profile_id,
 			'profile_revision' => $revision,
@@ -276,7 +276,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			)
 		);
 		$_POST    = array(
-			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_save_forms_' . $profile_id ),
+			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_for_jetpack_forms_save_forms_' . $profile_id ),
 			'step'             => 'forms',
 			'profile_id'       => $profile_id,
 			'profile_revision' => 1,
@@ -313,7 +313,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$second   = $this->create_profile( 'Second', array() );
 		$before   = Settings::get_store();
 		$_POST    = array(
-			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_save_forms_' . $second ),
+			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_for_jetpack_forms_save_forms_' . $second ),
 			'step'             => 'forms',
 			'profile_id'       => $second,
 			'profile_revision' => 1,
@@ -371,7 +371,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	 */
 	public function test_error_message_belongs_to_the_user_who_caused_it() {
 		$_POST    = array(
-			'_wpnonce' => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_create_profile' ),
+			'_wpnonce' => wp_create_nonce( 'ran_emailoctopus_for_jetpack_forms_create_profile' ),
 			'profile'  => array( 'label' => '' ),
 		);
 		$_REQUEST = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Test request mirrors the nonce-protected POST.
@@ -444,7 +444,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$this->assertStringContainsString( 'Newsletter signup, Unavailable form (#' . $gone_id . '), Unavailable form (#' . $trash_id . ')</td>', $markup );
 		$this->assertStringContainsString( '>List: list-one</td>', $markup );
 
-		$api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-one', 'Weekly <b>news</b>' );
+		$api = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'list-one', 'Weekly <b>news</b>' );
 		$this->render_view(
 			array(
 				'view'       => 'edit',
@@ -517,7 +517,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			$this->assertLessThan( $settings_position, $overview_position );
 			$this->assertStringNotContainsString( 'Copyright', $markup );
 			$this->assertStringContainsString( 'href="https://github.com/RocketsAreNostalgic" dir="ltr"', $markup );
-			$this->assertStringContainsString( '>EmailOctopus for Jetpack Forms ' . RAN_EMAILOCTOPUS_JETPACK_FORMS_VERSION . '</p>', $markup );
+			$this->assertStringContainsString( '>EmailOctopus for Jetpack Forms ' . RAN_EMAILOCTOPUS_FOR_JETPACK_FORMS_VERSION . '</p>', $markup );
 			$this->assertMatchesRegularExpression( '#assets/ran-emailoctopus-header\.svg[^"]*" width="1200" height="84"#', $markup );
 			$this->assertStringNotContainsString( 'ran-admin-shell__actions', $markup );
 			$this->assertStringContainsString( 'ran-section-navigation', $markup );
@@ -554,9 +554,9 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$this->assertDoesNotMatchRegularExpression( '#assets/(?!ran-emailoctopus-)[^"]+\.svg#', $markup );
 		$this->assertStringContainsString( 'https://jetpack.com/support/jetpack-blocks/contact-form/', $markup );
 		$this->assertStringContainsString( 'https://help.emailoctopus.com/article/92-integrating-with-wordpress', $markup );
-		$this->assertStringContainsString( 'https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms/issues', $markup );
-		$this->assertStringNotContainsString( 'ran_emailoctopus_jetpack_forms_create_profile', $markup );
-		$this->assertStringNotContainsString( 'ran_emailoctopus_jetpack_forms_run_health_check', $markup );
+		$this->assertStringContainsString( 'https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/issues', $markup );
+		$this->assertStringNotContainsString( 'ran_emailoctopus_for_jetpack_forms_create_profile', $markup );
+		$this->assertStringNotContainsString( 'ran_emailoctopus_for_jetpack_forms_run_health_check', $markup );
 	}
 
 	/**
@@ -771,7 +771,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 		$this->assertStringContainsString( 'Saved form', $markup );
 		$this->assertStringNotContainsString( '#' . $form_id, $markup );
 		$this->assertStringContainsString( 'List: list-to-delete', $markup );
-		$this->assertStringContainsString( 'ran_emailoctopus_jetpack_forms_delete_profile', $markup );
+		$this->assertStringContainsString( 'ran_emailoctopus_for_jetpack_forms_delete_profile', $markup );
 	}
 
 	/**
@@ -884,7 +884,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	 */
 	public function test_unnamed_destinations_are_labelled_untitled() {
 		$id     = $this->create_profile( 'Unnamed destination', array( $this->create_saved_form() ) );
-		$api    = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-one', '' )->with_list( 'list-two', 'News' );
+		$api    = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'list-one', '' )->with_list( 'list-two', 'News' );
 		$markup = $this->render_view(
 			array(
 				'view'       => 'edit',
@@ -903,7 +903,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	 * @return void
 	 */
 	public function test_single_opt_in_lists_are_marked_for_the_note() {
-		$api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'single', 'Single' )->with_list( 'double', 'Double', true )->with_list( 'unknown', 'Unknown' );
+		$api = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'single', 'Single' )->with_list( 'double', 'Double', true )->with_list( 'unknown', 'Unknown' );
 		unset( $api->lists['unknown']['double_opt_in'] );
 		$markup = $this->render_view(
 			array(
@@ -979,7 +979,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 			)
 		);
 		$_POST    = array(
-			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_jetpack_forms_delete_profile_' . $id ),
+			'_wpnonce'         => wp_create_nonce( 'ran_emailoctopus_for_jetpack_forms_delete_profile_' . $id ),
 			'profile_id'       => $id,
 			'profile_revision' => 1,
 		);
@@ -1040,7 +1040,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Admin_Workflows_Test extends WP_Uni
 	 * @return void
 	 */
 	private function clear_response_cache() {
-		delete_transient( 'ran_emailoctopus_jetpack_forms_emailoctopus_' . md5( RAN_EmailOctopus_Jetpack_Forms_Api_Double::API_KEY . EmailOctopusApi::API_BASE . '/lists/list-one' ) );
+		delete_transient( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_' . md5( RAN_EmailOctopus_For_Jetpack_Forms_Api_Double::API_KEY . EmailOctopusApi::API_BASE . '/lists/list-one' ) );
 	}
 
 	/**

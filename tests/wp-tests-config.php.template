@@ -2,7 +2,7 @@
 /**
  * Template used only to configure an isolated WordPress PHPUnit database.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
 define( 'DB_NAME', '{{DB_NAME}}' );

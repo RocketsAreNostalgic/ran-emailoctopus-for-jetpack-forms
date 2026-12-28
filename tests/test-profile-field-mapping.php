@@ -2,24 +2,24 @@
 /**
  * Profile field mapping and provider destination coverage.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
 use Automattic\Jetpack\Forms\ContactForm\Feedback;
-use RAN\EmailOctopusJetpackForms\EmailOctopusApi;
-use RAN\EmailOctopusJetpackForms\EmailOctopusFieldMapper;
-use RAN\EmailOctopusJetpackForms\EmailOctopusSubscriber;
-use RAN\EmailOctopusJetpackForms\FieldSuggestions;
-use RAN\EmailOctopusJetpackForms\HealthCheck;
-use RAN\EmailOctopusJetpackForms\IntegrationResolver;
-use RAN\EmailOctopusJetpackForms\JetpackForms;
-use RAN\EmailOctopusJetpackForms\Settings;
+use RAN\EmailOctopusForJetpackForms\EmailOctopusApi;
+use RAN\EmailOctopusForJetpackForms\EmailOctopusFieldMapper;
+use RAN\EmailOctopusForJetpackForms\EmailOctopusSubscriber;
+use RAN\EmailOctopusForJetpackForms\FieldSuggestions;
+use RAN\EmailOctopusForJetpackForms\HealthCheck;
+use RAN\EmailOctopusForJetpackForms\IntegrationResolver;
+use RAN\EmailOctopusForJetpackForms\JetpackForms;
+use RAN\EmailOctopusForJetpackForms\Settings;
 
 /**
  * Prove mappings and provider resolution remain profile-local.
  */
-class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitTestCase {
-	use RAN_EmailOctopus_Jetpack_Forms_Rendered_Form;
+class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitTestCase {
+	use RAN_EmailOctopus_For_Jetpack_Forms_Rendered_Form;
 
 	/**
 	 * Immutable test profile UUID.
@@ -265,7 +265,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 		Settings::update_profile_step( $profile_id, 1, 'fields', FieldSuggestions::get( array( $form_id ), array( $custom ) ) );
 		Settings::update_profile_step( $profile_id, 2, 'outcome', array( 'success_page_id' => self::factory()->post->create( array( 'post_type' => 'page' ) ) ) );
 
-		$api         = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-one', 'List', false, array( $custom ) );
+		$api         = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'list-one', 'List', false, array( $custom ) );
 		$feedback_id = self::factory()->post->create();
 
 		Feedback::$form_ids[ $feedback_id ] = $form_id;
@@ -451,7 +451,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 */
 	public function test_signup_follows_the_double_opt_in_setting( $double_opt_in, $status ) {
 		$this->store_profile( 'my-list' );
-		$api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list', 'List', $double_opt_in );
+		$api = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'my-list', 'List', $double_opt_in );
 
 		$result = $this->subscribe();
 
@@ -484,14 +484,14 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 */
 	public function test_unknown_double_opt_in_setting_sends_no_contact() {
 		$this->store_profile( 'my-list' );
-		$api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
+		$api = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
 		unset( $api->lists['my-list']['double_opt_in'] );
 
 		$result = $this->subscribe();
 
 		$api->stop();
 		$this->assertWPError( $result );
-		$this->assertSame( 'ran_emailoctopus_jetpack_forms_emailoctopus_unknown_opt_in', $result->get_error_code() );
+		$this->assertSame( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_unknown_opt_in', $result->get_error_code() );
 		$this->assertSame( array(), $api->contacts() );
 	}
 
@@ -505,7 +505,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 */
 	public function test_someone_already_on_the_list_is_reported_as_existing( $double_opt_in, $outcome ) {
 		$this->store_profile( 'my-list' );
-		$api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
+		$api = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
 
 		$api->lists['my-list']['double_opt_in'] = $double_opt_in;
 		$api->existing                          = array( 'ada@example.com' => 'subscribed' );
@@ -540,7 +540,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	public function test_someone_who_unsubscribed_can_join_again( $double_opt_in, $outcome ) {
 		$status = str_replace( 'existing_', '', $outcome );
 		$this->store_profile( 'my-list' );
-		$api           = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list', 'List', $double_opt_in );
+		$api           = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'my-list', 'List', $double_opt_in );
 		$api->existing = array( 'ada@example.com' => 'unsubscribed' );
 
 		$result = $this->subscribe();
@@ -557,7 +557,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 */
 	public function test_someone_waiting_to_confirm_is_left_waiting() {
 		$this->store_profile( 'my-list' );
-		$api           = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
+		$api           = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
 		$api->existing = array( 'ada@example.com' => 'pending' );
 
 		$this->subscribe();
@@ -577,9 +577,9 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 */
 	public function test_failing_to_add_someone_back_is_a_failure( $refused ) {
 		$this->store_profile( 'my-list' );
-		$api           = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
+		$api           = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
 		$api->existing = array( 'ada@example.com' => 'unsubscribed' );
-		$refuse        = static fn( $response, $args, $url ) => $refused === $args['method'] && str_contains( $url, '/contacts/' ) ? RAN_EmailOctopus_Jetpack_Forms_Api_Double::problem( 500, 'Server error.' ) : $response;
+		$refuse        = static fn( $response, $args, $url ) => $refused === $args['method'] && str_contains( $url, '/contacts/' ) ? RAN_EmailOctopus_For_Jetpack_Forms_Api_Double::problem( 500, 'Server error.' ) : $response;
 		add_filter( 'pre_http_request', $refuse, 20, 3 );
 
 		$result = $this->subscribe();
@@ -596,7 +596,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 */
 	public function test_refused_api_key_is_explained() {
 		$this->store_profile( 'my-list' );
-		$api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
+		$api = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
 		update_option( 'emailoctopus_api_key', '00000000-0000-0000-0000-000000000000' );
 
 		$result = $this->subscribe();
@@ -615,13 +615,13 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 */
 	public function test_unreadable_list_sends_no_contact() {
 		$this->store_profile( 'deleted-list' );
-		$api = new RAN_EmailOctopus_Jetpack_Forms_Api_Double();
+		$api = new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double();
 
 		$result = $this->subscribe();
 
 		$api->stop();
 		$this->assertWPError( $result );
-		$this->assertSame( 'ran_emailoctopus_jetpack_forms_emailoctopus_not_found', $result->get_error_code() );
+		$this->assertSame( 'ran_emailoctopus_for_jetpack_forms_emailoctopus_not_found', $result->get_error_code() );
 		$this->assertCount( 1, $api->requests );
 
 		$fail   = static fn() => new WP_Error( 'provider_unavailable', 'Provider unavailable.' );
@@ -638,7 +638,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 */
 	public function test_signup_sends_typed_values() {
 		$this->store_profile( 'my-list', array( 'Pets', 'Topics' ) );
-		$api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list', 'List', false, $this->typed_fields() );
+		$api = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'my-list', 'List', false, $this->typed_fields() );
 
 		$result = $this->subscribe(
 			array(
@@ -666,8 +666,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 */
 	public function test_refused_field_does_not_lose_the_signup() {
 		$this->store_profile( 'my-list', array( 'Pets' ) );
-		$api    = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list', 'List', true, $this->typed_fields() );
-		$refuse = static fn( $response, $args ) => str_contains( (string) ( $args['body'] ?? '' ), '"fields"' ) ? RAN_EmailOctopus_Jetpack_Forms_Api_Double::problem( 422, 'Unprocessable content.', '/fields/Pets' ) : $response;
+		$api    = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'my-list', 'List', true, $this->typed_fields() );
+		$refuse = static fn( $response, $args ) => str_contains( (string) ( $args['body'] ?? '' ), '"fields"' ) ? RAN_EmailOctopus_For_Jetpack_Forms_Api_Double::problem( 422, 'Unprocessable content.', '/fields/Pets' ) : $response;
 		add_filter( 'pre_http_request', $refuse, 20, 2 );
 
 		$result = $this->subscribe( array( '1_Pets' => '2' ) );
@@ -693,9 +693,9 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 */
 	public function test_refused_field_for_someone_already_on_the_list_is_existing() {
 		$this->store_profile( 'my-list', array( 'Pets' ) );
-		$api           = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list', 'List', true, $this->typed_fields() );
+		$api           = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'my-list', 'List', true, $this->typed_fields() );
 		$api->existing = array( 'ada@example.com' => 'pending' );
-		$refuse        = static fn( $response, $args ) => str_contains( (string) ( $args['body'] ?? '' ), '"fields"' ) ? RAN_EmailOctopus_Jetpack_Forms_Api_Double::problem( 422, 'Unprocessable content.', '/fields/Pets' ) : $response;
+		$refuse        = static fn( $response, $args ) => str_contains( (string) ( $args['body'] ?? '' ), '"fields"' ) ? RAN_EmailOctopus_For_Jetpack_Forms_Api_Double::problem( 422, 'Unprocessable content.', '/fields/Pets' ) : $response;
 		add_filter( 'pre_http_request', $refuse, 20, 2 );
 
 		$result = $this->subscribe( array( '1_Pets' => '2' ) );
@@ -726,8 +726,8 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 */
 	public function test_refused_address_is_named_in_the_error() {
 		$this->store_profile( 'my-list' );
-		$api    = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
-		$refuse = static fn( $response, $args ) => 'POST' === $args['method'] ? RAN_EmailOctopus_Jetpack_Forms_Api_Double::problem( 422, 'Unprocessable content.', '/email_address' ) : $response;
+		$api    = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
+		$refuse = static fn( $response, $args ) => 'POST' === $args['method'] ? RAN_EmailOctopus_For_Jetpack_Forms_Api_Double::problem( 422, 'Unprocessable content.', '/email_address' ) : $response;
 		add_filter( 'pre_http_request', $refuse, 20, 2 );
 
 		$result = $this->subscribe();
@@ -751,7 +751,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 */
 	public function test_result_uses_the_status_emailoctopus_saved( $saved, $outcome ) {
 		$this->store_profile( 'my-list' );
-		$api    = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
+		$api    = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'my-list' );
 		$change = static fn( $response, $args ) => 'POST' === $args['method'] ? array_merge( $response, array( 'body' => (string) wp_json_encode( array( 'status' => $saved ) ) ) ) : $response;
 		add_filter( 'pre_http_request', $change, 20, 2 );
 
@@ -771,17 +771,17 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	/**
 	 * Refusals an administrator can act on are explained.
 	 *
-	 * @testWith [403, "ran_emailoctopus_jetpack_forms_emailoctopus_not_found"]
-	 *           [429, "ran_emailoctopus_jetpack_forms_emailoctopus_rate_limited"]
-	 *           [500, "ran_emailoctopus_jetpack_forms_emailoctopus_bad_status"]
+	 * @testWith [403, "ran_emailoctopus_for_jetpack_forms_emailoctopus_not_found"]
+	 *           [429, "ran_emailoctopus_for_jetpack_forms_emailoctopus_rate_limited"]
+	 *           [500, "ran_emailoctopus_for_jetpack_forms_emailoctopus_bad_status"]
 	 *
 	 * @param int    $status HTTP status.
 	 * @param string $code Expected error code.
 	 * @return void
 	 */
 	public function test_refusals_have_their_own_error( $status, $code ) {
-		$api    = new RAN_EmailOctopus_Jetpack_Forms_Api_Double();
-		$refuse = static fn() => RAN_EmailOctopus_Jetpack_Forms_Api_Double::problem( $status, 'Refused.' );
+		$api    = new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double();
+		$refuse = static fn() => RAN_EmailOctopus_For_Jetpack_Forms_Api_Double::problem( $status, 'Refused.' );
 		add_filter( 'pre_http_request', $refuse, 20 );
 
 		$result = EmailOctopusApi::get_list( 'my-list' );
@@ -798,7 +798,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Field_Mapping_Test extends WP_UnitT
 	 * @return void
 	 */
 	public function test_all_pages_of_lists_are_read() {
-		$api = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'one', 'One' )->with_list( 'two', 'Two', true )->with_list( 'three', '' );
+		$api = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'one', 'One' )->with_list( 'two', 'Two', true )->with_list( 'three', '' );
 		unset( $api->lists['three']['double_opt_in'] );
 		$api->page_size = 2;
 		$seen           = array();

@@ -10,7 +10,10 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const potPath = resolve(root, 'languages/ran-emailoctopus-jetpack-forms.pot');
+const potPath = resolve(
+	root,
+	'languages/ran-emailoctopus-for-jetpack-forms.pot'
+);
 const previousPot = existsSync(potPath) ? readFileSync(potPath, 'utf8') : '';
 const previousCreationDate = previousPot.match(
 	/^"POT-Creation-Date: [^\\n]+\\n"$/m
@@ -21,9 +24,9 @@ const result = spawnSync(
 		'i18n',
 		'make-pot',
 		'.',
-		'languages/ran-emailoctopus-jetpack-forms.pot',
-		'--domain=ran-emailoctopus-jetpack-forms',
-		'--slug=ran-emailoctopus-jetpack-forms',
+		'languages/ran-emailoctopus-for-jetpack-forms.pot',
+		'--domain=ran-emailoctopus-for-jetpack-forms',
+		'--slug=ran-emailoctopus-for-jetpack-forms',
 		'--exclude=node_modules,tests',
 	],
 	{ cwd: root, stdio: 'inherit' }

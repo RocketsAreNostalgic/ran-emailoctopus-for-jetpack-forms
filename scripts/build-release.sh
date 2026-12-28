@@ -4,7 +4,7 @@ set -eu
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 output_directory=${1:-"$root/dist"}
-slug=ran-emailoctopus-jetpack-forms
+slug=ran-emailoctopus-for-jetpack-forms
 archive=$(sh "$root/scripts/release-archive-path.sh" "$output_directory")
 stage=$(mktemp -d)
 
@@ -55,7 +55,7 @@ find "$stage/$slug" -exec touch -t 200001010000 {} +
 )
 
 unzip -t "$archive" >/dev/null
-unzip -Z1 "$archive" | grep -qx "$slug/ran-emailoctopus-jetpack-forms.php"
+unzip -Z1 "$archive" | grep -qx "$slug/ran-emailoctopus-for-jetpack-forms.php"
 
 for asset_path in \
 	"$slug/assets/admin.css" \

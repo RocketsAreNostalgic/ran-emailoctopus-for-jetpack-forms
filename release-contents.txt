@@ -2,6 +2,6 @@ LICENSE
 assets/
 includes/
 languages/
-ran-emailoctopus-jetpack-forms.php
+ran-emailoctopus-for-jetpack-forms.php
 readme.txt
 uninstall.php

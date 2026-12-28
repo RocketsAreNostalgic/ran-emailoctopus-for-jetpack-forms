@@ -5,13 +5,13 @@
  * This file runs only against the disposable WordPress installation created by
  * the quality workflow. It must not be included in the release archive.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-use RAN\EmailOctopusJetpackForms\EmailOctopusApi;
-use RAN\EmailOctopusJetpackForms\IntegrationResolver;
-use RAN\EmailOctopusJetpackForms\JetpackForms;
-use RAN\EmailOctopusJetpackForms\Settings;
+use RAN\EmailOctopusForJetpackForms\EmailOctopusApi;
+use RAN\EmailOctopusForJetpackForms\IntegrationResolver;
+use RAN\EmailOctopusForJetpackForms\JetpackForms;
+use RAN\EmailOctopusForJetpackForms\Settings;
 
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 	return;
@@ -140,7 +140,7 @@ $http_guard = static function ( $preempt, $args, $url ) use ( &$emailoctopus_req
 
 	if ( 0 === strpos( (string) $url, EmailOctopusApi::API_BASE ) ) {
 		++$emailoctopus_requests;
-		return new WP_Error( 'ran_emailoctopus_jetpack_forms_smoke_blocked_remote', 'Smoke checks must not contact EmailOctopus.' );
+		return new WP_Error( 'ran_emailoctopus_for_jetpack_forms_smoke_blocked_remote', 'Smoke checks must not contact EmailOctopus.' );
 	}
 
 	return $preempt;

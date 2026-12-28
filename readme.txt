@@ -63,7 +63,7 @@ Your form also has to be listed in **Jetpack → Forms**. Jetpack now puts new f
 2. Install and activate the official EmailOctopus plugin, and add your API key.
 3. In **Plugins → Add Plugin**, search for "RAN EmailOctopus for Jetpack Forms", then install and activate it.
 4. In **Jetpack → Forms**, choose or make a form with an email field and a checkbox. Publish it, and add it to a page.
-5. Make a page to thank people after they send the form. Add a Shortcode block with `[ran_emailoctopus_jetpack_forms_subscription_message]` in it, so that they can see if they've joined.
+5. Make a page to thank people after they send the form. Add a Shortcode block with `[ran_emailoctopus_for_jetpack_forms_subscription_message]` in it, so that they can see if they've joined.
 6. Open **Settings → RAN EmailOctopus for Jetpack Forms**, or **RAN Apps → EmailOctopus** if you have that menu. On its **Settings** tab, choose **Add a signup**. Tick your form, choose the list people join, and save.
 7. Check which fields go to EmailOctopus and which box people tick to join, then save.
 8. Choose your thank-you page, then choose **Save and turn on**. Nobody is added to your list before this.
@@ -130,7 +130,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 
 == Source code ==
 
-`assets/ran-collapsible-card.js` is minified. Its source and build command are [on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms).
+`assets/ran-collapsible-card.js` is minified. Its source and build command are [on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms).
 
 == Screenshots ==
 
@@ -151,7 +151,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * The plugin now needs the official EmailOctopus plugin to be active.
 * The settings say if the list you choose uses single opt-in.
 
-See the [full history on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-jetpack-forms/blob/main/CHANGELOG.md).
+See the [full history on GitHub](https://github.com/RocketsAreNostalgic/ran-emailoctopus-for-jetpack-forms/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
 

@@ -42,7 +42,7 @@ test('shared Profile B admits completed main Quality', () => {
 	);
 	assert.match(
 		release,
-		/artifact-prefix: ran-emailoctopus-jetpack-forms-release/
+		/artifact-prefix: ran-emailoctopus-for-jetpack-forms-release/
 	);
 	assert.doesNotMatch(release, /workflow_dispatch:|--clobber/);
 	assert.equal(
@@ -59,7 +59,7 @@ test('Release Please candidates exercise terminal and product Quality', () => {
 	assert.match(quality, /github\.event_name == 'workflow_dispatch'/);
 	assert.match(
 		quality,
-		/release-please--branches--main--components--ran-emailoctopus-jetpack-forms/
+		/release-please--branches--main--components--ran-emailoctopus-for-jetpack-forms/
 	);
 	assert.match(quality, /RAN_SOURCE_SHA/);
 	assert.match(quality, /name: quality\n\s+if:.*workflow_dispatch/);
@@ -92,7 +92,7 @@ test('WordPress.org observes immutable releases', () => {
  * @return {{status: number, stderr: string}} Exit code and error text.
  */
 function checkArchive(path, readme) {
-	const slug = 'ran-emailoctopus-jetpack-forms';
+	const slug = 'ran-emailoctopus-for-jetpack-forms';
 	const directory = mkdtempSync(join(tmpdir(), 'ran-archive-'));
 
 	try {

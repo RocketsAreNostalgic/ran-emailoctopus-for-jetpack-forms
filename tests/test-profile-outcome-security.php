@@ -2,17 +2,17 @@
 /**
  * Profile-explicit outcome-token security coverage.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-use RAN\EmailOctopusJetpackForms\IntegrationResolver;
-use RAN\EmailOctopusJetpackForms\Settings;
-use RAN\EmailOctopusJetpackForms\SubmissionMessages;
+use RAN\EmailOctopusForJetpackForms\IntegrationResolver;
+use RAN\EmailOctopusForJetpackForms\Settings;
+use RAN\EmailOctopusForJetpackForms\SubmissionMessages;
 
 /**
  * Prove one-time outcomes bind to an existing profile and its success page.
  */
-class RAN_EmailOctopus_Jetpack_Forms_Profile_Outcome_Security_Test extends WP_UnitTestCase {
+class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Outcome_Security_Test extends WP_UnitTestCase {
 	/**
 	 * First immutable profile UUID.
 	 */

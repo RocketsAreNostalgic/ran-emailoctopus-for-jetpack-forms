@@ -2,17 +2,17 @@
 /**
  * Profile-explicit diagnostics and health-cache coverage.
  *
- * @package RAN_EmailOctopus_Jetpack_Forms
+ * @package RAN_EmailOctopus_For_Jetpack_Forms
  */
 
-use RAN\EmailOctopusJetpackForms\EmailOctopusApi;
-use RAN\EmailOctopusJetpackForms\HealthCheck;
-use RAN\EmailOctopusJetpackForms\Settings;
+use RAN\EmailOctopusForJetpackForms\EmailOctopusApi;
+use RAN\EmailOctopusForJetpackForms\HealthCheck;
+use RAN\EmailOctopusForJetpackForms\Settings;
 
 /**
  * Prove diagnostics remain isolated, explicit, and safe for index rendering.
  */
-class RAN_EmailOctopus_Jetpack_Forms_Profile_Health_Check_Test extends WP_UnitTestCase {
+class RAN_EmailOctopus_For_Jetpack_Forms_Profile_Health_Check_Test extends WP_UnitTestCase {
 	/**
 	 * First immutable profile UUID.
 	 */
@@ -215,7 +215,7 @@ class RAN_EmailOctopus_Jetpack_Forms_Profile_Health_Check_Test extends WP_UnitTe
 			)
 		);
 
-		$api    = ( new RAN_EmailOctopus_Jetpack_Forms_Api_Double() )->with_list( 'list-alpha-health' )->with_list( 'list-bravo-health' );
+		$api    = ( new RAN_EmailOctopus_For_Jetpack_Forms_Api_Double() )->with_list( 'list-alpha-health' )->with_list( 'list-bravo-health' );
 		$result = HealthCheck::run( self::PROFILE_A );
 		$api->stop();
 
